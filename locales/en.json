@@ -1,0 +1,249 @@
+
+{
+  "header": {
+    "title": "Bharatcloudai",
+    "home": "Home",
+    "chat": "Varta",
+    "agentStudio": "Agent Studio",
+    "samvad": "BCloudAI Connect",
+    "botBuilder": "Yantra Samvad",
+    "insights": "Insights",
+    "hrHub": "HR Hub",
+    "clientHub": "Client Hub",
+    "taskBoard": "Task Board",
+    "webServices": "Web Services",
+    "services": "Services",
+    "github": "GitHub",
+    "cursor": "Cursor",
+    "knowledge": "Knowledge",
+    "tools": "Tools",
+    "guru": "Guru",
+    "inspector": "Inspector",
+    "publicApis": "Public APIs",
+    "bookDemo": "Book a Demo",
+    "userMenu": {
+      "devTools": "Developer Tools",
+      "getApiKey": "Get API Key",
+      "settings": "Settings"
+    },
+    "guruMenu": {
+      "productivity": "Productivity",
+      "focus": "Focus",
+      "delegation": "Delegation",
+      "strategy": "Strategy",
+      "marketing": "Marketing",
+      "uiux": "UI/UX Design",
+      "branding": "Branding"
+    },
+    "language": "Language"
+  },
+  "dashboard": {
+    "title": "AI Control Center",
+    "subtitle": "Welcome back! Your AI-powered hub for development, productivity, and knowledge is ready.",
+    "quickLinks": "Quick Links",
+    "getApiKey": "Get API Key",
+    "viewDocs": "View Documentation",
+    "joinCommunity": "Join Community",
+    "cards": {
+      "chat": { "title": "AI Chat", "description": "Converse with Gemini, analyze files, and generate images." },
+      "samvad": { "title": "BCloudAI Connect", "description": "Enterprise in-app chat, WebRTC video, SIP voice, live streaming, E2EE & AI moderation CPaaS." },
+      "yantra": { "title": "Yantra Samvad", "description": "Drag-and-drop chatbot builder for WhatsApp, Messenger, and Web." },
+      "agents": { "title": "Agent Studio", "description": "Build, test, and deploy custom AI agents for any task." },
+      "insights": { "title": "Business Insights", "description": "Analyze customer feedback, audit brand compliance, and research competitors with AI." },
+      "guru": { "title": "Guru Hub", "description": "Enhance productivity, focus, and strategy with AI coaches." },
+      "hr": { "title": "HR Hub", "description": "Manage attendance, leaves, and view your team directory." },
+      "tasks": { "title": "Task Board", "description": "Organize your projects with a drag-and-drop Kanban board." },
+      "web": { "title": "Web Services", "description": "Explore hosting plans, domains, and AI-powered website tools." },
+      "services": { "title": "Expert Services", "description": "Hire our team for custom AI agents and web development." },
+      "knowledge": { "title": "Knowledge Hub", "description": "Explore curated modules on AI, tech, business, and more." },
+      "tools": { "title": "AI Tools", "description": "Access a suite of pre-built prompts for various tasks." },
+      "dev": { "title": "Developer Zone", "description": "Connect with GitHub and Cursor for a streamlined workflow." },
+      "inspector": { "title": "Th3 Inspector", "description": "Conduct OSINT and web analysis on any target domain." },
+      "publicApis": { "title": "Public API Explorer", "description": "Discover thousands of free public APIs for your next project." }
+    }
+  },
+  "workspace": {
+    "welcome": "Namaste, {username}",
+    "subWelcome": "How can I help you today?",
+    "chatPrompt": "Chat Prompt",
+    "freeformPrompt": "Freeform Prompt",
+    "promptPlaceholder": "Enter a prompt, or '/image' to generate...",
+    "dropTarget": "Drop a file here to attach",
+    "footer": "Bharatcloudai can make mistakes. Consider checking important information."
+  },
+  "tools": {
+    "title": "AI Tools",
+    "subtitle": "Explore a powerful suite of AI tools to boost your productivity.",
+    "categories": {
+      "text": "Writing & Content",
+      "image": "Image Generation",
+      "code": "Coding & IT",
+      "seo": "SEO & Marketing",
+      "marketing": "Marketing & Sales",
+      "business": "Business & Strategy",
+      "productivity": "Productivity & Planning",
+      "office": "Office Productivity"
+    },
+    "summarizer": { "title": "Summarizer", "description": "Condense long texts into key points." },
+    "paraphraser": { "title": "Paraphraser", "description": "Rephrase text to say the same thing differently." },
+    "grammar": { "title": "Grammar Check", "description": "Correct grammar and spelling mistakes." },
+    "translator": { "title": "Translator", "description": "Translate text from one language to another." },
+    "imageGen": { "title": "Image Generator", "description": "Create images from text descriptions." },
+    "codeGen": { "title": "Code Generator", "description": "Generate code snippets in any language." },
+    "regexGen": { "title": "Regex Generator", "description": "Create regular expressions from descriptions." },
+    "seoAudit": { "title": "SEO Page Audit", "description": "Analyze a webpage's on-page SEO for a target keyword." },
+    "fbAd": { "title": "Facebook Ad Copy", "description": "Generate ad copy for Facebook campaigns." },
+    "emailSubject": { "title": "Email Subject Lines", "description": "Create catchy email subject lines." },
+    "funnelOutline": { "title": "Sales Funnel Outline", "description": "Strategize a sales funnel using the AIDA model." },
+    "courseOutline": { "title": "Course Outline Generator", "description": "Create a curriculum for an online course." },
+    "personaGen": { "title": "User Persona Generator", "description": "Create detailed user personas for your product." },
+    "swot": { "title": "SWOT Analysis", "description": "Analyze Strengths, Weaknesses, Opportunities, & Threats." },
+    "projectTimeline": { "title": "Project Timeline", "description": "Generate a phased project timeline with milestones." },
+    "dailySchedule": { "title": "Daily Scheduler", "description": "Create an optimized, time-blocked daily plan." },
+    "excelFormula": { "title": "Excel Formula Bot", "description": "Generate complex Excel formulas from plain English." },
+    "pptOutline": { "title": "PPT Outline Generator", "description": "Create structured presentation outlines in seconds." },
+    "meetingNotes": { "title": "Meeting Minutes", "description": "Convert raw notes into professional minutes." }
+  },
+  "hrHub": {
+    "title": "HR Hub",
+    "subtitle": "Your central place for company resources and personal management.",
+    "attendance": "Attendance",
+    "status": "Your Status",
+    "clockedIn": "Clocked In",
+    "clockedOut": "Clocked Out",
+    "clockInAt": "Clocked in at",
+    "clockIn": "Clock In",
+    "clockOut": "Clock Out",
+    "leave": "Leave Management",
+    "balance": "Your available balance:",
+    "requestLeave": "Request Leave",
+    "team": "My Team",
+    "announcements": "Announcements"
+  },
+  "clientHub": {
+    "title": "Client Hub",
+    "subtitle": "Manage your customer relationships.",
+    "search": "Search clients...",
+    "addClient": "Add Client",
+    "name": "Name",
+    "email": "Email",
+    "status": "Status",
+    "lastContacted": "Last Contacted",
+    "actions": "Actions"
+  },
+  "inspectorView": {
+    "title": "Th3 Inspector",
+    "subtitle": "Conduct Open-Source Intelligence (OSINT) analysis on any public target.",
+    "targetLabel": "Target (Domain, IP, etc.)",
+    "targetPlaceholder": "e.g., example.com",
+    "analysisTypeLabel": "Analysis Type",
+    "analyzeButton": "Inspect",
+    "analyzingButton": "Inspecting...",
+    "analysisFailed": "Inspection Failed",
+    "liveAnalysis": "Performing live analysis... this may take a moment.",
+    "reportTitle": "Intelligence Report"
+  },
+   "businessInsights": {
+    "title": "Business Insights Hub",
+    "subtitle": "AI-powered tools for market research, customer experience, and brand analysis.",
+    "feedback": {
+      "title": "Customer Feedback",
+      "uploadLabel": "Upload Feedback File (CSV or TXT)",
+      "instructionsLabel": "Analysis Instructions (Optional)",
+      "instructionsPlaceholder": "e.g., Focus on feedback related to pricing and customer support.",
+      "button": "Analyze Feedback",
+      "analyzing": "Analyzing...",
+      "reportTitle": "Customer Feedback Analysis"
+    },
+    "audit": {
+      "title": "Brand Audit",
+      "uploadLabel": "Upload Image for Audit",
+      "checklistLabel": "Brand Compliance Checklist",
+      "checklistPlaceholder": "Enter each compliance point on a new line.\ne.g., Logo is visible in the top left.\nPrimary brand color #123ABC is used.",
+      "button": "Audit Image",
+      "auditing": "Auditing...",
+      "reportTitle": "Brand Compliance Report"
+    },
+    "competition": {
+      "title": "Competitive Analysis",
+      "yourUrlLabel": "Your Website URL",
+      "yourUrlPlaceholder": "https://yourcompany.com",
+      "competitorUrlLabel": "Competitor Website URLs",
+      "competitorUrlPlaceholder": "https://competitor1.com\nhttps://competitor2.com",
+      "button": "Analyze Competitors",
+      "analyzing": "Analyzing...",
+      "reportTitle": "Competitive Analysis Report"
+    }
+  },
+  "status": {
+    "available": "Available",
+    "on_leave": "On Leave",
+    "working": "Working",
+    "lead": "Lead",
+    "active": "Active Client",
+    "past": "Past Client",
+    "email": "Email",
+    "call": "Call",
+    "meeting": "Meeting",
+    "note": "Note"
+  },
+  "rightSidebar": {
+    "title": "Configuration",
+    "model": {
+      "label": "Model",
+      "description": "The model used to generate the response."
+    },
+    "systemInstruction": {
+      "label": "System Instruction",
+      "description": "Instructions for the model on how it should behave.",
+      "placeholder": "e.g., You are a helpful assistant."
+    },
+    "temperature": {
+      "label": "Temperature",
+      "description": "Controls randomness. Lower is more deterministic."
+    },
+    "topP": {
+      "label": "Top-P",
+      "description": "Considers tokens with probability mass > P."
+    },
+    "topK": {
+      "label": "Top-K",
+      "description": "Considers the top K most likely tokens."
+    },
+    "maxOutputTokens": {
+      "label": "Max Output Tokens",
+      "description": "Maximum number of tokens to generate."
+    }
+  },
+  "bookDemo": {
+    "title": "Book Your Free Demo",
+    "subtitle": "See how our AI-powered platform can revolutionize your workflow.",
+    "walkthroughTitle": "Personalized Walkthrough",
+    "walkthroughDesc": "Get a live tour of the features most relevant to your business needs.",
+    "consultationTitle": "Expert Consultation",
+    "consultationDesc": "Our specialists will answer your questions and suggest AI solutions.",
+    "noObligationTitle": "No Obligation",
+    "noObligationDesc": "Explore the platform's capabilities with no commitment.",
+    "copyright": "© {year} Bharatcloudai Inc.",
+    "formTitle": "Schedule a time",
+    "fullNameLabel": "Full Name *",
+    "workEmailLabel": "Work Email *",
+    "companyNameLabel": "Company Name",
+    "phoneLabel": "Phone Number",
+    "howHeardLabel": "How did you hear about us?",
+    "selectOption": "Select an option",
+    "socialMedia": "Social Media",
+    "searchEngine": "Search Engine (Google, etc.)",
+    "referral": "Referral",
+    "other": "Other",
+    "goalLabel": "What do you want to achieve?",
+    "submitButton": "Request a Demo",
+    "submittingButton": "Submitting...",
+    "fullNameError": "Full name is required.",
+    "emailErrorReq": "Work email is required.",
+    "emailErrorInvalid": "Please enter a valid email address.",
+    "successTitle": "Thank You!",
+    "successMessage": "Your demo request has been submitted successfully. Our team will contact you within 24 hours to schedule a time.",
+    "doneButton": "Done"
+  }
+}

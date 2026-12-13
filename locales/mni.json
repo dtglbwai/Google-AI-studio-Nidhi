@@ -1,0 +1,178 @@
+
+{
+  "header": {
+    "title": "ভারতAI",
+    "home": "ময়াই",
+    "chat": "ৱারী",
+    "hrHub": "মানৱ সম্পদ কেন্দ্র",
+    "clientHub": "গ্রাহক কেন্দ্র",
+    "taskBoard": "থবক বোর্ড",
+    "webServices": "ৱেব সেবাশিং",
+    "services": "সেবাশিং",
+    "github": "গিটহাব",
+    "cursor": "কার্সার",
+    "knowledge": "জ্ঞান",
+    "tools": "খুৎলাইশিং",
+    "guru": "গুরু",
+    "bookDemo": "ডেমো বুক তৌ",
+    "userMenu": {
+      "devTools": "ডেভেলপার খুৎলাইশিং",
+      "getApiKey": "API কী ফংবীয়ু",
+      "settings": "সেটিংস"
+    },
+    "guruMenu": {
+      "productivity": "উৎপাদনশীলতা",
+      "focus": "মীকুপ থমজিনবা",
+      "delegation": "প্রতিনিধিত্ব",
+      "strategy": "ৱাখল্লোন"
+    },
+    "language": "লোল"
+  },
+  "dashboard": {
+    "title": "AI নিয়ন্ত্রণ কেন্দ্র",
+    "subtitle": "অমুক হন্না তরাম্না ওকচরি! চাউখৎনবা, উৎপাদনশীলতা অমসুং জ্ঞানগীদমক নহাক্কী AI-না শক্তি পীরবা কেন্দ্র অসি শেম শারে।",
+    "quickLinks": "খঙহনবা লিংকশিং",
+    "getApiKey": "API কী ফংবীয়ু",
+    "viewDocs": "দস্তাবেজশিং উবীয়ু",
+    "joinCommunity": "কমিউনিটিদা শরুক য়াবীয়ু",
+    "cards": {
+      "chat": { "title": "AI চ্যাট", "description": "জেমিনিগা ৱারী শান্নবীয়ু, ফাইলশিং খঙজিনবীয়ু, অমসুং ছবিশিং শেম্বীয়ু।" },
+      "guru": { "title": "গুরু কেন্দ্র", "description": "AI কোচশিংগা লোয়ননা উৎপাদনশীলতা, মীকুপ থমজিনবা, অমসুং ৱাখল্লোন হেনগৎহনবীয়ু।" },
+      "hr": { "title": "মানৱ সম্পদ কেন্দ্র", "description": "উপস্থিতি, ছুটিশিংগী ব্যবস্থা তৌবীয়ু, অমসুং নহাক্কী কাংবুগী ডাইরেক্টরী উবীয়ু।" },
+      "tasks": { "title": "থবক বোর্ড", "description": "নহাক্কী প্রজেক্টশিং অদু ড্র্যাগ-এন্ড-ড্রপ কানবান বোর্ড অমগা লোয়ননা শেমজিনবীয়ু।" },
+      "web": { "title": "ৱেব সেবাশিং", "description": "হোস্টিং প্ল্যানশিং, ডোমেইনশিং, অমসুং AI-না শক্তি পীরবা ওয়েবসাইট খুৎলাইশিং থিগৎলু।" },
+      "services": { "title": "এক্সপার্ট সেবাশিং", "description": "কাস্টম AI এজেন্টশিং অমসুং ৱেব চাউখৎহনবগীদমক ঐখোয়গী কাংবু অদু হায়ার তৌবীয়ু।" },
+      "knowledge": { "title": "জ্ঞান কেন্দ্র", "description": "AI, টেক, বিজনেস, অমসুং অতোপ্পা কয়াদা কিউরেট তৌরবা মডিউলশিং থিগৎলু।" },
+      "tools": { "title": "AI খুৎলাইশিং", "description": "অসিগুম্বা তোঙান তোঙানবা থবকশিংগীদমক শেম শাদুনা থম্লিবা প্রম্পটশিংগী স্যুট অমা এক্সেস তৌবীয়ু।" },
+      "dev": { "title": "ডেভেলপার জোন", "description": "সুবিধাজনক ওইবা ৱার্কফ্লো অমগীদমক গিটহাব অমসুং কার্সারগা শম্নহনবীয়ু।" }
+    }
+  },
+  "workspace": {
+    "welcome": "নমস্তে, {username}",
+    "subWelcome": "ঙসি ঐনা করি মতেং পাংবা জগে?",
+    "chatPrompt": "চ্যাট প্রম্পট",
+    "freeformPrompt": "ফ্রিফর্ম প্রম্পট",
+    "promptPlaceholder": "প্রম্পট অমা পীবীয়ু, নত্ত্রগা ছবি শেম্নবগীদমক '/image'...",
+    "dropTarget": "কাকচিন্নবগীদমক ফাইল অমা মফম অসিদা থাদবীয়ু",
+    "footer": "ভারতAI না অরালবা থোকপা য়াই। মরুওইবা ইনফর্মেশনশিং চেক তৌনবা খন্থবীয়ু।"
+  },
+  "tools": {
+    "title": "AI খুৎলাইশিং",
+    "subtitle": "নহাক্কী উৎপাদনশীলতা হেনগৎনবা শক্তি লৈবা AI খুৎলাইশিংগী স্যুট অমা থিগৎলু।",
+    "categories": {
+      "text": "ইবা অমসুং কন্টেন্ট",
+      "image": "ছবি শেম্বা",
+      "code": "কোডিং অমসুং আইটি",
+      "seo": "এসইও অমসুং মার্কেটিং",
+      "business": "Business & Strategy"
+    },
+    "summarizer": { "title": "সংক্ষেপকার", "description": "শাংলবা টেক্সটশিং অদু মরুওইবা পয়েন্টশিংদা হন্থহনবীয়ু।" },
+    "paraphraser": { "title": "প্যারাফ্রেজার", "description": "মদু তোঙানবা মওংদা হায়নবগীদমক টেক্সট অদু হন্না ইবীয়ু।" },
+    "grammar": { "title": "গ্রামার চেক", "description": "গ্রামার অমসুং স্পেলিংগী অরালবশিং অদু শেমদোকপীয়ু।" },
+    "translator": { "title": "হন্দোকপা", "description": "টেক্সট অদু লোল অমদগী অতোপ্পা লোল অমদা হন্দোকপীয়ু।" },
+    "imageGen": { "title": "ইমেজ জেনারেটর", "description": "টেক্সটকী ডিটেলশিংদগী ছবিশিং শেম্বীয়ু।" },
+    "codeGen": { "title": "কোড জেনারেটর", "description": "যামদ্রবা লোল অমদা কোডকী স্নিপেটশিং শেম্বীয়ু।" },
+    "regexGen": { "title": "রেজেক্স জেনারেটর", "description": "ডিটেলশিংদগী রেগুলার এক্সপ্রেশনশিং শেম্বীয়ু।" },
+    "seoAudit": { "title": "এসইও পেজ অডিট", "description": "টার্গেট কীৱার্ড অমগীদমক ৱেবপেজ অমগী অন-পেজ এসইও খঙজিনবীয়ু।" },
+    "personaGen": { "title": "User Persona Generator", "description": "Create detailed user personas for your product." },
+    "swot": { "title": "SWOT Analysis", "description": "Analyze Strengths, Weaknesses, Opportunities, & Threats." }
+  },
+  "hrHub": {
+    "title": "মানৱ সম্পদ কেন্দ্র",
+    "subtitle": "কোম্পানীগী রিসোর্সশিং অমসুং মীওইগী ম্যানেজমেন্টগীদমক নহাক্কী কেন্দ্রবিন্দু।",
+    "attendance": "উপস্থিতি",
+    "status": "নহাক্কী স্থিতি",
+    "clockedIn": "ক্লক ইন",
+    "clockedOut": "ক্লক আউট",
+    "clockInAt": "দা ক্লক ইন তৌরে",
+    "clockIn": "ক্লক ইন",
+    "clockOut": "ক্লক আউট",
+    "leave": "ছুটিগী ব্যবস্থা",
+    "balance": "নহাক্কী ഫংলিবা ব্যালেন্স:",
+    "requestLeave": "ছুটিগীদমক হায়จบীয়ু",
+    "team": "ঐগী কাংবু",
+    "announcements": "অকঙবাশিং"
+  },
+  "clientHub": {
+    "title": "গ্রাহক কেন্দ্র",
+    "subtitle": "নহাক্কী গ্রাহকশিংগী মরীশিংগী ব্যবস্থা তৌবীয়ু।",
+    "search": "গ্রাহকশিং থিবীয়ু...",
+    "addClient": "গ্রাহক হাপচিনবীয়ু",
+    "name": "মিং",
+    "email": "ইমেল",
+    "status": "স্থিতি",
+    "lastContacted": "অরোইবা ওইনা শম্নখিবা",
+    "actions": "ক্রিয়াশিং"
+  },
+  "status": {
+    "available": "ফংলি",
+    "on_leave": "ছুটিদা",
+    "working": "থবক তৌরি",
+    "lead": "লিড",
+    "active": "সক্রিয় গ্রাহক",
+    "past": "অহানবা গ্রাহক",
+    "email": "ইমেল",
+    "call": "কল",
+    "meeting": "মিটিং",
+    "note": "নোট"
+  },
+  "rightSidebar": {
+    "title": "Configuration",
+    "model": {
+      "label": "Model",
+      "description": "The model used to generate the response."
+    },
+    "systemInstruction": {
+      "label": "System Instruction",
+      "description": "Instructions for the model on how it should behave.",
+      "placeholder": "e.g., You are a helpful assistant."
+    },
+    "temperature": {
+      "label": "Temperature",
+      "description": "Controls randomness. Lower is more deterministic."
+    },
+    "topP": {
+      "label": "Top-P",
+      "description": "Considers tokens with probability mass > P."
+    },
+    "topK": {
+      "label": "Top-K",
+      "description": "Considers the top K most likely tokens."
+    },
+    "maxOutputTokens": {
+      "label": "Max Output Tokens",
+      "description": "Maximum number of tokens to generate."
+    }
+  },
+  "bookDemo": {
+    "title": "Book Your Free Demo",
+    "subtitle": "See how our AI-powered platform can revolutionize your workflow.",
+    "walkthroughTitle": "Personalized Walkthrough",
+    "walkthroughDesc": "Get a live tour of the features most relevant to your business needs.",
+    "consultationTitle": "Expert Consultation",
+    "consultationDesc": "Our specialists will answer your questions and suggest AI solutions.",
+    "noObligationTitle": "No Obligation",
+    "noObligationDesc": "Explore the platform's capabilities with no commitment.",
+    "copyright": "© {year} BharatAI Inc.",
+    "formTitle": "Schedule a time",
+    "fullNameLabel": "Full Name *",
+    "workEmailLabel": "Work Email *",
+    "companyNameLabel": "Company Name",
+    "phoneLabel": "Phone Number",
+    "howHeardLabel": "How did you hear about us?",
+    "selectOption": "Select an option",
+    "socialMedia": "Social Media",
+    "searchEngine": "Search Engine (Google, etc.)",
+    "referral": "Referral",
+    "other": "Other",
+    "goalLabel": "What do you want to achieve?",
+    "submitButton": "Request a Demo",
+    "submittingButton": "Submitting...",
+    "fullNameError": "Full name is required.",
+    "emailErrorReq": "Work email is required.",
+    "emailErrorInvalid": "Please enter a valid email address.",
+    "successTitle": "Thank You!",
+    "successMessage": "Your demo request has been submitted successfully. Our team will contact you within 24 hours to schedule a time.",
+    "doneButton": "Done"
+  }
+}

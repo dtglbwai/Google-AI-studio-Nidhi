@@ -1,0 +1,191 @@
+
+{
+  "header": {
+    "title": "பாரத்AI",
+    "home": "முகப்பு",
+    "chat": "உரையாடல்",
+    "hrHub": "மனிதவள மையம்",
+    "clientHub": "வாடிக்கையாளர் மையம்",
+    "taskBoard": "பணிப் பலகை",
+    "webServices": "வலைச் சேவைகள்",
+    "services": "சேவைகள்",
+    "github": "கிட்ஹப்",
+    "cursor": "கர்சர்",
+    "knowledge": "அறிவு",
+    "tools": "கருவிகள்",
+    "guru": "குரு",
+    "inspector": "Inspector",
+    "publicApis": "பொது APIகள்",
+    "bookDemo": "டெமோ பதிவு",
+    "userMenu": {
+      "devTools": "டெவலப்பர் கருவிகள்",
+      "getApiKey": "API கீ பெறுக",
+      "settings": "அமைப்புகள்"
+    },
+    "guruMenu": {
+      "productivity": "உற்பத்தித்திறன்",
+      "focus": "கவனம்",
+      "delegation": "பிரதிநிதித்துவம்",
+      "strategy": "மூலோபாயம்",
+      "marketing": "சந்தைப்படுத்தல்",
+      "uiux": "UI/UX வடிவமைப்பு",
+      "branding": "பிராண்டிங்"
+    },
+    "language": "மொழி"
+  },
+  "dashboard": {
+    "title": "AI கட்டுப்பாட்டு மையம்",
+    "subtitle": "மீண்டும் வருக! மேம்பாடு, உற்பத்தித்திறன் மற்றும் அறிவுக்கான உங்கள் AI-இயங்கும் மையம் தயாராக உள்ளது.",
+    "quickLinks": "விரைவு இணைப்புகள்",
+    "getApiKey": "API கீ பெறுக",
+    "viewDocs": "ஆவணங்களைக் காண்க",
+    "joinCommunity": "சமூகத்தில் சேரவும்",
+    "cards": {
+      "chat": { "title": "AI அரட்டை", "description": "ஜெமினியுடன் உரையாடவும், கோப்புகளை பகுப்பாய்வு செய்யவும், படங்களை உருவாக்கவும்." },
+      "insights": { "title": "Business Insights", "description": "Analyze customer feedback, audit brand compliance, and research competitors with AI." },
+      "guru": { "title": "குரு மையம்", "description": "AI பயிற்சியாளர்களுடன் உற்பத்தித்திறன், கவனம் மற்றும் உத்தியை மேம்படுத்தவும்." },
+      "hr": { "title": "மனிதவள மையம்", "description": "வருகை, விடுமுறைகளை நிர்வகிக்கவும், உங்கள் குழு கோப்பகத்தைக் காணவும்." },
+      "tasks": { "title": "பணிப் பலகை", "description": "உங்கள் திட்டங்களை இழுத்துவிடும் கன்பன் பலகை மூலம் ஒழுங்கமைக்கவும்." },
+      "web": { "title": "வலைச் சேவைகள்", "description": "ஹோஸ்டிங் திட்டங்கள், டொமைன்கள் மற்றும் AI-இயங்கும் வலைத்தளக் கருவிகளை ஆராயுங்கள்." },
+      "services": { "title": "நிபுணர் சேவைகள்", "description": "தனிப்பயன் AI முகவர்கள் மற்றும் வலை மேம்பாட்டிற்கு எங்கள் குழுவை நியமிக்கவும்." },
+      "knowledge": { "title": "அறிவு மையம்", "description": "AI, தொழில்நுட்பம், வணிகம் மற்றும் பலவற்றில் தொகுக்கப்பட்ட தொகுதிகளை ஆராயுங்கள்." },
+      "tools": { "title": "AI கருவிகள்", "description": "பல்வேறு பணிகளுக்காக முன்பே கட்டமைக்கப்பட்ட தூண்டுதல்களின் தொகுப்பை அணுகவும்." },
+      "dev": { "title": "டெவலப்பர் மண்டலம்", "description": "ஒரு சீரான பணிப்பாய்வுக்கு கிட்ஹப் மற்றும் கர்சருடன் இணையுங்கள்." },
+      "inspector": { "title": "Th3 Inspector", "description": "Conduct OSINT and web analysis on any target domain." },
+      "publicApis": { "title": "பொது API எக்ஸ்ப்ளோரர்", "description": "உங்கள் அடுத்த திட்டத்திற்காக ஆயிரக்கணக்கான இலவச பொது APIகளைக் கண்டறியவும்." }
+    }
+  },
+  "workspace": {
+    "welcome": "வணக்கம், {username}",
+    "subWelcome": "இன்று நான் உங்களுக்கு எப்படி உதவ முடியும்?",
+    "chatPrompt": "அரட்டைத் தூண்டுதல்",
+    "freeformPrompt": "தன்னிச்சையான தூண்டுதல்",
+    "promptPlaceholder": "ஒரு தூண்டுதலை உள்ளிடவும், அல்லது படத்தை உருவாக்க '/image'...",
+    "dropTarget": "இணைக்க ஒரு கோப்பை இங்கே விடவும்",
+    "footer": "பாரத்AI தவறுகள் செய்யலாம். முக்கியமான தகவல்களைச் சரிபார்க்கவும்."
+  },
+  "tools": {
+    "title": "AI கருவிகள்",
+    "subtitle": "உங்கள் உற்பத்தித்திறனை அதிகரிக்க சக்திவாய்ந்த AI கருவிகளின் தொகுப்பை ஆராயுங்கள்.",
+    "categories": {
+      "text": "எழுதுதல் & உள்ளடக்கம்",
+      "image": "பட உருவாக்கம்",
+      "code": "குறியீட்டு & தகவல் தொழில்நுட்பம்",
+      "seo": "எஸ்சிஓ & சந்தைப்படுத்தல்",
+      "marketing": "சந்தைப்படுத்தல் & விற்பனை",
+      "business": "Business & Strategy"
+    },
+    "summarizer": { "title": "சுருக்கி", "description": "நீண்ட உரைகளை முக்கிய புள்ளிகளாக சுருக்கவும்." },
+    "paraphraser": { "title": "மாற்றி எழுதுபவர்", "description": "அதே விஷயத்தை வித்தியாசமாகச் சொல்ல உரையை மீண்டும் எழுதவும்." },
+    "grammar": { "title": "இலக்கண சரிபார்ப்பு", "description": "இலக்கண மற்றும் எழுத்துப் பிழைகளை சரிசெய்யவும்." },
+    "translator": { "title": "மொழிபெயர்ப்பாளர்", "description": "ஒரு மொழியிலிருந்து மற்றொரு மொழிக்கு உரையை மொழிபெயர்க்கவும்." },
+    "imageGen": { "title": "பட ஜெனரேட்டர்", "description": "உரை விளக்கங்களிலிருந்து படங்களை உருவாக்கவும்." },
+    "codeGen": { "title": "குறியீடு ஜெனரேட்டர்", "description": "எந்த மொழியிலும் குறியீடு துண்டுகளை உருவாக்கவும்." },
+    "regexGen": { "title": "ரெஜெக்ஸ் ஜெனரேட்டர்", "description": "விளக்கங்களிலிருந்து வழக்கமான வெளிப்பாடுகளை உருவாக்கவும்." },
+    "seoAudit": { "title": "எஸ்சிஓ பக்க தணிக்கை", "description": "ஒரு இலக்கு முக்கிய சொல்லுக்கான ஒரு வலைப்பக்கத்தின் ஆன்-பேஜ் எஸ்சிஓவை பகுப்பாய்வு செய்யவும்." },
+    "fbAd": { "title": "Facebook Ad Copy", "description": "Generate ad copy for Facebook campaigns." },
+    "emailSubject": { "title": "Email Subject Lines", "description": "Create catchy email subject lines." },
+    "funnelOutline": { "title": "Sales Funnel Outline", "description": "Strategize a sales funnel using the AIDA model." },
+    "courseOutline": { "title": "Course Outline Generator", "description": "Create a curriculum for an online course." },
+    "personaGen": { "title": "User Persona Generator", "description": "Create detailed user personas for your product." },
+    "swot": { "title": "SWOT Analysis", "description": "Analyze Strengths, Weaknesses, Opportunities, & Threats." }
+  },
+  "hrHub": {
+    "title": "மனிதவள மையம்",
+    "subtitle": "நிறுவன வளங்கள் மற்றும் தனிப்பட்ட நிர்வாகத்திற்கான உங்கள் மைய இடம்.",
+    "attendance": "வருகை",
+    "status": "உங்கள் நிலை",
+    "clockedIn": "உள்ளே வந்த நேரம்",
+    "clockedOut": "வெளியே சென்ற நேரம்",
+    "clockInAt": "உள்ளே வந்த நேரம்",
+    "clockIn": "உள்ளே வாருங்கள்",
+    "clockOut": "வெளியே செல்லுங்கள்",
+    "leave": "விடுப்பு மேலாண்மை",
+    "balance": "உங்கள் கிடைக்கக்கூடிய இருப்பு:",
+    "requestLeave": "விடுப்பு கோரிக்கை",
+    "team": "என் குழு",
+    "announcements": "அறிவிப்புகள்"
+  },
+  "clientHub": {
+    "title": "வாடிக்கையாளர் மையம்",
+    "subtitle": "உங்கள் வாடிக்கையாளர் உறவுகளை நிர்வகிக்கவும்.",
+    "search": "வாடிக்கையாளர்களைத் தேடு...",
+    "addClient": "வாடிக்கையாளரைச் சேர்",
+    "name": "பெயர்",
+    "email": "மின்னஞ்சல்",
+    "status": "நிலை",
+    "lastContacted": "கடைசியாக தொடர்பு கொண்டது",
+    "actions": "செயல்கள்"
+  },
+  "status": {
+    "available": "கிடைக்கிறது",
+    "on_leave": "விடுப்பில்",
+    "working": "வேலையில்",
+    "lead": "சாத்தியமானவர்",
+    "active": "செயலில் உள்ள வாடிக்கையாளர்",
+    "past": "முந்தைய வாடிக்கையாளர்",
+    "email": "மின்னஞ்சல்",
+    "call": "அழைப்பு",
+    "meeting": "சந்திப்பு",
+    "note": "குறிப்பு"
+  },
+  "rightSidebar": {
+    "title": "Configuration",
+    "model": {
+      "label": "Model",
+      "description": "The model used to generate the response."
+    },
+    "systemInstruction": {
+      "label": "System Instruction",
+      "description": "Instructions for the model on how it should behave.",
+      "placeholder": "e.g., You are a helpful assistant."
+    },
+    "temperature": {
+      "label": "Temperature",
+      "description": "Controls randomness. Lower is more deterministic."
+    },
+    "topP": {
+      "label": "Top-P",
+      "description": "Considers tokens with probability mass > P."
+    },
+    "topK": {
+      "label": "Top-K",
+      "description": "Considers the top K most likely tokens."
+    },
+    "maxOutputTokens": {
+      "label": "Max Output Tokens",
+      "description": "Maximum number of tokens to generate."
+    }
+  },
+  "bookDemo": {
+    "title": "Book Your Free Demo",
+    "subtitle": "See how our AI-powered platform can revolutionize your workflow.",
+    "walkthroughTitle": "Personalized Walkthrough",
+    "walkthroughDesc": "Get a live tour of the features most relevant to your business needs.",
+    "consultationTitle": "Expert Consultation",
+    "consultationDesc": "Our specialists will answer your questions and suggest AI solutions.",
+    "noObligationTitle": "No Obligation",
+    "noObligationDesc": "Explore the platform's capabilities with no commitment.",
+    "copyright": "© {year} BharatAI Inc.",
+    "formTitle": "Schedule a time",
+    "fullNameLabel": "Full Name *",
+    "workEmailLabel": "Work Email *",
+    "companyNameLabel": "Company Name",
+    "phoneLabel": "Phone Number",
+    "howHeardLabel": "How did you hear about us?",
+    "selectOption": "Select an option",
+    "socialMedia": "Social Media",
+    "searchEngine": "Search Engine (Google, etc.)",
+    "referral": "Referral",
+    "other": "Other",
+    "goalLabel": "What do you want to achieve?",
+    "submitButton": "Request a Demo",
+    "submittingButton": "Submitting...",
+    "fullNameError": "Full name is required.",
+    "emailErrorReq": "Work email is required.",
+    "emailErrorInvalid": "Please enter a valid email address.",
+    "successTitle": "Thank You!",
+    "successMessage": "Your demo request has been submitted successfully. Our team will contact you within 24 hours to schedule a time.",
+    "doneButton": "Done"
+  }
+}

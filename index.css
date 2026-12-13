@@ -1,0 +1,258 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --saffron-heritage: #D9580A;
+  --emerald-deep: #047857;
+  --navy-royal: #161E31;
+  --antique-gold: #B68938;
+  --sandstone: #EFE6D5;
+  --off-white: #FAF6EE;
+
+  --accent: #D9580A;
+  --accent-light: rgba(217, 88, 10, 0.09);
+  --bg-app: #FAF6EE;
+  --surface: #FFFFFF;
+  --surface-muted: #F4EDE0;
+  --hover-subtle: #F1E9DA;
+  --border-subtle: rgba(162, 118, 52, 0.20);
+  --text-main: #161E31;
+  --text-muted: #475569;
+  --text-tertiary: #6F6353;
+}
+
+.dark {
+  --bg-app: #0B101B;
+  --surface: #111827;
+  --surface-muted: #172033;
+  --hover-subtle: #1D283F;
+  --border-subtle: rgba(212, 163, 115, 0.18);
+  --text-main: #F7F2E7;
+  --text-muted: #CBD5E1;
+  --text-tertiary: #A89984;
+  --accent: #EA580C;
+  --accent-light: rgba(234, 88, 12, 0.16);
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  background-color: var(--bg-app);
+  color: var(--text-main);
+  margin: 0;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-heritage {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  letter-spacing: -0.015em;
+}
+
+.font-artistic {
+  font-family: 'Cormorant Garamond', 'Plus Jakarta Sans', serif;
+  letter-spacing: -0.02em;
+}
+
+.font-editorial-italic {
+  font-family: 'Cormorant Garamond', 'Fraunces', Georgia, serif;
+  font-style: italic;
+}
+
+/* SUBTLE RAJASTHANI JAALI LATTICE CANVAS TEXTURE */
+.heritage-jaali-bg {
+  background-color: var(--bg-app);
+  background-image:
+    radial-gradient(ellipse 75% 42% at 50% -6%, rgba(217, 88, 10, 0.07), transparent 70%),
+    url("data:image/svg+xml,%3Csvg width='48' height='48' viewBox='0 0 48 48' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23b68938' stroke-opacity='0.09' stroke-width='0.8'%3E%3Cpath d='M24 2 L34 14 L46 24 L34 34 L24 46 L14 34 L2 24 L14 14 Z'/%3E%3Ccircle cx='24' cy='24' r='5'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 100% 100%, 48px 48px;
+}
+
+.dark .heritage-jaali-bg {
+  background-image:
+    radial-gradient(ellipse 75% 42% at 50% -6%, rgba(234, 88, 12, 0.11), transparent 70%),
+    url("data:image/svg+xml,%3Csvg width='48' height='48' viewBox='0 0 48 48' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23d4a373' stroke-opacity='0.08' stroke-width='0.8'%3E%3Cpath d='M24 2 L34 14 L46 24 L34 34 L24 46 L14 34 L2 24 L14 14 Z'/%3E%3Ccircle cx='24' cy='24' r='5'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.pro-grid-background {
+  background-color: var(--bg-app);
+}
+
+/* HERITAGE SANDSTONE & BRASS PRECISION CARDS */
+.heritage-card {
+  position: relative;
+  background-color: var(--surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 2px 6px -2px rgba(22, 30, 49, 0.05);
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.dark .heritage-card {
+  box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.35);
+}
+
+.heritage-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow:
+    0 10px 22px -12px rgba(182, 137, 56, 0.25),
+    0 0 0 1px rgba(217, 88, 10, 0.14);
+}
+
+.dark .heritage-card:hover {
+  background-color: var(--surface-muted);
+  border-color: rgba(245, 158, 11, 0.52);
+  box-shadow:
+    0 12px 26px -14px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(245, 158, 11, 0.18);
+}
+
+/* KESARI SAFFRON PRIMARY CTA */
+.heritage-cta {
+  background: linear-gradient(135deg, var(--accent) 0%, #B44406 100%);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 4px 12px -4px rgba(217, 88, 10, 0.45);
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), filter 0.16s ease, box-shadow 0.16s ease;
+}
+
+.heritage-cta:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px -5px rgba(217, 88, 10, 0.55);
+}
+
+/* JHAROKHA ARCH MEDALLION FRAME */
+.jharokha-arch {
+  border-top-left-radius: 130px;
+  border-top-right-radius: 130px;
+  border-bottom-left-radius: 16px;
+  border-bottom-right-radius: 16px;
+}
+
+@keyframes mandala-slow-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.mandala-spin-slow {
+  animation: mandala-slow-spin 64s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mandala-spin-slow {
+    animation: none;
+  }
+}
+
+/* COMPATIBILITY HELPERS FOR INNER VIEWS */
+.glossy-glass {
+  background: rgba(255, 255, 255, 0.90);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 6px 20px -10px rgba(22, 30, 49, 0.12);
+}
+
+.dark .glossy-glass {
+  background: rgba(17, 24, 39, 0.90);
+  border: 1px solid var(--border-subtle);
+}
+
+.embossed-3d {
+  box-shadow: 0 4px 14px -6px rgba(22, 30, 49, 0.12);
+  border: 1px solid var(--border-subtle);
+}
+
+.embossed-heavy {
+  box-shadow: 0 12px 28px -10px rgba(22, 30, 49, 0.18);
+  border: 1px solid var(--border-subtle);
+}
+
+.tile-3d-front {
+  position: relative;
+  background: var(--surface);
+  border-radius: 0.75rem;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 2px 6px -2px rgba(22, 30, 49, 0.05);
+}
+
+.tile-3d-front:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent);
+}
+
+.colourful-card-amber,
+.colourful-card-indigo,
+.colourful-card-emerald,
+.colourful-card-rose,
+.colourful-card-violet,
+.colourful-card-blue {
+  background: var(--surface);
+}
+
+.shiny-gradient-saffron {
+  background: linear-gradient(135deg, #EA580C 0%, #B44406 100%);
+}
+
+.shiny-gradient-emerald {
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+}
+
+.shiny-gradient-navy {
+  background: linear-gradient(135deg, #1E293B 0%, #161E31 100%);
+}
+
+/* CRISP ICON SYSTEM */
+svg {
+  shape-rendering: geometricPrecision;
+}
+
+svg.lucide {
+  stroke-width: 1.9;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.icon-crisp-glow {
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.icon-jewel-badge {
+  position: relative;
+  border: 1px solid var(--border-subtle);
+}
+
+.icon-embossed {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.icon-box-3d {
+  position: relative;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.bharat-logo-3d {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(162, 118, 52, 0.28);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(162, 118, 52, 0.45);
+}

@@ -1,0 +1,125 @@
+
+{
+  "header": {
+    "title": "BharatAI",
+    "home": "Nok",
+    "chat": "Agangrikani",
+    "hrHub": "HR Hub",
+    "clientHub": "Client Hub",
+    "taskBoard": "Task Board",
+    "webServices": "Web Services",
+    "services": "Services",
+    "github": "GitHub",
+    "cursor": "Cursor",
+    "knowledge": "Siani",
+    "tools": "A·alani",
+    "guru": "Guru",
+    "bookDemo": "Demo Book Ka·bo",
+    "userMenu": {
+      "devTools": "Developer A·alani",
+      "getApiKey": "API Key Man·bo",
+      "settings": "Settings"
+    },
+    "guruMenu": {
+      "productivity": "Bariani",
+      "focus": "Simsaksoani",
+      "delegation": "Kam On·ani",
+      "strategy": "Strategy",
+      "marketing": "Marketing"
+    },
+    "language": "Ku·sik"
+  },
+  "dashboard": {
+    "title": "AI Control Center",
+    "subtitle": "Pringprak! Rakkiani, bariani, aro siani gimin na·simangni AI-bil gnanggipa hub tari ong·aha.",
+    "quickLinks": "Quick Links",
+    "getApiKey": "API Key Man·bo",
+    "viewDocs": "Document-rangko Nia",
+    "joinCommunity": "Dolko Rimchaksoa",
+    "cards": {
+      "chat": { "title": "AI Chat", "description": "Gemini baksa agangrika, file-rangko nina, aro noksa-rangko tari·a." },
+      "guru": { "title": "Guru Hub", "description": "AI skigiparang baksa bariani, simsaksoani, aro strategy-ko namdapata." },
+      "hr": { "title": "HR Hub", "description": "Re·baani, chuti-rangko simsaksoa, aro na·simangni dolni directory-ko nia." },
+      "tasks": { "title": "Task Board", "description": "Na·simangni project-rangko drag-and-drop Kanban board-o sulsul dona." },
+      "web": { "title": "Web Services", "description": "Hosting plan-rang, domain-rang, aro AI-bil gnanggipa website a·alanirangko nina." },
+      "services": { "title": "Expert Services", "description": "Custom AI agent-rang aro web development-na chinga dolko kamo rakkia." },
+      "knowledge": { "title": "Knowledge Hub", "description": "AI, tech, business, aro gipinrangni gimin jakkalani module-rangko nina." },
+      "tools": { "title": "AI A·alani", "description": "Dingtang dingtang kamrangna tari·sogimin prompt-rangni suite-ko man·a." },
+      "dev": { "title": "Developer Zone", "description": "Namgipa kam ka·ani cholna GitHub aro Cursor baksa nangrima." }
+    }
+  },
+  "workspace": {
+    "welcome": "Namaste, {username}",
+    "subWelcome": "Anga da·alo na·simangna maikai dakchakatgen?",
+    "chatPrompt": "Chat Prompt",
+    "freeformPrompt": "Freeform Prompt",
+    "promptPlaceholder": "Prompt-ko segata, ba noksa tari·na '/image'...",
+    "dropTarget": "File-ko iano dona nangrima",
+    "footer": "BharatAI-o gualanirang dongnaba donga. Gamchatgipa kattarangko nichenga nanga."
+  },
+  "tools": {
+    "title": "AI A·alani",
+    "subtitle": "Na·simangni bariani gimin bil gnanggipa AI a·alanirangni suite-ko nina.",
+    "categories": {
+      "text": "Seani & Content",
+      "image": "Noksa Tari·ani",
+      "code": "Coding & IT",
+      "seo": "SEO & Marketing",
+      "marketing": "Marketing & Sales",
+      "business": "Business & Strategy"
+    },
+    "summarizer": { "title": "Kan·dikgipa", "description": "Gringgipa serangko gamchatgipa point-rango kan·dikata." },
+    "paraphraser": { "title": "Gipin Ku·sikona Pe·ani", "description": "Apsan kattako dingtang dake se·a." },
+    "grammar": { "title": "Grammar Check", "description": "Grammar tei spelling bul-rokno phu'di." },
+    "translator": { "title": "Rwchapilgmung", "description": "Rwchamungno kwthang sa-ni simi kwthang kubuno rwchapil." },
+    "imageGen": { "title": "Noksa Rwgthanai", "description": "Rwchamung description-ni simi noksa rwg." },
+    "codeGen": { "title": "Code Rwgthanai", "description": "Je kono kwthango code snippet rwg." },
+    "regexGen": { "title": "Regex Rwgthanai", "description": "Description-ni simi regular expression rwg." },
+    "seoAudit": { "title": "SEO Page Audit", "description": "Target keyword bagwi webpage-ni on-page SEO chonaikha." },
+    "fbAd": { "title": "Facebook Ad Copy", "description": "Generate ad copy for Facebook campaigns." },
+    "emailSubject": { "title": "Email Subject Lines", "description": "Create catchy email subject lines." },
+    "funnelOutline": { "title": "Sales Funnel Outline", "description": "Strategize a sales funnel using the AIDA model." },
+    "courseOutline": { "title": "Course Outline Generator", "description": "Create a curriculum for an online course." },
+    "personaGen": { "title": "User Persona Generator", "description": "Create detailed user personas for your product." },
+    "swot": { "title": "SWOT Analysis", "description": "Analyze Strengths, Weaknesses, Opportunities, & Threats." }
+  },
+  "hrHub": {
+    "title": "HR Hub",
+    "subtitle": "Company resources tei personal management bagwi nono central place.",
+    "attendance": "Attendance",
+    "status": "Nono Status",
+    "clockedIn": "Clocked In",
+    "clockedOut": "Clocked Out",
+    "clockInAt": "o Clocked In",
+    "clockIn": "Clock In",
+    "clockOut": "Clock Out",
+    "leave": "Chuti Manai",
+    "balance": "Nono available balance:",
+    "requestLeave": "Chuti Request Khlai",
+    "team": "Angni Team",
+    "announcements": "Announcements"
+  },
+  "clientHub": {
+    "title": "Client Hub",
+    "subtitle": "Nono customer-rok bai jora manai.",
+    "search": "Client-rok am...",
+    "addClient": "Client Rung'di",
+    "name": "Bumung",
+    "email": "Email",
+    "status": "Status",
+    "lastContacted": "Aro Belaino Sa'laimung",
+    "actions": "Kam"
+  },
+  "status": {
+    "available": "Tong'o",
+    "on_leave": "Chutio",
+    "working": "Kam Khlai'tongo",
+    "lead": "Lead",
+    "active": "Active Client",
+    "past": "Past Client",
+    "email": "Email",
+    "call": "Call",
+    "meeting": "Meeting",
+    "note": "Note"
+  }
+}

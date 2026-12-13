@@ -1,0 +1,184 @@
+
+{
+  "header": {
+    "title": "BharatAI",
+    "home": "Home",
+    "chat": "Ka Jingiakren",
+    "hrHub": "HR Hub",
+    "clientHub": "Client Hub",
+    "taskBoard": "Task Board",
+    "webServices": "Ki Web Services",
+    "services": "Ki Services",
+    "github": "GitHub",
+    "cursor": "Cursor",
+    "knowledge": "Ka Jingtip",
+    "tools": "Ki Tyngkor",
+    "guru": "Guru",
+    "bookDemo": "Book ia ka Demo",
+    "userMenu": {
+      "devTools": "Ki Tyngkor jong ki Developer",
+      "getApiKey": "Ioh ia ka API Key",
+      "settings": "Ki Settings"
+    },
+    "guruMenu": {
+      "productivity": "Ka Jingpynmih",
+      "focus": "Ka Jingpynleit Jingmut",
+      "delegation": "Ka Jingbynta",
+      "strategy": "Ka Strategy",
+      "marketing": "Marketing"
+    },
+    "language": "Ka Ktien"
+  },
+  "dashboard": {
+    "title": "AI Control Center",
+    "subtitle": "Khublei! Ka jaka ba la pynkhlain da ka AI na ka bynta ka roi ka par, ka jingpynmih, bad ka jingtip ka la long kaba la kloi.",
+    "quickLinks": "Ki Quick Links",
+    "getApiKey": "Ioh ia ka API Key",
+    "viewDocs": "Peit ia ki kot ki sla",
+    "joinCommunity": "Pyniasoh bad ka imlang sahlang",
+    "cards": {
+      "chat": { "title": "AI Chat", "description": "Iakren bad ka Gemini, pule ia ki file, bad shna ia ki dur." },
+      "guru": { "title": "Guru Hub", "description": "Pynbha ia ka jingpynmih, ka jingpynleit jingmut, bad ka strategy bad ki nonghikai AI." },
+      "hr": { "title": "HR Hub", "description": "Pyniaid ia ka jingwan, ki shuti, bad peit ia ka directory jong ka kynhun jong phi." },
+      "tasks": { "title": "Task Board", "description": "Pynbeit ia ki projek jong phi da ka drag-and-drop Kanban board." },
+      "web": { "title": "Ki Web Services", "description": "Peit ia ki plan hosting, ki domain, bad ki tyngkor website ba la pynkhlain da ka AI." },
+      "services": { "title": "Ki Expert Services", "description": "Ai kam ia ka kynhun jong ngi na ka bynta ki custom AI agent bad ka web development." },
+      "knowledge": { "title": "Knowledge Hub", "description": "Peit ia ki module ba la jied shaphang ka AI, ka technology, ka kamai kajih, bad shibun de." },
+      "tools": { "title": "Ki Tyngkor AI", "description": "Ioh ia ka suite jong ki prompt ba la shna lypa na ka bynta ki kam bapher bapher." },
+      "dev": { "title": "Developer Zone", "description": "Pyniasoh bad ka GitHub bad Cursor na ka bynta ka rukom treikam ba la pynsuk." }
+    }
+  },
+  "workspace": {
+    "welcome": "Namaste, {username}",
+    "subWelcome": "Kumno ngan iarap ia phi mynta ka sngi?",
+    "chatPrompt": "Chat Prompt",
+    "freeformPrompt": "Freeform Prompt",
+    "promptPlaceholder": "Thoh ia ka prompt, lane '/image' ban shna...",
+    "dropTarget": "Buh ia ka file hangne ban pyniasoh",
+    "footer": "Ka BharatAI ka lah ban bakla. Pyrkhat ban check ia ki jingtip ba donkam."
+  },
+  "tools": {
+    "title": "Ki Tyngkor AI",
+    "subtitle": "Peit ia ka suite jong ki tyngkor AI ba khlain ban pynroi ia ka jingpynmih jong phi.",
+    "categories": {
+      "text": "Ka Jingthoh & Ka Content",
+      "image": "Ka Jingshna Dur",
+      "code": "Ka Jingthoh Code & IT",
+      "seo": "SEO & Marketing",
+      "marketing": "Marketing & Sales",
+      "business": "Business & Strategy"
+    },
+    "summarizer": { "title": "Nongpynlyngkot", "description": "Pynlyngkot ia ki jingthoh ba jrong sha ki mat ba kongsan." },
+    "paraphraser": { "title": "Nongpynkylla Ktien", "description": "Thoh pat ia ka jingthoh ban ong ia ka juh kaei kaei ha ka rukom bapher." },
+    "grammar": { "title": "Ka Jingpynbeit ia ka Grammar", "description": "Pynbeit ia ki jingbakla ha ka grammar bad ka jingspel." },
+    "translator": { "title": "Nongpynkylla Ktien", "description": "Pynkylla ia ka jingthoh na kawei ka ktien sha kawei pat." },
+    "imageGen": { "title": "Nongshna Dur", "description": "Shna ia ki dur na ki jingbatai ba la thoh." },
+    "codeGen": { "title": "Nongshna Code", "description": "Shna ia ki code snippet ha kano kano ka ktien." },
+    "regexGen": { "title": "Nongshna Regex", "description": "Shna ia ki regular expression na ki jingbatai." },
+    "seoAudit": { "title": "SEO Page Audit", "description": "Pule ia ka on-page SEO jong ka webpage na ka bynta ka keyword ba la thmu." },
+    "fbAd": { "title": "Facebook Ad Copy", "description": "Generate ad copy for Facebook campaigns." },
+    "emailSubject": { "title": "Email Subject Lines", "description": "Create catchy email subject lines." },
+    "funnelOutline": { "title": "Sales Funnel Outline", "description": "Strategize a sales funnel using the AIDA model." },
+    "courseOutline": { "title": "Course Outline Generator", "description": "Create a curriculum for an online course." },
+    "personaGen": { "title": "User Persona Generator", "description": "Create detailed user personas for your product." },
+    "swot": { "title": "SWOT Analysis", "description": "Analyze Strengths, Weaknesses, Opportunities, & Threats." }
+  },
+  "hrHub": {
+    "title": "HR Hub",
+    "subtitle": "Ka jaka pdeng jong phi na ka bynta ki tyllong jong ka company bad ka jingpyniaid shimet.",
+    "attendance": "Ka Jingwan",
+    "status": "Ka kyrdan jong phi",
+    "clockedIn": "La Clock In",
+    "clockedOut": "La Clock Out",
+    "clockInAt": "La Clock In ha",
+    "clockIn": "Clock In",
+    "clockOut": "Clock Out",
+    "leave": "Ka Jingpyniaid ia ka Shuti",
+    "balance": "Ka balance ba phi don:",
+    "requestLeave": "Pan Shuti",
+    "team": "Ka Kynhun jong nga",
+    "announcements": "Ki Jingpynbna"
+  },
+  "clientHub": {
+    "title": "Client Hub",
+    "subtitle": "Pyniaid ia ki jingiadei bad ki nongthied jong phi.",
+    "search": "Wad ia ki nongthied...",
+    "addClient": "Pyniasoh ia u nongthied",
+    "name": "Ka Kyrteng",
+    "email": "Ka Email",
+    "status": "Ka Kyrdan",
+    "lastContacted": "Ka Jingiakren ba khatduh",
+    "actions": "Ki Kam"
+  },
+  "status": {
+    "available": "Don",
+    "on_leave": "Ha ka Shuti",
+    "working": "Dang Trei",
+    "lead": "Lead",
+    "active": "Nongthied ba dang don",
+    "past": "Nongthied barim",
+    "email": "Email",
+    "call": "Telepon",
+    "meeting": "Jingialang",
+    "note": "Jingthoh"
+  },
+  "rightSidebar": {
+    "title": "Configuration",
+    "model": {
+      "label": "Model",
+      "description": "The model used to generate the response."
+    },
+    "systemInstruction": {
+      "label": "System Instruction",
+      "description": "Instructions for the model on how it should behave.",
+      "placeholder": "e.g., You are a helpful assistant."
+    },
+    "temperature": {
+      "label": "Temperature",
+      "description": "Controls randomness. Lower is more deterministic."
+    },
+    "topP": {
+      "label": "Top-P",
+      "description": "Considers tokens with probability mass > P."
+    },
+    "topK": {
+      "label": "Top-K",
+      "description": "Considers the top K most likely tokens."
+    },
+    "maxOutputTokens": {
+      "label": "Max Output Tokens",
+      "description": "Maximum number of tokens to generate."
+    }
+  },
+  "bookDemo": {
+    "title": "Book Your Free Demo",
+    "subtitle": "See how our AI-powered platform can revolutionize your workflow.",
+    "walkthroughTitle": "Personalized Walkthrough",
+    "walkthroughDesc": "Get a live tour of the features most relevant to your business needs.",
+    "consultationTitle": "Expert Consultation",
+    "consultationDesc": "Our specialists will answer your questions and suggest AI solutions.",
+    "noObligationTitle": "No Obligation",
+    "noObligationDesc": "Explore the platform's capabilities with no commitment.",
+    "copyright": "© {year} BharatAI Inc.",
+    "formTitle": "Schedule a time",
+    "fullNameLabel": "Full Name *",
+    "workEmailLabel": "Work Email *",
+    "companyNameLabel": "Company Name",
+    "phoneLabel": "Phone Number",
+    "howHeardLabel": "How did you hear about us?",
+    "selectOption": "Select an option",
+    "socialMedia": "Social Media",
+    "searchEngine": "Search Engine (Google, etc.)",
+    "referral": "Referral",
+    "other": "Other",
+    "goalLabel": "What do you want to achieve?",
+    "submitButton": "Request a Demo",
+    "submittingButton": "Submitting...",
+    "fullNameError": "Full name is required.",
+    "emailErrorReq": "Work email is required.",
+    "emailErrorInvalid": "Please enter a valid email address.",
+    "successTitle": "Thank You!",
+    "successMessage": "Your demo request has been submitted successfully. Our team will contact you within 24 hours to schedule a time.",
+    "doneButton": "Done"
+  }
+}

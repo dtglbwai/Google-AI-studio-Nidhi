@@ -1,0 +1,24 @@
+
+version: '3.8'
+
+services:
+  bharatcloudai:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      # Inject the API key during build time
+      args:
+        - VITE_API_KEY=${VITE_API_KEY}
+    image: bharatcloudai:latest
+    container_name: bharatcloudai_app
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      - NODE_ENV=production
+    networks:
+      - bharat_net
+
+networks:
+  bharat_net:
+    driver: bridge

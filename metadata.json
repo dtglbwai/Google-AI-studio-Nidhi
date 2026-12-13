@@ -1,0 +1,11 @@
+{
+  "name": "Bharatcloudai",
+  "description": "Bharatcloudai: India's Premier 3D-Intelligent AI Hub, featuring Parsec Remote Hub (Ultra-Low Latency Streaming), Cisco IOS Config Simulator, Tina CMS (Visual Content Hub), GLM 5.2 AI Engine, Last 30 Days (Latest AI Tools), FMHY Hub (Universal Resource Wiki), MagicRoll.ai (Viral Content Multiplier), Google AI Hub (Free Tools), Dola AI Smart Calendar, Digital Growth Marketing (Delhi, India), StudyMonkey AI Tutoring, dedicated modules for Prompt Engineering & Marketplace (FlowGPT Hub), Secure Tunneling (OpenVPN Hub), Virtualized Cloud Kernels (WebVM Engine), Ethical Hacking & Defensive Security (Security Lab), OSINT Username Enumeration (Whats My Name), AI Creative Art (Pixzens AI), AI Video Generation (HeyGen AI), Professional Audio Synthesis (ElevenLabs), Gaming (GameHub), Movies (MovieHub), Retro Emulation (ROMHub), Enterprise Insights (Insights Archive), Technical References (QuickRef), Point of Sale (Sarathi POS), AI Creativity (Pixnova.ai), Software Keys (Keygen Ninja), AI Tools Directory (TopAI.Tools), Talent & Skill Development Framework, and Universal AI Sidekick (Helium AI).",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

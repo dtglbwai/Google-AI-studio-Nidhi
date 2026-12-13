@@ -1,0 +1,57 @@
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bharatcloudai — Swadeshi Heritage AI &amp; Digital Kala Studio</title>
+    <meta name="description" content="Bharatcloudai: Swadeshi Enterprise AI Workspace, Samvad Setu Real-Time Communications, Yantra Agent Studio, and Shilpa Developer Platform." />
+    <meta property="og:title" content="Bharatcloudai — Swadeshi Heritage AI & Digital Kala Studio" />
+    <meta property="og:description" content="Swadeshi Enterprise AI Workspace, Samvad Setu Real-Time Communications, Yantra Agent Studio, and Shilpa Developer Platform." />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@^19.2.3",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "@google/genai": "https://esm.sh/@google/genai@^1.38.0",
+    "marked": "https://esm.sh/marked@^17.0.1",
+    "dompurify": "https://esm.sh/dompurify@^3.3.1",
+    "vite": "https://esm.sh/vite@^7.3.1",
+    "@vitejs/plugin-react": "https://esm.sh/@vitejs/plugin-react@^5.1.2"
+  }
+}
+</script>
+</head>
+  <body>
+    <!-- SVG Global Filter Definition -->
+    <svg id="global-filters" xmlns="http://www.w3.org/2000/svg" style="position: absolute; width: 0; height: 0;">
+      <defs>
+        <filter id="glossy-rich-3d" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+          <!-- Deep Emboss / Inner Shadow -->
+          <feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="blur" />
+          <feOffset in="blur" dx="2" dy="2" result="offset" />
+          
+          <!-- Glossy Specular Highlighting -->
+          <feSpecularLighting in="blur" surfaceScale="10" specularConstant="2.5" specularExponent="45" lighting-color="white" result="specOut">
+            <fePointLight x="-5000" y="-10000" z="20000" />
+          </feSpecularLighting>
+          <feComposite in="specOut" in2="SourceAlpha" operator="in" result="specOut" />
+          
+          <!-- Outer Shadow for Thickness -->
+          <feDropShadow dx="4" dy="4" stdDeviation="4" flood-opacity="0.3" />
+          
+          <!-- Combine everything -->
+          <feComposite in="SourceGraphic" in2="specOut" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" />
+        </filter>
+      </defs>
+    </svg>
+
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,186 @@
+
+{
+  "header": {
+    "title": "ভাৰতAI",
+    "home": "গৃহ",
+    "chat": "বাৰ্তা",
+    "hrHub": "মানৱ সম্পদ কেন্দ্ৰ",
+    "clientHub": "গ্ৰাহক কেন্দ্ৰ",
+    "taskBoard": "কাৰ্য্য বোৰ্ড",
+    "webServices": "ৱেব সেৱা",
+    "services": "সেৱা",
+    "github": "গিথাব",
+    "cursor": "কাৰ্চাৰ",
+    "knowledge": "জ্ঞান",
+    "tools": "সঁজুলি",
+    "guru": "গুৰু",
+    "bookDemo": "ডেমো বুক কৰক",
+    "userMenu": {
+      "devTools": "ডেভেলপাৰ সঁজুলি",
+      "getApiKey": "API কী লাভ কৰক",
+      "settings": "ছেটিংছ"
+    },
+    "guruMenu": {
+      "productivity": "উৎপাদনশীলতা",
+      "focus": "মনোযোগ",
+      "delegation": "প্ৰতিনিধিত্ব",
+      "strategy": "ৰণনীতি",
+      "marketing": "Marketing",
+      "uiux": "UI/UX Design",
+      "branding": "Branding"
+    },
+    "language": "ভাষা"
+  },
+  "dashboard": {
+    "title": "AI নিয়ন্ত্ৰণ কেন্দ্ৰ",
+    "subtitle": "পুনৰ স্বাগতম! উন্নয়ন, উৎপাদনশীলতা আৰু জ্ঞানৰ বাবে আপোনাৰ AI-চালিত কেন্দ্ৰ সাজু।",
+    "quickLinks": "দ্ৰুত লিংক",
+    "getApiKey": "API কী লাভ কৰক",
+    "viewDocs": "দস্তாவজ চাওক",
+    "joinCommunity": "সম্প্ৰদায়ত যোগদান কৰক",
+    "cards": {
+      "chat": { "title": "AI চেট", "description": "Gemini ৰ সৈতে কথা পাতক, ফাইল বিশ্লেষণ কৰক, আৰু ছবি সৃষ্টি কৰক।" },
+      "guru": { "title": "গুৰু কেন্দ্ৰ", "description": "AI প্ৰশিক্ষকৰ সৈতে উৎপাদনশীলতা, মনোযোগ, আৰু ৰণনীতি বৃদ্ধি কৰক।" },
+      "hr": { "title": "মানৱ সম্পদ কেন্দ্ৰ", "description": "উপস্থিতি, ছুটী পৰিচালনা কৰক, আৰু আপোনাৰ দলৰ নিৰ্দেশিকা চাওক।" },
+      "tasks": { "title": "কাৰ্য্য বোৰ্ড", "description": "আপোনাৰ প্ৰকল্পবোৰ এটা ড্ৰেগ-এণ্ড-ড্ৰপ কানবান বোৰ্ডৰ সৈতে সংগঠিত কৰক।" },
+      "web": { "title": "ৱেব সেৱা", "description": "হোষ্টিং পৰিকল্পনা, ডমেইন, আৰু AI-চালিত ৱেবছাইট সঁজুলি অন্বেষণ কৰক।" },
+      "services": { "title": "বিশেষজ্ঞ সেৱা", "description": "কাষ্টম AI এজেণ্ট আৰু ৱেব বিকাশৰ বাবে আমাৰ দলক নিযুক্তি দিয়ক।" },
+      "knowledge": { "title": "জ্ঞান কেন্দ্ৰ", "description": "AI, প্ৰযুক্তি, ব্যৱসায়, আৰু অধিকৰ ওপৰত কিউৰেটেড মডিউল অন্বেষণ কৰক।" },
+      "tools": { "title": "AI সঁজুলি", "description": "বিভিন্ন কাৰ্য্যৰ বাবে পূৰ্ব-নিৰ্মিত প্ৰম্পটৰ এটা চুইট ব্যৱহাৰ কৰক।" },
+      "dev": { "title": "ডেভেলপাৰ জ'ন", "description": "এটা সুসংগঠিত কৰ্মপ্ৰৱাহৰ বাবে গিথাব আৰু কাৰ্চাৰৰ সৈতে সংযোগ কৰক।" }
+    }
+  },
+  "workspace": {
+    "welcome": "নমস্তে, {username}",
+    "subWelcome": "মই আজি আপোনাক কেনেকৈ সহায় কৰিব পাৰোঁ?",
+    "chatPrompt": "চেট প্ৰম্পট",
+    "freeformPrompt": "ফ্ৰীফৰ্ম প্ৰম্পট",
+    "promptPlaceholder": "এটা প্ৰম্পট দিয়ক, বা ছবি সৃষ্টি কৰিবলৈ '/image'...",
+    "dropTarget": "সংলগ্ন কৰিবলৈ ইয়াত এটা ফাইল পেলাওক",
+    "footer": "ভাৰতAI য়ে ভুল কৰিব পাৰে। গুৰুত্বপূৰ্ণ তথ্য পৰীক্ষা কৰাৰ কথা বিবেচনা কৰক।"
+  },
+  "tools": {
+    "title": "AI সঁজুলি",
+    "subtitle": "আপোনাৰ উৎপাদনশীলতা বৃদ্ধি কৰিবলৈ শক্তিশালী AI সঁজুলিৰ এটা চুইট অন্বেষণ কৰক।",
+    "categories": {
+      "text": "লিখনি আৰু সমল",
+      "image": "ছবি সৃষ্টি",
+      "code": "ক'ডিং আৰু আই.টি.",
+      "seo": "SEO আৰু বিপণন",
+      "marketing": "Marketing & Sales",
+      "business": "Business & Strategy"
+    },
+    "summarizer": { "title": "সাৰাংশকাৰক", "description": "দীঘল লিখনীবোৰক মূল বিন্দুবোৰলৈ সংকুচিত কৰক।" },
+    "paraphraser": { "title": "পেৰাফ্ৰেজাৰ", "description": "একেটা কথা বেলেগ ধৰণে ক'বলৈ লিখনী পুনৰ লিখক।" },
+    "grammar": { "title": "ব্যাকৰণ পৰীক্ষক", "description": "ব্যাকৰণ আৰু বানানৰ ভুলবোৰ শুধৰাওক।" },
+    "translator": { "title": "অনুবাদক", "description": "এখন ভাষাৰ পৰা আন এখনলৈ লিখনী অনুবাদ কৰক।" },
+    "imageGen": { "title": "ছবি জেনেৰেটৰ", "description": "লিখনী বিৱৰণৰ পৰা ছবি সৃষ্টি কৰক।" },
+    "codeGen": { "title": "ক'ড জেনেৰেটৰ", "description": "যিকোনো ভাষাত ক'ড স্নিপেট সৃষ্টি কৰক।" },
+    "regexGen": { "title": "ৰেজেক্স জেনেৰেটৰ", "description": "বিৱৰণৰ পৰা ৰেগুলাৰ এক্সপ্ৰেচন সৃষ্টি কৰক।" },
+    "seoAudit": { "title": "SEO পৃষ্ঠা অডিট", "description": "এটা লক্ষ্য কীৱৰ্ডৰ বাবে এটা ৱেবপেজৰ অন-পেজ SEO বিশ্লেষণ কৰক।" },
+    "fbAd": { "title": "Facebook Ad Copy", "description": "Generate ad copy for Facebook campaigns." },
+    "emailSubject": { "title": "Email Subject Lines", "description": "Create catchy email subject lines." },
+    "funnelOutline": { "title": "Sales Funnel Outline", "description": "Strategize a sales funnel using the AIDA model." },
+    "courseOutline": { "title": "Course Outline Generator", "description": "Create a curriculum for an online course." },
+    "personaGen": { "title": "User Persona Generator", "description": "Create detailed user personas for your product." },
+    "swot": { "title": "SWOT Analysis", "description": "Analyze Strengths, Weaknesses, Opportunities, & Threats." }
+  },
+  "hrHub": {
+    "title": "মানৱ সম্পদ কেন্দ্ৰ",
+    "subtitle": "কোম্পানীৰ সম্পদ আৰু ব্যক্তিগত ব্যৱস্থাপনাৰ বাবে আপোনাৰ কেন্দ্ৰীয় স্থান।",
+    "attendance": "উপস্থিতি",
+    "status": "আপোনাৰ স্থিতি",
+    "clockedIn": "ক্লক ইন",
+    "clockedOut": "ক্লক আউট",
+    "clockInAt": "ইয়াত ক্লক ইন কৰা হৈছে",
+    "clockIn": "ক্লক ইন",
+    "clockOut": "ক্লক আউট",
+    "leave": "ছুটী ব্যৱস্থাপনা",
+    "balance": "আপোনাৰ উপলব্ধ বেলেন্স:",
+    "requestLeave": "ছুটীৰ বাবে অনুৰোধ কৰক",
+    "team": "মোৰ দল",
+    "announcements": "ঘোষণাসমূহ"
+  },
+  "clientHub": {
+    "title": "গ্ৰাহক কেন্দ্ৰ",
+    "subtitle": "আপোনাৰ গ্ৰাহক সম্পৰ্ক পৰিচালনা কৰক।",
+    "search": "গ্ৰাহক অনুসন্ধান কৰক...",
+    "addClient": "গ্ৰাহক যোগ দিয়ক",
+    "name": "নাম",
+    "email": "ইমেইল",
+    "status": "স্থিতি",
+    "lastContacted": "শেষ যোগাযোগ",
+    "actions": "কাৰ্য্য"
+  },
+  "status": {
+    "available": "উপলব্ধ",
+    "on_leave": "ছুটীত",
+    "working": "কৰ্মৰত",
+    "lead": "লিড",
+    "active": "সক্ৰিয় গ্ৰাহক",
+    "past": "পূৰ্বৰ গ্ৰাহক",
+    "email": "ইমেইল",
+    "call": "কল",
+    "meeting": " বৈঠক",
+    "note": "টোকা"
+  },
+  "rightSidebar": {
+    "title": "Configuration",
+    "model": {
+      "label": "Model",
+      "description": "The model used to generate the response."
+    },
+    "systemInstruction": {
+      "label": "System Instruction",
+      "description": "Instructions for the model on how it should behave.",
+      "placeholder": "e.g., You are a helpful assistant."
+    },
+    "temperature": {
+      "label": "Temperature",
+      "description": "Controls randomness. Lower is more deterministic."
+    },
+    "topP": {
+      "label": "Top-P",
+      "description": "Considers tokens with probability mass > P."
+    },
+    "topK": {
+      "label": "Top-K",
+      "description": "Considers the top K most likely tokens."
+    },
+    "maxOutputTokens": {
+      "label": "Max Output Tokens",
+      "description": "Maximum number of tokens to generate."
+    }
+  },
+  "bookDemo": {
+    "title": "Book Your Free Demo",
+    "subtitle": "See how our AI-powered platform can revolutionize your workflow.",
+    "walkthroughTitle": "Personalized Walkthrough",
+    "walkthroughDesc": "Get a live tour of the features most relevant to your business needs.",
+    "consultationTitle": "Expert Consultation",
+    "consultationDesc": "Our specialists will answer your questions and suggest AI solutions.",
+    "noObligationTitle": "No Obligation",
+    "noObligationDesc": "Explore the platform's capabilities with no commitment.",
+    "copyright": "© {year} BharatAI Inc.",
+    "formTitle": "Schedule a time",
+    "fullNameLabel": "Full Name *",
+    "workEmailLabel": "Work Email *",
+    "companyNameLabel": "Company Name",
+    "phoneLabel": "Phone Number",
+    "howHeardLabel": "How did you hear about us?",
+    "selectOption": "Select an option",
+    "socialMedia": "Social Media",
+    "searchEngine": "Search Engine (Google, etc.)",
+    "referral": "Referral",
+    "other": "Other",
+    "goalLabel": "What do you want to achieve?",
+    "submitButton": "Request a Demo",
+    "submittingButton": "Submitting...",
+    "fullNameError": "Full name is required.",
+    "emailErrorReq": "Work email is required.",
+    "emailErrorInvalid": "Please enter a valid email address.",
+    "successTitle": "Thank You!",
+    "successMessage": "Your demo request has been submitted successfully. Our team will contact you within 24 hours to schedule a time.",
+    "doneButton": "Done"
+  }
+}

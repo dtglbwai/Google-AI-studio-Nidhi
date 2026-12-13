@@ -1,0 +1,191 @@
+
+{
+  "header": {
+    "title": "భారత్AI",
+    "home": "హోమ్",
+    "chat": "చర్చ",
+    "hrHub": "హెచ్‌ఆర్ హబ్",
+    "clientHub": "క్లయింట్ హబ్",
+    "taskBoard": "టాస్క్ బోర్డ్",
+    "webServices": "వెబ్ సేవలు",
+    "services": "సేవలు",
+    "github": "గిట్‌హబ్",
+    "cursor": "కర్సర్",
+    "knowledge": "జ్ఞానం",
+    "tools": "సాధనాలు",
+    "guru": "గురువు",
+    "inspector": "Inspector",
+    "publicApis": "పబ్లిక్ APIలు",
+    "bookDemo": "డెమో బుక్ చేయండి",
+    "userMenu": {
+      "devTools": "డెవలపర్ సాధనాలు",
+      "getApiKey": "API కీ పొందండి",
+      "settings": "సెట్టింగ్‌లు"
+    },
+    "guruMenu": {
+      "productivity": "ఉత్పాదకత",
+      "focus": "ఏకాగ్రత",
+      "delegation": "ప్రతినిధిత్వం",
+      "strategy": "వ్యూహం",
+      "marketing": "మార్కెటింగ్",
+      "uiux": "UI/UX డిజైన్",
+      "branding": "బ్రాండింగ్"
+    },
+    "language": "భాష"
+  },
+  "dashboard": {
+    "title": "ఏఐ నియంత్రణ కేంద్రం",
+    "subtitle": "తిరిగి స్వాగతం! అభివృద్ధి, ఉత్పాదకత మరియు జ్ఞానం కోసం మీ ఏఐ-ఆధారిత హబ్ సిద్ధంగా ఉంది.",
+    "quickLinks": "త్వరిత లింకులు",
+    "getApiKey": "API కీ పొందండి",
+    "viewDocs": "డాక్యుమెంటేషన్ చూడండి",
+    "joinCommunity": "సంఘంలో చేరండి",
+    "cards": {
+      "chat": { "title": "ఏఐ చాట్", "description": "జెమినీతో సంభాషించండి, ఫైల్‌లను విశ్లేషించండి మరియు చిత్రాలను సృష్టించండి." },
+      "insights": { "title": "Business Insights", "description": "Analyze customer feedback, audit brand compliance, and research competitors with AI." },
+      "guru": { "title": "గురు హబ్", "description": "ఏఐ కోచ్‌లతో ఉత్పాదకత, ఏకాగ్రత మరియు వ్యూహాన్ని పెంచుకోండి." },
+      "hr": { "title": "హెచ్‌ఆర్ హబ్", "description": "హాజరు, సెలవులను నిర్వహించండి మరియు మీ బృందం డైరెక్టరీని చూడండి." },
+      "tasks": { "title": "టాస్క్ బోర్డ్", "description": "మీ ప్రాజెక్ట్‌లను డ్రాగ్-అండ్-డ్రాప్ కాన్‌బాన్ బోర్డ్‌తో నిర్వహించండి." },
+      "web": { "title": "వెబ్ సేవలు", "description": "హోస్టింగ్ ప్లాన్‌లు, డొమైన్‌లు మరియు ఏఐ-ఆధారిత వెబ్‌సైట్ సాధనాలను అన్వేషించండి." },
+      "services": { "title": "నిపుణుల సేవలు", "description": "అనుకూల ఏఐ ఏజెంట్లు మరియు వెబ్ అభివృద్ధి కోసం మా బృందాన్ని నియమించుకోండి." },
+      "knowledge": { "title": "జ్ఞాన కేంద్రం", "description": "ఏఐ, టెక్, వ్యాపారం మరియు మరిన్నింటిపై క్యూరేటెడ్ మాడ్యూల్‌లను అన్వేషించండి." },
+      "tools": { "title": "ఏఐ సాధనాలు", "description": "వివిధ పనుల కోసం ముందే నిర్మించిన ప్రాంప్ట్‌ల సూట్‌ను యాక్సెస్ చేయండి." },
+      "dev": { "title": "డెవలపర్ జోన్", "description": " обтекаемый పని ప్రవాహం కోసం గిట్‌హబ్ మరియు కర్సర్‌తో కనెక్ట్ అవ్వండి." },
+      "inspector": { "title": "Th3 Inspector", "description": "Conduct OSINT and web analysis on any target domain." },
+      "publicApis": { "title": "పబ్లిక్ API ఎక్స్‌ప్లోరర్", "description": "మీ తదుపరి ప్రాజెక్ట్ కోసం వేలాది ఉచిత పబ్లిక్ APIలను కనుగొనండి." }
+    }
+  },
+  "workspace": {
+    "welcome": "నమస్తే, {username}",
+    "subWelcome": "ఈ రోజు నేను మీకు ఎలా సహాయపడగలను?",
+    "chatPrompt": "చాట్ ప్రాంప్ట్",
+    "freeformPrompt": "ఫ్రీఫార్మ్ ప్రాంప్ట్",
+    "promptPlaceholder": "ఒక ప్రాంప్ట్ నమోదు చేయండి, లేదా చిత్రం సృష్టించడానికి '/image'...",
+    "dropTarget": "జోడించడానికి ఒక ఫైల్‌ను ఇక్కడ వదలండి",
+    "footer": "భారత్AI తప్పులు చేయవచ్చు. ముఖ్యమైన సమాచారాన్ని తనిఖీ చేయడం పరిగణించండి."
+  },
+  "tools": {
+    "title": "ఏఐ సాధనాలు",
+    "subtitle": "మీ ఉత్పాదకతను పెంచడానికి శక్తివంతమైన ఏఐ సాధనాల సూట్‌ను అన్వేషించండి.",
+    "categories": {
+      "text": "రచన & కంటెంట్",
+      "image": "చిత్రాల సృష్టి",
+      "code": "కోడింగ్ & ఐటి",
+      "seo": "ఎస్‌ఈఓ & మార్కెటింగ్",
+      "marketing": "మార్కెటింగ్ & అమ్మకాలు",
+      "business": "Business & Strategy"
+    },
+    "summarizer": { "title": "సారాంశం", "description": "పొడవైన పాఠాలను కీలక పాయింట్‌లుగా సంగ్రహించండి." },
+    "paraphraser": { "title": "పారాఫ్రేజర్", "description": "అదే విషయాన్ని విభిన్నంగా చెప్పడానికి పాఠాన్ని తిరిగి వ్రాయండి." },
+    "grammar": { "title": "వ్యాకరణ తనిఖీ", "description": "వ్యాకరణ మరియు స్పెల్లింగ్ తప్పులను సరిచేయండి." },
+    "translator": { "title": "అనువాదకుడు", "description": "ఒక భాష నుండి మరొక భాషలోకి పాఠాన్ని అనువదించండి." },
+    "imageGen": { "title": "చిత్రాల జెనరేటర్", "description": "పాఠ్య వివరణల నుండి చిత్రాలను సృష్టించండి." },
+    "codeGen": { "title": "కోడ్ జెనరేటర్", "description": "ఏదైనా భాషలో కోడ్ స్నిప్పెట్‌లను సృష్టించండి." },
+    "regexGen": { "title": "రెజెక్స్ జెనరేటర్", "description": "వివరణల నుండి రెగ్యులర్ ఎక్స్‌ప్రెషన్‌లను సృష్టించండి." },
+    "seoAudit": { "title": "ఎస్‌ఈఓ పేజీ ఆడిట్", "description": "ఒక లక్ష్య కీవర్డ్ కోసం ఒక వెబ్‌పేజీ యొక్క ఆన్-పేజ్ ఎస్‌ఈఓను విశ్లేషించండి." },
+    "fbAd": { "title": "Facebook Ad Copy", "description": "Generate ad copy for Facebook campaigns." },
+    "emailSubject": { "title": "Email Subject Lines", "description": "Create catchy email subject lines." },
+    "funnelOutline": { "title": "Sales Funnel Outline", "description": "Strategize a sales funnel using the AIDA model." },
+    "courseOutline": { "title": "Course Outline Generator", "description": "Create a curriculum for an online course." },
+    "personaGen": { "title": "User Persona Generator", "description": "Create detailed user personas for your product." },
+    "swot": { "title": "SWOT Analysis", "description": "Analyze Strengths, Weaknesses, Opportunities, & Threats." }
+  },
+  "hrHub": {
+    "title": "హెచ్‌ఆర్ హబ్",
+    "subtitle": "కంపెనీ వనరులు మరియు వ్యక్తిగత నిర్వహణ కోసం మీ కేంద్ర స్థానం.",
+    "attendance": "హాజరు",
+    "status": "మీ స్థితి",
+    "clockedIn": "క్లాక్డ్ ఇన్",
+    "clockedOut": "క్లాక్డ్ అవుట్",
+    "clockInAt": "వద్ద క్లాక్ ఇన్ చేయబడింది",
+    "clockIn": "క్లాక్ ఇన్",
+    "clockOut": "క్లాక్ అవుట్",
+    "leave": "సెలవు నిర్వహణ",
+    "balance": "మీ అందుబాటులో ఉన్న బ్యాలెన్స్:",
+    "requestLeave": "సెలవు అభ్యర్థన",
+    "team": "నా బృందం",
+    "announcements": "ప్రకటనలు"
+  },
+  "clientHub": {
+    "title": "క్లయింట్ హబ్",
+    "subtitle": "మీ కస్టమర్ సంబంధాలను నిర్వహించండి.",
+    "search": "క్లయింట్‌లను శోధించండి...",
+    "addClient": "క్లయింట్‌ను జోడించు",
+    "name": "పేరు",
+    "email": "ఇమెయిల్",
+    "status": "స్థితి",
+    "lastContacted": "చివరిగా సంప్రదించింది",
+    "actions": "చర్యలు"
+  },
+  "status": {
+    "available": "అందుబాటులో ఉంది",
+    "on_leave": "సెలవులో ఉంది",
+    "working": "పనిలో ఉంది",
+    "lead": "లీడ్",
+    "active": "క్రియాశీల క్లయింట్",
+    "past": "గత క్లయింట్",
+    "email": "ఇమెయిల్",
+    "call": "కాల్",
+    "meeting": "సమావేశం",
+    "note": "గమనిక"
+  },
+  "rightSidebar": {
+    "title": "Configuration",
+    "model": {
+      "label": "Model",
+      "description": "The model used to generate the response."
+    },
+    "systemInstruction": {
+      "label": "System Instruction",
+      "description": "Instructions for the model on how it should behave.",
+      "placeholder": "e.g., You are a helpful assistant."
+    },
+    "temperature": {
+      "label": "Temperature",
+      "description": "Controls randomness. Lower is more deterministic."
+    },
+    "topP": {
+      "label": "Top-P",
+      "description": "Considers tokens with probability mass > P."
+    },
+    "topK": {
+      "label": "Top-K",
+      "description": "Considers the top K most likely tokens."
+    },
+    "maxOutputTokens": {
+      "label": "Max Output Tokens",
+      "description": "Maximum number of tokens to generate."
+    }
+  },
+  "bookDemo": {
+    "title": "Book Your Free Demo",
+    "subtitle": "See how our AI-powered platform can revolutionize your workflow.",
+    "walkthroughTitle": "Personalized Walkthrough",
+    "walkthroughDesc": "Get a live tour of the features most relevant to your business needs.",
+    "consultationTitle": "Expert Consultation",
+    "consultationDesc": "Our specialists will answer your questions and suggest AI solutions.",
+    "noObligationTitle": "No Obligation",
+    "noObligationDesc": "Explore the platform's capabilities with no commitment.",
+    "copyright": "© {year} BharatAI Inc.",
+    "formTitle": "Schedule a time",
+    "fullNameLabel": "Full Name *",
+    "workEmailLabel": "Work Email *",
+    "companyNameLabel": "Company Name",
+    "phoneLabel": "Phone Number",
+    "howHeardLabel": "How did you hear about us?",
+    "selectOption": "Select an option",
+    "socialMedia": "Social Media",
+    "searchEngine": "Search Engine (Google, etc.)",
+    "referral": "Referral",
+    "other": "Other",
+    "goalLabel": "What do you want to achieve?",
+    "submitButton": "Request a Demo",
+    "submittingButton": "Submitting...",
+    "fullNameError": "Full name is required.",
+    "emailErrorReq": "Work email is required.",
+    "emailErrorInvalid": "Please enter a valid email address.",
+    "successTitle": "Thank You!",
+    "successMessage": "Your demo request has been submitted successfully. Our team will contact you within 24 hours to schedule a time.",
+    "doneButton": "Done"
+  }
+}

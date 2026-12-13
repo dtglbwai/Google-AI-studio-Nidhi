@@ -1,0 +1,125 @@
+
+{
+  "header": {
+    "title": "BharatAI",
+    "home": "Home",
+    "chat": "Inbiakna",
+    "hrHub": "HR Hub",
+    "clientHub": "Client Hub",
+    "taskBoard": "Task Board",
+    "webServices": "Web Services",
+    "services": "Services",
+    "github": "GitHub",
+    "cursor": "Cursor",
+    "knowledge": "Hriatna",
+    "tools": "Hmanrua",
+    "guru": "Guru",
+    "bookDemo": "Demo Book Rawh",
+    "userMenu": {
+      "devTools": "Developer Hmanruate",
+      "getApiKey": "API Key La Rawh",
+      "settings": "Settings"
+    },
+    "guruMenu": {
+      "productivity": "Thawh Hlawkna",
+      "focus": "Rilru Pekna",
+      "delegation": "Mawhphurhna Inpek",
+      "strategy": "Remruatna",
+      "marketing": "Marketing"
+    },
+    "language": "Ṭawng"
+  },
+  "dashboard": {
+    "title": "AI Control Center",
+    "subtitle": "Lo lawm leh e! Hmasawnna, thawh hlawkna, leh hriatna atana i AI-powered hub a inpeih e.",
+    "quickLinks": "Quick Links",
+    "getApiKey": "API Key La Rawh",
+    "viewDocs": "Document-te En Rawh",
+    "joinCommunity": "Community Zawm Rawh",
+    "cards": {
+      "chat": { "title": "AI Chat", "description": "Gemini nen inbia la, file-te zirchiang la, lem siam rawh." },
+      "guru": { "title": "Guru Hub", "description": "AI coach-te nen thawh hlawkna, rilru pekna, leh remruatna tichangtlung rawh." },
+      "hr": { "title": "HR Hub", "description": "Attendance, chawlh la-te enkawl la, i team directory en rawh." },
+      "tasks": { "title": "Task Board", "description": "I project-te drag-and-drop Kanban board hmangin remfel rawh." },
+      "web": { "title": "Web Services", "description": "Hosting plan-te, domain-te, leh AI-powered website hmanruate en rawh." },
+      "services": { "title": "Expert Services", "description": "Custom AI agent-te leh web development atan kan team ruai rawh." },
+      "knowledge": { "title": "Knowledge Hub", "description": "AI, tech, business, leh thil dangte chungchang curated module-te en rawh." },
+      "tools": { "title": "AI Hmanrua", "description": "Hna hrang hrang atana pre-built prompt suite hmang rawh." },
+      "dev": { "title": "Developer Zone", "description": "Streamlined workflow atan GitHub leh Cursor nen inthlunzawm rawh." }
+    }
+  },
+  "workspace": {
+    "welcome": "Namaste, {username}",
+    "subWelcome": "Vawiinah engtin nge ka puih theih ang che?",
+    "chatPrompt": "Chat Prompt",
+    "freeformPrompt": "Freeform Prompt",
+    "promptPlaceholder": "Prompt chhu la, a nih loh pawhin lem siam nan '/image'...",
+    "dropTarget": "File dah luh nan hetah hian thlak rawh",
+    "footer": "BharatAI hian a tisual thei. Thil pawimawh chu enfiah leh ngei ngei tur."
+  },
+  "tools": {
+    "title": "AI Hmanrua",
+    "subtitle": "I thawh hlawkna tipung turin AI hmanrua chak tak takte hmang rawh.",
+    "categories": {
+      "text": "Ziak & Content",
+      "image": "Lem Siamna",
+      "code": "Coding & IT",
+      "seo": "SEO & Marketing",
+      "marketing": "Marketing & Sales",
+      "business": "Business & Strategy"
+    },
+    "summarizer": { "title": "Tawitir Tu", "description": "Thu sei tak chu a tlangpuiin tawi tein dah rawh." },
+    "paraphraser": { "title": "Thusawi Hrilhfiah Tu", "description": "Thil thuhmun sawi nan thu dang hmangin sawi nawn rawh." },
+    "grammar": { "title": "Grammar En Tu", "description": "Grammar leh spelling dik lo te siamtha rawh." },
+    "translator": { "title": "Letling Tu", "description": "Ṭawng danga thu letling rawh." },
+    "imageGen": { "title": "Lem Siam Tu", "description": "Thu atangin lem siam rawh." },
+    "codeGen": { "title": "Code Siam Tu", "description": "Ṭawng engemaw hmangin code snippet siam rawh." },
+    "regexGen": { "title": "Regex Siam Tu", "description": "Description atangin regular expression siam rawh." },
+    "seoAudit": { "title": "SEO Page Audit", "description": "Target keyword atan webpage-a on-page SEO zirchiang rawh." },
+    "fbAd": { "title": "Facebook Ad Copy", "description": "Generate ad copy for Facebook campaigns." },
+    "emailSubject": { "title": "Email Subject Lines", "description": "Create catchy email subject lines." },
+    "funnelOutline": { "title": "Sales Funnel Outline", "description": "Strategize a sales funnel using the AIDA model." },
+    "courseOutline": { "title": "Course Outline Generator", "description": "Create a curriculum for an online course." },
+    "personaGen": { "title": "User Persona Generator", "description": "Create detailed user personas for your product." },
+    "swot": { "title": "SWOT Analysis", "description": "Analyze Strengths, Weaknesses, Opportunities, & Threats." }
+  },
+  "hrHub": {
+    "title": "HR Hub",
+    "subtitle": "Company hmanruate leh mimal enkawlna atana i hmunpui.",
+    "attendance": "Attendance",
+    "status": "I Dinhmun",
+    "clockedIn": "Clocked In",
+    "clockedOut": "Clocked Out",
+    "clockInAt": "a Clocked In",
+    "clockIn": "Clock In",
+    "clockOut": "Clock Out",
+    "leave": "Chawlh Enkawlna",
+    "balance": "I balance neih zat:",
+    "requestLeave": "Chawlh Dil Rawh",
+    "team": "Ka Team",
+    "announcements": "Puanzarnate"
+  },
+  "clientHub": {
+    "title": "Client Hub",
+    "subtitle": "I customer-te nena inlaichinna enkawl rawh.",
+    "search": "Client-te zawng rawh...",
+    "addClient": "Client Dah Belh Rawh",
+    "name": "Hming",
+    "email": "Email",
+    "status": "Dinhmun",
+    "lastContacted": "Inbiak Hnuhnun Ber",
+    "actions": "Chetdan"
+  },
+  "status": {
+    "available": "Awl",
+    "on_leave": "Chawl",
+    "working": "Thawk mek",
+    "lead": "Lead",
+    "active": "Active Client",
+    "past": "Past Client",
+    "email": "Email",
+    "call": "Call",
+    "meeting": "Meeting",
+    "note": "Note"
+  }
+}

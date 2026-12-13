@@ -1,0 +1,184 @@
+
+{
+  "header": {
+    "title": "भारतAI",
+    "home": "न'ची",
+    "chat": "खौरां",
+    "hrHub": "मानव संसाधन दाथाइ",
+    "clientHub": "ग्राहक दाथाइ",
+    "taskBoard": "मावदां बोर्ड",
+    "webServices": "वेब सेवाफोर",
+    "services": "सेवाफोर",
+    "github": "गिटहब",
+    "cursor": "कार्सार",
+    "knowledge": "गियान",
+    "tools": "साजायनाय",
+    "guru": "गुरु",
+    "bookDemo": "डेमो बुक खालाम",
+    "userMenu": {
+      "devTools": "डेभेलपार साजायनायफोर",
+      "getApiKey": "API की मोन",
+      "settings": "सेटिंग्स"
+    },
+    "guruMenu": {
+      "productivity": "उत्पादनशीलता",
+      "focus": "गोसो",
+      "delegation": "प्रतिनिधित्व",
+      "strategy": "रणनीति",
+      "marketing": "Marketing"
+    },
+    "language": "राव"
+  },
+  "dashboard": {
+    "title": "AI कन्ट्रोल सेन्टार",
+    "subtitle": "फिन बरायबाय! सोलोन, उत्पादनशीलता आरो गियाननि थाखाय नोंथांनि AI-चोलायनाय दाथाइ तयार।",
+    "quickLinks": "खुलुमनाय लिंकफोर",
+    "getApiKey": "API की मोन",
+    "viewDocs": "दस्ताबेज नाय",
+    "joinCommunity": "आफादजों लोगो नां",
+    "cards": {
+      "chat": { "title": "AI खौरां", "description": "जेमिनिजों सावराय, फाइल बिजिर, आरो सावगारि बानाय।" },
+      "guru": { "title": "गुरु दाथाइ", "description": "AI गुरुफोरजों उत्पादनशीलता, गोसो, आरो रणनीति बाराय।" },
+      "hr": { "title": "मानव संसाधन दाथाइ", "description": "फैनाय, सुटिफोर बिजिर, आरो नोंथांनि हान्जानि डाइरेक्टरी नाय।" },
+      "tasks": { "title": "मावदां बोर्ड", "description": "नोंथांनि प्रजेक्टफोरखौ ड्र्याग-एण्ड-ड्रप कानबान बोर्डजों साजाय।" },
+      "web": { "title": "वेब सेवाफोर", "description": "होस्टिंग प्लान, डोमेन, आरो AI-चोलायनाय वेबसाइट साजायनायफोर नाय।" },
+      "services": { "title": "माहार सेवाफोर", "description": "कास्टम AI এজেन्ट आरो वेब सोलोननि थाखाय जोंनि हान्जाखौ भाडा खालाम।" },
+      "knowledge": { "title": "गियान दाथाइ", "description": "AI, टेक, व्यबसाय, आरो आरोबाव बांसिननि सायाव किउरेटेड मोड्युलफोर नाय।" },
+      "tools": { "title": "AI साजायनाय", "description": "गोबां मावदांफोरनि थाखाय आगुनिफ्राय बानायनाय प्रम्प्टफोरनि सुइट मोन।" },
+      "dev": { "title": "डेभेलपार जोन", "description": "मावदांफोरखौ मोजांङै चोलायनो थाखाय गिटहब आरो कार्सारजों लोगो नां।" }
+    }
+  },
+  "workspace": {
+    "welcome": "नमस्ते, {username}",
+    "subWelcome": "आं दिनै नोंथांनो मा मदद खालामनो हागोन?",
+    "chatPrompt": "खौरां प्रम्प्ट",
+    "freeformPrompt": "गोसो बादि प्रम्प्ट",
+    "promptPlaceholder": "माबा प्रम्प्ट हो, एबा सावगारि बानायनो थाखाय '/image'...",
+    "dropTarget": "जोड्नो थाखाय फाइलखौ बेवहाय गार",
+    "footer": "भारतAI या गोरोन्थि खालामनो हागौ। गोनां खौरांफोरखौ बिजिरनायखौ सान।"
+  },
+  "tools": {
+    "title": "AI साजायनाय",
+    "subtitle": "नोंथांनि उत्पादनशीलता बारायनो थाखाय गोख्रों AI साजायनायफोरनि सुइट नाय।",
+    "categories": {
+      "text": "लिरनाय आरो खौरां",
+      "image": "सावगारि बानायनाय",
+      "code": "कोडिंग आरो आइटी",
+      "seo": "SEO आरो मार्केटिङ",
+      "marketing": "Marketing & Sales",
+      "business": "Business & Strategy"
+    },
+    "summarizer": { "title": "सुंद' खालामग्रा", "description": "गोलाव लिरनायफोरखौ गुबै बिन्दोफोरआव सुंद' खालाम।" },
+    "paraphraser": { "title": "गुबुन रावजों लिरग्रा", "description": "एके बाथ्राखौ गुबुन रावजों लिर।" },
+    "grammar": { "title": "व्याकरण नायग्रा", "description": "व्याकरण आरो स्पेलिंगनि गोरोन्थिफोरखौ सुद्राय।" },
+    "translator": { "title": "सोदोब सोलायग्रा", "description": "माबा रावखौ गुबुन रावआव सोलाय।" },
+    "imageGen": { "title": "सावगारि बानायग्रा", "description": "लिरनाय बिथांखिफोरनिफ्राय सावगारि बानाय।" },
+    "codeGen": { "title": "कोड बानायग्रा", "description": "माबा रावआव कोड स्निपेट बानाय।" },
+    "regexGen": { "title": "रेजेक्स बानायग्रा", "description": "बिथांखिफोरनिफ्राय रेगुलार एक्सप्रेशन बानाय।" },
+    "seoAudit": { "title": "SEO पेज अडिट", "description": "माबा थांखि किवर्डनि थाखाय वेबसाइटनि अन-पेज SEO बिजिर।" },
+    "fbAd": { "title": "Facebook Ad Copy", "description": "Generate ad copy for Facebook campaigns." },
+    "emailSubject": { "title": "Email Subject Lines", "description": "Create catchy email subject lines." },
+    "funnelOutline": { "title": "Sales Funnel Outline", "description": "Strategize a sales funnel using the AIDA model." },
+    "courseOutline": { "title": "Course Outline Generator", "description": "Create a curriculum for an online course." },
+    "personaGen": { "title": "User Persona Generator", "description": "Create detailed user personas for your product." },
+    "swot": { "title": "SWOT Analysis", "description": "Analyze Strengths, Weaknesses, Opportunities, & Threats." }
+  },
+  "hrHub": {
+    "title": "मानव संसाधन दाथाइ",
+    "subtitle": "कम्पानि संसाधन आरो गावबागावनि बिजिरनायनि थाखाय नोंथांनि गुबै जायगा।",
+    "attendance": "फैनाय",
+    "status": "नोंथांनि हाल",
+    "clockedIn": "क्लक्ड इन",
+    "clockedOut": "क्लक्ड आउट",
+    "clockInAt": "आव क्लक्ड इन",
+    "clockIn": "क्लक्ड इन",
+    "clockOut": "क्लक्ड आउट",
+    "leave": "सुटिफोर बिजिरनाय",
+    "balance": "नोंथांनि थानाय बेलेंस:",
+    "requestLeave": "सुटिनि थाखाय आरज",
+    "team": "आंनि हान्जा",
+    "announcements": "घोषणाफोर"
+  },
+  "clientHub": {
+    "title": "ग्राहक दाथाइ",
+    "subtitle": "नोंथांनि ग्राहकफोरनि सोमोन्दोफोर बिजिर।",
+    "search": "ग्राहक दिहुन...",
+    "addClient": "ग्राहक जोड्",
+    "name": "मुं",
+    "email": "इमेल",
+    "status": "हाल",
+    "lastContacted": "जोबथा खेब लोगो नांनाय",
+    "actions": "मावनाय"
+  },
+  "status": {
+    "available": "मोनগোন",
+    "on_leave": "सुटियाव",
+    "working": "मावगासिनो",
+    "lead": "लिद",
+    "active": "सक्रिय ग्राहक",
+    "past": "आगुनि ग्राहक",
+    "email": "इमेल",
+    "call": "कल",
+    "meeting": "लोगो नांनाय",
+    "note": "नोट"
+  },
+  "rightSidebar": {
+    "title": "Configuration",
+    "model": {
+      "label": "Model",
+      "description": "The model used to generate the response."
+    },
+    "systemInstruction": {
+      "label": "System Instruction",
+      "description": "Instructions for the model on how it should behave.",
+      "placeholder": "e.g., You are a helpful assistant."
+    },
+    "temperature": {
+      "label": "Temperature",
+      "description": "Controls randomness. Lower is more deterministic."
+    },
+    "topP": {
+      "label": "Top-P",
+      "description": "Considers tokens with probability mass > P."
+    },
+    "topK": {
+      "label": "Top-K",
+      "description": "Considers the top K most likely tokens."
+    },
+    "maxOutputTokens": {
+      "label": "Max Output Tokens",
+      "description": "Maximum number of tokens to generate."
+    }
+  },
+  "bookDemo": {
+    "title": "Book Your Free Demo",
+    "subtitle": "See how our AI-powered platform can revolutionize your workflow.",
+    "walkthroughTitle": "Personalized Walkthrough",
+    "walkthroughDesc": "Get a live tour of the features most relevant to your business needs.",
+    "consultationTitle": "Expert Consultation",
+    "consultationDesc": "Our specialists will answer your questions and suggest AI solutions.",
+    "noObligationTitle": "No Obligation",
+    "noObligationDesc": "Explore the platform's capabilities with no commitment.",
+    "copyright": "© {year} BharatAI Inc.",
+    "formTitle": "Schedule a time",
+    "fullNameLabel": "Full Name *",
+    "workEmailLabel": "Work Email *",
+    "companyNameLabel": "Company Name",
+    "phoneLabel": "Phone Number",
+    "howHeardLabel": "How did you hear about us?",
+    "selectOption": "Select an option",
+    "socialMedia": "Social Media",
+    "searchEngine": "Search Engine (Google, etc.)",
+    "referral": "Referral",
+    "other": "Other",
+    "goalLabel": "What do you want to achieve?",
+    "submitButton": "Request a Demo",
+    "submittingButton": "Submitting...",
+    "fullNameError": "Full name is required.",
+    "emailErrorReq": "Work email is required.",
+    "emailErrorInvalid": "Please enter a valid email address.",
+    "successTitle": "Thank You!",
+    "successMessage": "Your demo request has been submitted successfully. Our team will contact you within 24 hours to schedule a time.",
+    "doneButton": "Done"
+  }
+}

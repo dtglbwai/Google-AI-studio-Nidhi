@@ -1,0 +1,49 @@
+
+name: BharatCloudAI CI/CD
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build-and-test:
+    name: Build & Verify
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '20'
+        cache: 'npm'
+
+    - name: Install dependencies
+      run: npm install
+
+    - name: Lint (Optional)
+      # Uncomment if you have a lint script
+      # run: npm run lint
+      run: echo "Linting skipped"
+
+    - name: Build Application
+      run: npm run build
+      env:
+        # Using a dummy key for CI build check if actual key isn't strictly required for compile
+        VITE_API_KEY: ${{ secrets.VITE_API_KEY || 'ci-build-key' }}
+
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v2
+
+    - name: Build Docker Image
+      uses: docker/build-push-action@v4
+      with:
+        context: .
+        push: false # Set to true if you want to push to a registry (DockerHub/GHCR)
+        tags: bharatcloudai:latest
+        build-args: |
+          VITE_API_KEY=${{ secrets.VITE_API_KEY }}

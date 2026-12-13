@@ -1,0 +1,119 @@
+
+{
+  "header": {
+    "title": "BharatAI",
+    "home": "Nok",
+    "chat": "Sauraimung",
+    "hrHub": "HR Hub",
+    "clientHub": "Client Hub",
+    "taskBoard": "Task Board",
+    "webServices": "Web Services",
+    "services": "Services",
+    "github": "GitHub",
+    "cursor": "Cursor",
+    "knowledge": "Sáimung",
+    "tools": "Hathai",
+    "guru": "Guru",
+    "bookDemo": "Demo Book Khlai",
+    "userMenu": {
+      "devTools": "Developer Hathairok",
+      "getApiKey": "API Key Man'di",
+      "settings": "Settings"
+    },
+    "guruMenu": {
+      "productivity": "Bumung",
+      "focus": "Gosi Chobamung",
+      "delegation": "Bihuro",
+      "strategy": "Strategy"
+    },
+    "language": "Kwthang"
+  },
+  "dashboard": {
+    "title": "AI Control Center",
+    "subtitle": "Swagat o! Development, bumung, tei sáimung bagwi nono AI-powered hub taiyar tongo.",
+    "quickLinks": "Quick Links",
+    "getApiKey": "API Key Man'di",
+    "viewDocs": "Document-rok Nai'di",
+    "joinCommunity": "Community-o Hap'di",
+    "cards": {
+      "chat": { "title": "AI Chat", "description": "Gemini bai sa'lai, file-rok chonaikha, tei noksa-rok rwg." },
+      "guru": { "title": "Guru Hub", "description": "AI coach-rok bai bumung, gosi chobamung, tei strategy phu'khlai." },
+      "hr": { "title": "HR Hub", "description": "Attendance, chuti-rok manai, tei nono team-ni directory nai." },
+      "tasks": { "title": "Task Board", "description": "Nono project-rok drag-and-drop Kanban board bai manai." },
+      "web": { "title": "Web Services", "description": "Hosting plan-rok, domain-rok, tei AI-powered website hathairok nai." },
+      "services": { "title": "Expert Services", "description": "Custom AI agent-rok tei web development bagwi chwngni team-no hire khlai." },
+      "knowledge": { "title": "Knowledge Hub", "description": "AI, tech, business, tei aro kubunni curated module-rok nai." },
+      "tools": { "title": "AI Hathai", "description": "Bida-bida kam bagwi pre-built prompt-ni suite-no access khlai." },
+      "dev": { "title": "Developer Zone", "description": "Streamlined workflow bagwi GitHub tei Cursor bai jora." }
+    }
+  },
+  "workspace": {
+    "welcome": "Namaste, {username}",
+    "subWelcome": "Tabuk ang nono bukhuk khe chaitok man'nai?",
+    "chatPrompt": "Chat Prompt",
+    "freeformPrompt": "Freeform Prompt",
+    "promptPlaceholder": "Prompt ri'di, keleknole noksa rwgmang bagwi '/image'...",
+    "dropTarget": "File attach khlaiwi yachi klai'di",
+    "footer": "BharatAI-no bul khlai man'o. Important information-rok check khlaiwi nai'di."
+  },
+  "tools": {
+    "title": "AI Hathai",
+    "subtitle": "Nono bumung phu'khlaiwi man'na bagwi powerful AI hathairokni suite-no nai.",
+    "categories": {
+      "text": "Rwchamung & Content",
+      "image": "Noksa Rwgmung",
+      "code": "Coding & IT",
+      "seo": "SEO & Marketing",
+      "business": "Business & Strategy"
+    },
+    "summarizer": { "title": "Tangrwkmung", "description": "Apal rwchamungrokno a'bidedeko tangrîk." },
+    "paraphraser": { "title": "Aro Kwthang", "description": "Kwthang kubun khe saui rwchapil." },
+    "grammar": { "title": "Grammar Check", "description": "Grammar tei spelling bul-rokno phu'di." },
+    "translator": { "title": "Rwchapilgmung", "description": "Rwchamungno kwthang sa-ni simi kwthang kubuno rwchapil." },
+    "imageGen": { "title": "Noksa Rwgthanai", "description": "Rwchamung description-ni simi noksa rwg." },
+    "codeGen": { "title": "Code Rwgthanai", "description": "Je kono kwthango code snippet rwg." },
+    "regexGen": { "title": "Regex Rwgthanai", "description": "Description-ni simi regular expression rwg." },
+    "seoAudit": { "title": "SEO Page Audit", "description": "Target keyword bagwi webpage-ni on-page SEO chonaikha." },
+    "personaGen": { "title": "User Persona Generator", "description": "Create detailed user personas for your product." },
+    "swot": { "title": "SWOT Analysis", "description": "Analyze Strengths, Weaknesses, Opportunities, & Threats." }
+  },
+  "hrHub": {
+    "title": "HR Hub",
+    "subtitle": "Company resources tei personal management bagwi nono central place.",
+    "attendance": "Attendance",
+    "status": "Nono Status",
+    "clockedIn": "Clocked In",
+    "clockedOut": "Clocked Out",
+    "clockInAt": "o Clocked In",
+    "clockIn": "Clock In",
+    "clockOut": "Clock Out",
+    "leave": "Chuti Manai",
+    "balance": "Nono available balance:",
+    "requestLeave": "Chuti Request Khlai",
+    "team": "Angni Team",
+    "announcements": "Announcements"
+  },
+  "clientHub": {
+    "title": "Client Hub",
+    "subtitle": "Nono customer-rok bai jora manai.",
+    "search": "Client-rok am...",
+    "addClient": "Client Rung'di",
+    "name": "Bumung",
+    "email": "Email",
+    "status": "Status",
+    "lastContacted": "Aro Belaino Sa'laimung",
+    "actions": "Kam"
+  },
+  "status": {
+    "available": "Tong'o",
+    "on_leave": "Chutio",
+    "working": "Kam Khlai'tongo",
+    "lead": "Lead",
+    "active": "Active Client",
+    "past": "Past Client",
+    "email": "Email",
+    "call": "Call",
+    "meeting": "Meeting",
+    "note": "Note"
+  }
+}

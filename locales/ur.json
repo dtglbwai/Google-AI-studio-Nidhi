@@ -1,0 +1,178 @@
+
+{
+  "header": {
+    "title": "بھارتAI",
+    "home": "گھر",
+    "chat": "بات چیت",
+    "hrHub": "ایچ آر حب",
+    "clientHub": "کلائنٹ حب",
+    "taskBoard": "ٹاسک بورڈ",
+    "webServices": "ویب سروسز",
+    "services": "خدمات",
+    "github": "گٹ ہب",
+    "cursor": "کرسر",
+    "knowledge": "علم",
+    "tools": "آلات",
+    "guru": "گرو",
+    "bookDemo": "ڈیمو بک کریں",
+    "userMenu": {
+      "devTools": "ڈیولپر ٹولز",
+      "getApiKey": "API کلید حاصل کریں",
+      "settings": "ترتیبات"
+    },
+    "guruMenu": {
+      "productivity": "پیداواریت",
+      "focus": "توجہ",
+      "delegation": "وفد",
+      "strategy": "حکمت عملی"
+    },
+    "language": "زبان"
+  },
+  "dashboard": {
+    "title": "اے آئی کنٹرول سینٹر",
+    "subtitle": "خوش آمدید! ترقی، پیداواریت اور علم کے لیے آپ کا اے آئی سے چلنے والا مرکز تیار ہے۔",
+    "quickLinks": "فوری لنکس",
+    "getApiKey": "API کلید حاصل کریں",
+    "viewDocs": "دستاویزات دیکھیں",
+    "joinCommunity": "کمیونٹی میں شامل ہوں",
+    "cards": {
+      "chat": { "title": "اے آئی چیٹ", "description": "جیمنی کے ساتھ بات کریں، فائلوں کا تجزیہ کریں، اور تصاویر بنائیں۔" },
+      "guru": { "title": "گرو حب", "description": "اے آئی کوچز کے ساتھ پیداواریت، توجہ اور حکمت عملی کو بہتر بنائیں۔" },
+      "hr": { "title": "ایچ آر حب", "description": "حاضری، چھٹیوں کا انتظام کریں، اور اپنی ٹیم کی ڈائرکٹری دیکھیں۔" },
+      "tasks": { "title": "ٹاسک بورڈ", "description": "ڈریگ اینڈ ڈراپ کنبان بورڈ کے ساتھ اپنے پروجیکٹس کو منظم کریں۔" },
+      "web": { "title": "ویب سروسز", "description": "ہوسٹنگ پلانز، ڈومینز، اور اے آئی سے چلنے والے ویب سائٹ ٹولز کو دریافت کریں۔" },
+      "services": { "title": "ماہر خدمات", "description": "اپنی مرضی کے مطابق اے آئی ایجنٹس اور ویب ڈویلپমেন্ট کے لیے ہماری ٹیم کی خدمات حاصل کریں۔" },
+      "knowledge": { "title": "علم کا مرکز", "description": "اے آئی، ٹیک، کاروبار، اور مزید پر کیوریٹڈ ماڈیولز کو دریافت کریں۔" },
+      "tools": { "title": "اے آئی آلات", "description": "مختلف کاموں کے لیے پہلے سے بنے ہوئے پرامپٹس کے ایک سوٹ تک رسائی حاصل کریں۔" },
+      "dev": { "title": "ڈیولپر زون", "description": "ایک ہموار ورک فلو کے لیے گٹ ہب اور کرسر سے جڑیں۔" }
+    }
+  },
+  "workspace": {
+    "welcome": "नमस्ते, {username}",
+    "subWelcome": "میں آج آپ کی کیسے مدد کر سکتا ہوں؟",
+    "chatPrompt": "چیٹ پرامپٹ",
+    "freeformPrompt": "فری فارم پرامپٹ",
+    "promptPlaceholder": "ایک پرامپٹ درج کریں، یا تصویر بنانے کے لیے '/image'...",
+    "dropTarget": "منسلک کرنے کے لیے یہاں ایک فائل ڈراپ کریں",
+    "footer": "بھارتAI غلطیاں کر سکتا ہے۔ اہم معلومات کی جانچ کرنے پر غور کریں۔"
+  },
+  "tools": {
+    "title": "اے آئی آلات",
+    "subtitle": "اپنی پیداواریت کو بڑھانے کے لیے طاقتور اے آئی آلات کے ایک سوٹ کو دریافت کریں۔",
+    "categories": {
+      "text": "لکھائی اور مواد",
+      "image": "تصویر کی تخلیق",
+      "code": "کوڈنگ اور آئی ٹی",
+      "seo": "ایس ای او اور مارکیٹنگ",
+      "business": "Business & Strategy"
+    },
+    "summarizer": { "title": "خلاصہ ساز", "description": "طویل متن کو کلیدی نکات میں مختصر کریں۔" },
+    "paraphraser": { "title": "پیرافریزر", "description": "ایک ہی بات کو مختلف طریقے سے کہنے کے لیے متن کو دوبارہ لکھیں۔" },
+    "grammar": { "title": "گرامر چیک", "description": "گرامر اور ہجے کی غلطیوں کو درست کریں۔" },
+    "translator": { "title": "مترجم", "description": "متن کو ایک زبان سے دوسری زبان میں ترجمہ کریں۔" },
+    "imageGen": { "title": "امیج جنریٹر", "description": "متن کی تفصیل سے تصاویر بنائیں۔" },
+    "codeGen": { "title": "کوڈ جنریٹر", "description": "کسی بھی زبان میں کوڈ کے ٹکڑے بنائیں۔" },
+    "regexGen": { "title": "ریجیکس جنریٹر", "description": "تفصیل سے ریگولر ایکسپریشن بنائیں۔" },
+    "seoAudit": { "title": "ایس ای او پیج آڈٹ", "description": "ایک ہدف کلیدی لفظ کے لیے ویب پیج کے آن پیج ایس ای او کا تجزیہ کریں۔" },
+    "personaGen": { "title": "User Persona Generator", "description": "Create detailed user personas for your product." },
+    "swot": { "title": "SWOT Analysis", "description": "Analyze Strengths, Weaknesses, Opportunities, & Threats." }
+  },
+  "hrHub": {
+    "title": "ایچ آر حب",
+    "subtitle": "کمپنی کے وسائل اور ذاتی انتظام کے لیے آپ کا مرکزی مقام۔",
+    "attendance": "حاضری",
+    "status": "آپ کی حیثیت",
+    "clockedIn": "کلاک ان",
+    "clockedOut": "کلاک آؤٹ",
+    "clockInAt": "پر کلاک ان",
+    "clockIn": "کلاک ان",
+    "clockOut": "کلاک آؤٹ",
+    "leave": "چھٹی کا انتظام",
+    "balance": "آپ کا دستیاب بیلنس:",
+    "requestLeave": "چھٹی کی درخواست کریں",
+    "team": "میری ٹیم",
+    "announcements": "اعلانات"
+  },
+  "clientHub": {
+    "title": "کلائنٹ حب",
+    "subtitle": "اپنے کسٹمر تعلقات کا انتظام کریں۔",
+    "search": "کلائنٹس تلاش کریں...",
+    "addClient": "کلائنٹ شامل کریں",
+    "name": "نام",
+    "email": "ای میل",
+    "status": "حیثیت",
+    "lastContacted": "آخری رابطہ",
+    "actions": "اعمال"
+  },
+  "status": {
+    "available": "دستیاب",
+    "on_leave": "چھٹی پر",
+    "working": "کام کر رہا ہے",
+    "lead": "لیڈ",
+    "active": "فعال کلائنٹ",
+    "past": "سابق کلائنٹ",
+    "email": "ای میل",
+    "call": "کال",
+    "meeting": "ملاقات",
+    "note": "نوٹ"
+  },
+  "rightSidebar": {
+    "title": "Configuration",
+    "model": {
+      "label": "Model",
+      "description": "The model used to generate the response."
+    },
+    "systemInstruction": {
+      "label": "System Instruction",
+      "description": "Instructions for the model on how it should behave.",
+      "placeholder": "e.g., You are a helpful assistant."
+    },
+    "temperature": {
+      "label": "Temperature",
+      "description": "Controls randomness. Lower is more deterministic."
+    },
+    "topP": {
+      "label": "Top-P",
+      "description": "Considers tokens with probability mass > P."
+    },
+    "topK": {
+      "label": "Top-K",
+      "description": "Considers the top K most likely tokens."
+    },
+    "maxOutputTokens": {
+      "label": "Max Output Tokens",
+      "description": "Maximum number of tokens to generate."
+    }
+  },
+  "bookDemo": {
+    "title": "Book Your Free Demo",
+    "subtitle": "See how our AI-powered platform can revolutionize your workflow.",
+    "walkthroughTitle": "Personalized Walkthrough",
+    "walkthroughDesc": "Get a live tour of the features most relevant to your business needs.",
+    "consultationTitle": "Expert Consultation",
+    "consultationDesc": "Our specialists will answer your questions and suggest AI solutions.",
+    "noObligationTitle": "No Obligation",
+    "noObligationDesc": "Explore the platform's capabilities with no commitment.",
+    "copyright": "© {year} BharatAI Inc.",
+    "formTitle": "Schedule a time",
+    "fullNameLabel": "Full Name *",
+    "workEmailLabel": "Work Email *",
+    "companyNameLabel": "Company Name",
+    "phoneLabel": "Phone Number",
+    "howHeardLabel": "How did you hear about us?",
+    "selectOption": "Select an option",
+    "socialMedia": "Social Media",
+    "searchEngine": "Search Engine (Google, etc.)",
+    "referral": "Referral",
+    "other": "Other",
+    "goalLabel": "What do you want to achieve?",
+    "submitButton": "Request a Demo",
+    "submittingButton": "Submitting...",
+    "fullNameError": "Full name is required.",
+    "emailErrorReq": "Work email is required.",
+    "emailErrorInvalid": "Please enter a valid email address.",
+    "successTitle": "Thank You!",
+    "successMessage": "Your demo request has been submitted successfully. Our team will contact you within 24 hours to schedule a time.",
+    "doneButton": "Done"
+  }
+}

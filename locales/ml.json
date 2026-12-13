@@ -1,0 +1,184 @@
+
+{
+  "header": {
+    "title": "ഭാരത്AI",
+    "home": "ഹോം",
+    "chat": "സംവാദം",
+    "hrHub": "എച്ച്ആർ ഹബ്",
+    "clientHub": "ക്ലയിന്റ് ഹബ്",
+    "taskBoard": "ടാസ്ക് ബോർഡ്",
+    "webServices": "വെബ് സേവനങ്ങൾ",
+    "services": "സേവനങ്ങൾ",
+    "github": "ഗിറ്റ്ഹബ്",
+    "cursor": "കഴ്സർ",
+    "knowledge": "അറിവ്",
+    "tools": "ഉപകരണങ്ങൾ",
+    "guru": "ഗുരു",
+    "bookDemo": "ഡെമോ ബുക്ക് ചെയ്യുക",
+    "userMenu": {
+      "devTools": "ഡെവലപ്പർ ടൂളുകൾ",
+      "getApiKey": "API കീ നേടുക",
+      "settings": "ക്രമീകരണങ്ങൾ"
+    },
+    "guruMenu": {
+      "productivity": "ഉത്പാദനക്ഷമത",
+      "focus": "ശ്രദ്ധ",
+      "delegation": "അധികാര വിഭജനം",
+      "strategy": "തന്ത്രം",
+      "marketing": "Marketing"
+    },
+    "language": "ഭാഷ"
+  },
+  "dashboard": {
+    "title": "എഐ നിയന്ത്രണ കേന്ദ്രം",
+    "subtitle": "വീണ്ടും സ്വാഗതം! വികസനം, ഉത്പാദനക്ഷമത, അറിവ് എന്നിവയ്ക്കുള്ള നിങ്ങളുടെ എഐ-പവർഡ് ഹബ് തയ്യാറാണ്.",
+    "quickLinks": "ദ്രുത ലിങ്കുകൾ",
+    "getApiKey": "API കീ നേടുക",
+    "viewDocs": "പ്രമാണങ്ങൾ കാണുക",
+    "joinCommunity": "കമ്മ്യൂണിറ്റിയിൽ ചേരുക",
+    "cards": {
+      "chat": { "title": "AI ചാറ്റ്", "description": "ജെമിനിയുമായി സംസാരിക്കുക, ഫയലുകൾ വിശകലനം ചെയ്യുക, ചിത്രങ്ങൾ സൃഷ്ടിക്കുക." },
+      "guru": { "title": "ഗുരു ഹബ്", "description": "AI കോച്ചുകളുമായി ഉത്പാദനക്ഷമത, ശ്രദ്ധ, തന്ത്രം എന്നിവ മെച്ചപ്പെടുത്തുക." },
+      "hr": { "title": "എച്ച്ആർ ഹബ്", "description": "ഹാജർ, അവധികൾ നിയന്ത്രിക്കുക, നിങ്ങളുടെ ടീം ഡയറക്ടറി കാണുക." },
+      "tasks": { "title": "ടാസ്ക് ബോർഡ്", "description": "നിങ്ങളുടെ പ്രോജക്റ്റുകൾ ഒരു ഡ്രാഗ്-ആൻഡ്-ഡ്രോപ്പ് കാൻബാൻ ബോർഡ് ഉപയോഗിച്ച് ക്രമീകരിക്കുക." },
+      "web": { "title": "വെബ് സേവനങ്ങൾ", "description": "ഹോസ്റ്റിംഗ് പ്ലാനുകൾ, ഡൊമെയ്‌നുകൾ, AI- പവർഡ് വെബ്സൈറ്റ് ടൂളുകൾ എന്നിവ പര്യവേക്ഷണം ചെയ്യുക." },
+      "services": { "title": "വിദഗ്ദ്ധ സേവനങ്ങൾ", "description": "ഇഷ്‌ടാനുസൃത AI ഏജന്റുമാർക്കും വെബ് ഡെവലപ്‌മെന്റിനുമായി ഞങ്ങളുടെ ടീമിനെ നിയമിക്കുക." },
+      "knowledge": { "title": "നോളജ് ഹബ്", "description": "AI, ടെക്, ബിസിനസ്സ് എന്നിവയും അതിലേറെയും സംബന്ധിച്ച ക്യൂറേറ്റുചെയ്‌ത മൊഡ്യൂളുകൾ പര്യവേക്ഷണം ചെയ്യുക." },
+      "tools": { "title": "AI ടൂളുകൾ", "description": "വിവിധ ജോലികൾക്കായി മുൻകൂട്ടി നിർമ്മിച്ച പ്രോംപ്റ്റുകളുടെ ഒരു സ്യൂട്ട് ആക്‌സസ് ചെയ്യുക." },
+      "dev": { "title": "ഡെവലപ്പർ സോൺ", "description": "ഒരു ചിട്ടയായ വർക്ക്ഫ്ലോയ്ക്കായി ഗിറ്റ്ഹബും കഴ്‌സറുമായി ബന്ധിപ്പിക്കുക." }
+    }
+  },
+  "workspace": {
+    "welcome": "നമസ്തേ, {username}",
+    "subWelcome": "ഇന്ന് ഞാൻ നിങ്ങളെ എങ്ങനെ സഹായിക്കും?",
+    "chatPrompt": "ചാറ്റ് പ്രോംപ്റ്റ്",
+    "freeformPrompt": "ഫ്രീഫോം പ്രോംപ്റ്റ്",
+    "promptPlaceholder": "ഒരു പ്രോംപ്റ്റ് നൽകുക, അല്ലെങ്കിൽ ചിത്രം നിർമ്മിക്കാൻ '/image'...",
+    "dropTarget": "അറ്റാച്ചുചെയ്യാൻ ഇവിടെ ഒരു ഫയൽ ഇടുക",
+    "footer": "ഭാരത്AI-ക്ക് തെറ്റുകൾ പറ്റാം. പ്രധാനപ്പെട്ട വിവരങ്ങൾ പരിശോധിക്കുന്നത് പരിഗണിക്കുക."
+  },
+  "tools": {
+    "title": "AI ടൂളുകൾ",
+    "subtitle": "നിങ്ങളുടെ ഉത്പാദനക്ഷമത വർദ്ധിപ്പിക്കുന്നതിന് ശക്തമായ AI ടൂളുകളുടെ ഒരു സ്യൂട്ട് പര്യവേക്ഷണം ചെയ്യുക.",
+    "categories": {
+      "text": "എഴുത്തും ഉള്ളടക്കവും",
+      "image": "ചിത്രരചന",
+      "code": "കോഡിംഗും ഐടിയും",
+      "seo": "എസ്ഇഒയും മാർക്കറ്റിംഗും",
+      "marketing": "മാർക്കറ്റിംഗും വിൽപ്പനയും",
+      "business": "Business & Strategy"
+    },
+    "summarizer": { "title": "ചുരുക്കെഴുത്ത്", "description": "നീണ്ട പാഠങ്ങൾ പ്രധാന പോയിന്റുകളിലേക്ക് ചുരുക്കുക." },
+    "paraphraser": { "title": "പുനരാഖ്യാനം", "description": "ഒരേ കാര്യം വ്യത്യസ്തമായി പറയാൻ പാഠം പുനരാഖ്യാനം ചെയ്യുക." },
+    "grammar": { "title": "വ്യാകരണ പരിശോധന", "description": "വ്യാകരണ, അക്ഷരത്തെറ്റുകൾ തിരുത്തുക." },
+    "translator": { "title": "വിവർത്തകൻ", "description": "ഒരു ഭാഷയിൽ നിന്ന് മറ്റൊന്നിലേക്ക് പാഠം വിവർത്തനം ചെയ്യുക." },
+    "imageGen": { "title": "ഇമേജ് ജനറേറ്റർ", "description": "പാഠ വിവരണങ്ങളിൽ നിന്ന് ചിത്രങ്ങൾ സൃഷ്ടിക്കുക." },
+    "codeGen": { "title": "കോഡ് ജനറേറ്റർ", "description": "ഏത് ഭാഷയിലും കോഡ് സ്നിപ്പെറ്റുകൾ സൃഷ്ടിക്കുക." },
+    "regexGen": { "title": "റെഗുലർ എക്സ്പ്രഷൻ ജനറേറ്റർ", "description": "വിവരണങ്ങളിൽ നിന്ന് റെഗുലർ എക്സ്പ്രഷനുകൾ സൃഷ്ടിക്കുക." },
+    "seoAudit": { "title": "എസ്ഇഒ പേജ് ഓഡിറ്റ്", "description": "ഒരു ലക്ഷ്യ കീവേഡിനായി ഒരു വെബ്പേജിന്റെ ഓൺ-പേജ് എസ്ഇഒ വിശകലനം ചെയ്യുക." },
+    "fbAd": { "title": "Facebook Ad Copy", "description": "Generate ad copy for Facebook campaigns." },
+    "emailSubject": { "title": "Email Subject Lines", "description": "Create catchy email subject lines." },
+    "funnelOutline": { "title": "Sales Funnel Outline", "description": "Strategize a sales funnel using the AIDA model." },
+    "courseOutline": { "title": "Course Outline Generator", "description": "Create a curriculum for an online course." },
+    "personaGen": { "title": "User Persona Generator", "description": "Create detailed user personas for your product." },
+    "swot": { "title": "SWOT Analysis", "description": "Analyze Strengths, Weaknesses, Opportunities, & Threats." }
+  },
+  "hrHub": {
+    "title": "എച്ച്ആർ ഹബ്",
+    "subtitle": "കമ്പനി വിഭവങ്ങൾക്കും വ്യക്തിഗത മാനേജ്മെന്റിനുമുള്ള നിങ്ങളുടെ കേന്ദ്ര സ്ഥലം.",
+    "attendance": "ഹാജർ",
+    "status": "നിങ്ങളുടെ നില",
+    "clockedIn": "ക്ലോക്ക് ഇൻ ചെയ്തു",
+    "clockedOut": "ക്ലോക്ക് ഔട്ട് ചെയ്തു",
+    "clockInAt": "ക്ലോക്ക് ഇൻ ചെയ്തത്",
+    "clockIn": "ക്ലോക്ക് ഇൻ",
+    "clockOut": "ക്ലോക്ക് ഔട്ട്",
+    "leave": "അവധി മാനേജ്മെന്റ്",
+    "balance": "നിങ്ങളുടെ ലഭ്യമായ ബാലൻസ്:",
+    "requestLeave": "അവധിക്ക് അപേക്ഷിക്കുക",
+    "team": "എന്റെ ടീം",
+    "announcements": "അറിയിപ്പുകൾ"
+  },
+  "clientHub": {
+    "title": "ക്ലയിന്റ് ഹബ്",
+    "subtitle": "നിങ്ങളുടെ ഉപഭോക്തൃ ബന്ധങ്ങൾ നിയന്ത്രിക്കുക.",
+    "search": "ക്ലയിന്റുകളെ തിരയുക...",
+    "addClient": "ക്ലയിന്റിനെ ചേർക്കുക",
+    "name": "പേര്",
+    "email": "ഇമെയിൽ",
+    "status": "നില",
+    "lastContacted": "അവസാനം ബന്ധപ്പെട്ടത്",
+    "actions": "പ്രവർത്തനങ്ങൾ"
+  },
+  "status": {
+    "available": "ലഭ്യമാണ്",
+    "on_leave": "അവധിയിൽ",
+    "working": "പ്രവർത്തിക്കുന്നു",
+    "lead": "ലീഡ്",
+    "active": "സജീവ ക്ലയിന്റ്",
+    "past": "മുൻ ക്ലയിന്റ്",
+    "email": "ഇമെയിൽ",
+    "call": "വിളി",
+    "meeting": "മീറ്റിംഗ്",
+    "note": "കുറിപ്പ്"
+  },
+  "rightSidebar": {
+    "title": "Configuration",
+    "model": {
+      "label": "Model",
+      "description": "The model used to generate the response."
+    },
+    "systemInstruction": {
+      "label": "System Instruction",
+      "description": "Instructions for the model on how it should behave.",
+      "placeholder": "e.g., You are a helpful assistant."
+    },
+    "temperature": {
+      "label": "Temperature",
+      "description": "Controls randomness. Lower is more deterministic."
+    },
+    "topP": {
+      "label": "Top-P",
+      "description": "Considers tokens with probability mass > P."
+    },
+    "topK": {
+      "label": "Top-K",
+      "description": "Considers the top K most likely tokens."
+    },
+    "maxOutputTokens": {
+      "label": "Max Output Tokens",
+      "description": "Maximum number of tokens to generate."
+    }
+  },
+  "bookDemo": {
+    "title": "Book Your Free Demo",
+    "subtitle": "See how our AI-powered platform can revolutionize your workflow.",
+    "walkthroughTitle": "Personalized Walkthrough",
+    "walkthroughDesc": "Get a live tour of the features most relevant to your business needs.",
+    "consultationTitle": "Expert Consultation",
+    "consultationDesc": "Our specialists will answer your questions and suggest AI solutions.",
+    "noObligationTitle": "No Obligation",
+    "noObligationDesc": "Explore the platform's capabilities with no commitment.",
+    "copyright": "© {year} BharatAI Inc.",
+    "formTitle": "Schedule a time",
+    "fullNameLabel": "Full Name *",
+    "workEmailLabel": "Work Email *",
+    "companyNameLabel": "Company Name",
+    "phoneLabel": "Phone Number",
+    "howHeardLabel": "How did you hear about us?",
+    "selectOption": "Select an option",
+    "socialMedia": "Social Media",
+    "searchEngine": "Search Engine (Google, etc.)",
+    "referral": "Referral",
+    "other": "Other",
+    "goalLabel": "What do you want to achieve?",
+    "submitButton": "Request a Demo",
+    "submittingButton": "Submitting...",
+    "fullNameError": "Full name is required.",
+    "emailErrorReq": "Work email is required.",
+    "emailErrorInvalid": "Please enter a valid email address.",
+    "successTitle": "Thank You!",
+    "successMessage": "Your demo request has been submitted successfully. Our team will contact you within 24 hours to schedule a time.",
+    "doneButton": "Done"
+  }
+}
