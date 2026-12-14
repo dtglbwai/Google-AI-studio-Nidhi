@@ -39,9 +39,9 @@ const fmhyCategories: Category[] = [
     icon: ShieldIcon,
     description: 'Tools to block ads, trackers, and enhance online privacy.',
     resources: [
-      { title: 'uBlock Origin', description: 'The best general-purpose ad blocker.', url: '#', tags: ['Extension', 'Recommended'] },
-      { title: 'Privacy Badger', description: 'Blocks invisible trackers automatically.', url: '#', tags: ['Extension'] },
-      { title: 'Bitwarden', description: 'Open-source password manager.', url: '#', tags: ['Security'] },
+      { title: 'uBlock Origin', description: 'The best general-purpose ad blocker.', url: 'https://ublockorigin.com', tags: ['Extension', 'Recommended'] },
+      { title: 'Privacy Badger', description: 'Blocks invisible trackers automatically.', url: 'https://privacybadger.org', tags: ['Extension'] },
+      { title: 'Bitwarden', description: 'Open-source password manager.', url: 'https://bitwarden.com', tags: ['Security'] },
     ]
   },
   {
@@ -50,20 +50,20 @@ const fmhyCategories: Category[] = [
     icon: SmartphoneIcon,
     description: 'Apps, stores, and tools for the Android ecosystem.',
     resources: [
-      { title: 'F-Droid', description: 'Repository for FOSS Android apps.', url: '#', tags: ['App Store'] },
-      { title: 'NewPipe', description: 'Privacy-friendly YouTube client for Android.', url: '#', tags: ['App', 'Video'] },
-      { title: 'Instander', description: 'Modded Instagram with extra features.', url: '#', tags: ['App', 'Social'] },
+      { title: 'F-Droid', description: 'Repository for FOSS Android apps.', url: 'https://f-droid.org', tags: ['App Store'] },
+      { title: 'NewPipe', description: 'Privacy-friendly YouTube client for Android.', url: 'https://newpipe.net', tags: ['App', 'Video'] },
+      { title: 'Termux', description: 'Terminal emulator and Linux environment for Android.', url: 'https://termux.dev', tags: ['App', 'Terminal'] },
     ]
   },
   {
     id: 'books',
-    name: 'Books & Comics',
+    name: 'Books & Learning',
     icon: BookOpenIcon,
-    description: 'Digital libraries, comics, and reading tools.',
+    description: 'Open digital libraries and academic reading portals.',
     resources: [
-      { title: 'Library Genesis', description: 'Massive database of scientific papers and books.', url: '#', tags: ['Library'] },
-      { title: 'Z-Library', description: 'World\'s largest ebook library.', url: '#', tags: ['Library', 'Recommended'] },
-      { title: 'MangaDex', description: 'Open-source manga site.', url: '#', tags: ['Reading'] },
+      { title: 'Project Gutenberg', description: 'Free public domain ebooks and classics.', url: 'https://www.gutenberg.org', tags: ['Library'] },
+      { title: 'OpenStax', description: 'Peer-reviewed open textbooks for students.', url: 'https://openstax.org', tags: ['Library', 'Recommended'] },
+      { title: 'arXiv', description: 'Open-access archive for scientific papers.', url: 'https://arxiv.org', tags: ['Research'] },
     ]
   },
   {
@@ -72,42 +72,42 @@ const fmhyCategories: Category[] = [
     icon: CodeIcon,
     description: 'Resources for developers, programmers, and designers.',
     resources: [
-      { title: 'Devdocs.io', description: 'Combined API documentation browser.', url: '#', tags: ['Documentation'] },
-      { title: 'Coolors', description: 'The super-fast color palettes generator.', url: '#', tags: ['Design'] },
-      { title: 'Carbon', description: 'Generate beautiful images of your code.', url: '#', tags: ['Tool'] },
+      { title: 'Devdocs.io', description: 'Combined API documentation browser.', url: 'https://devdocs.io', tags: ['Documentation'] },
+      { title: 'Coolors', description: 'The super-fast color palettes generator.', url: 'https://coolors.co', tags: ['Design'] },
+      { title: 'Carbon', description: 'Generate beautiful images of your code.', url: 'https://carbon.now.sh', tags: ['Tool'] },
     ]
   },
   {
     id: 'games',
     name: 'Games',
     icon: GamepadIcon,
-    description: 'Game downloads, emulators, and gaming resources.',
+    description: 'Open-source games, emulators, and indie gaming resources.',
     resources: [
-      { title: 'SteamUnlocked', description: 'Free Steam games pre-installed.', url: '#', tags: ['Downloads'] },
-      { title: 'FitGirl Repacks', description: 'Highly compressed game installers.', url: '#', tags: ['Repacks'] },
-      { title: 'RPCS3', description: 'PS3 Emulator for PC.', url: '#', tags: ['Emulator'] },
+      { title: 'Itch.io Free Games', description: 'Thousands of free indie web and desktop games.', url: 'https://itch.io/games/free', tags: ['Indie'] },
+      { title: 'RetroArch', description: 'Cross-platform frontend for emulators and engines.', url: 'https://www.retroarch.com', tags: ['Emulator'] },
+      { title: 'RPCS3', description: 'Open-source PS3 emulator for PC.', url: 'https://rpcs3.net', tags: ['Emulator'] },
     ]
   },
   {
     id: 'video',
     name: 'Movies & TV',
     icon: VideoIcon,
-    description: 'Streaming sites, downloaders, and media players.',
+    description: 'Open media centers and public-domain film archives.',
     resources: [
-      { title: 'LookMovie', description: 'High-quality movie and TV show streaming.', url: '#', tags: ['Streaming'] },
-      { title: 'Stremio', description: 'Modern media center app with addons.', url: '#', tags: ['App', 'Recommended'] },
-      { title: '1337x', description: 'Popular torrent site for movies and software.', url: '#', tags: ['Torrent'] },
+      { title: 'Internet Archive Cinema', description: 'Classic feature films and documentaries.', url: 'https://archive.org/details/movies', tags: ['Streaming'] },
+      { title: 'Stremio', description: 'Modern media center app with official addons.', url: 'https://www.stremio.com', tags: ['App', 'Recommended'] },
+      { title: 'VLC Media Player', description: 'Universal open-source multimedia player.', url: 'https://www.videolan.org', tags: ['Player'] },
     ]
   },
   {
     id: 'software',
     name: 'Software',
     icon: MonitorIcon,
-    description: 'Universal software for Windows, macOS, and Linux.',
+    description: 'Universal free and open-source software for desktop.',
     resources: [
-      { title: 'Ninite', description: 'Install multiple apps at once.', url: '#', tags: ['Windows'] },
-      { title: 'FileCR', description: 'Large repository of cracked software.', url: '#', tags: ['Downloads'] },
-      { title: 'Chocolatey', description: 'The package manager for Windows.', url: '#', tags: ['Dev'] },
+      { title: 'Ninite', description: 'Install and update multiple trusted apps at once.', url: 'https://ninite.com', tags: ['Windows'] },
+      { title: 'Winget', description: 'Official Windows Package Manager repository.', url: 'https://winget.run', tags: ['CLI'] },
+      { title: 'Chocolatey', description: 'The package manager for Windows.', url: 'https://chocolatey.org', tags: ['Dev'] },
     ]
   },
   {
@@ -116,9 +116,9 @@ const fmhyCategories: Category[] = [
     icon: ActivityIcon,
     description: 'General purpose utilities and online tools.',
     resources: [
-      { title: 'TinyWow', description: 'All-in-one PDF and media converter.', url: '#', tags: ['Web', 'PDF'] },
-      { title: 'VirusTotal', description: 'Scan files and URLs for malware.', url: '#', tags: ['Security'] },
-      { title: 'AlternativeTo', description: 'Find better alternatives to apps you use.', url: '#', tags: ['Utility'] },
+      { title: 'TinyWow', description: 'All-in-one PDF and media converter.', url: 'https://tinywow.com', tags: ['Web', 'PDF'] },
+      { title: 'VirusTotal', description: 'Scan files and URLs for malware.', url: 'https://www.virustotal.com', tags: ['Security'] },
+      { title: 'AlternativeTo', description: 'Find better open-source alternatives to apps you use.', url: 'https://alternativeto.net', tags: ['Utility'] },
     ]
   }
 ];
@@ -168,10 +168,10 @@ export const FMHYView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
            />
         </div>
         <div className="flex items-center gap-2">
-           <button className="p-2.5 bg-white/5 border border-white/5 rounded-xl hover:bg-white/10 transition-all group">
+           <button onClick={() => setSearchQuery('Recommended')} title="Show Recommended" className="p-2.5 bg-white/5 border border-white/5 rounded-xl hover:bg-white/10 transition-all group">
               <StarIcon className="w-4 h-4 text-amber-400 group-hover:scale-110 transition-transform" />
            </button>
-           <button className="p-2.5 bg-white/5 border border-white/5 rounded-xl hover:bg-white/10 transition-all">
+           <button onClick={() => setSelectedCategory(null)} title="Directory Home" className="p-2.5 bg-white/5 border border-white/5 rounded-xl hover:bg-white/10 transition-all">
               <InfoIcon className="w-4 h-4 text-slate-400" />
            </button>
         </div>
@@ -200,14 +200,14 @@ export const FMHYView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
            <div className="mt-8 px-3 mb-4">
               <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Community</span>
            </div>
-           <button className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-white/5 hover:text-white transition-all border border-transparent">
+           <a href="https://fmhy.net" target="_blank" rel="noopener noreferrer" className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-white/5 hover:text-white transition-all border border-transparent">
               <GlobeIcon className="w-4 h-4" />
-              <span className="text-xs font-black uppercase tracking-tight">Discord Server</span>
-           </button>
-           <button className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-white/5 hover:text-white transition-all border border-transparent">
+              <span className="text-xs font-black uppercase tracking-tight">FMHY Directory</span>
+           </a>
+           <a href="https://www.reddit.com/r/FREEMEDIAHECKYEAH/" target="_blank" rel="noopener noreferrer" className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-white/5 hover:text-white transition-all border border-transparent">
               <GlobeIcon className="w-4 h-4" />
               <span className="text-xs font-black uppercase tracking-tight">Reddit Wiki</span>
-           </button>
+           </a>
         </nav>
 
         {/* Content Area */}
@@ -335,9 +335,9 @@ const ResourceCard: React.FC<{ resource: Resource }> = ({ resource }) => (
   <div className="p-6 bg-[#14171a] border border-white/5 rounded-[1.5rem] hover:bg-[#1a1c1e] transition-all group">
      <div className="flex items-start justify-between mb-4">
         <h4 className="text-lg font-black uppercase italic tracking-tighter group-hover:text-rose-500 transition-colors">{resource.title}</h4>
-        <button className="p-2 hover:bg-white/5 rounded-lg transition-colors border border-transparent hover:border-white/5">
-           <ExternalLinkIcon className="w-4 h-4 text-slate-500" />
-        </button>
+        <a href={resource.url} target="_blank" rel="noopener noreferrer" className="p-2 hover:bg-white/5 rounded-lg transition-colors border border-transparent hover:border-white/5" title={`Visit ${resource.title}`}>
+           <ExternalLinkIcon className="w-4 h-4 text-slate-500 group-hover:text-rose-400" />
+        </a>
      </div>
      <p className="text-xs font-bold text-slate-500 leading-relaxed mb-6 italic">{resource.description}</p>
      <div className="flex flex-wrap gap-2">

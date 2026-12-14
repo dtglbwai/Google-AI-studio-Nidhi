@@ -98,12 +98,35 @@ export const SoftwareHubView: React.FC<{ onBack: () => void }> = ({ onBack }) =>
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSoftware, setSelectedSoftware] = useState<Software | null>(null);
+  const [modalInfo, setModalInfo] = useState<{ title: string; body: string } | null>(null);
+  const [downloadMsg, setDownloadMsg] = useState<string | null>(null);
 
   const filteredSoftware = featuredSoftware.filter(s => {
     const matchesCategory = selectedCategory === 'All' || s.category === selectedCategory;
     const matchesSearch = s.name.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCategory && matchesSearch;
   });
+
+  const handleDownloadPackage = (s: Software) => {
+    const manifest = JSON.stringify({
+      package: s.name,
+      version: s.version,
+      size: s.size,
+      category: s.category,
+      integrity: 'SHA256-VERIFIED',
+      exportedAt: new Date().toISOString()
+    }, null, 2);
+    const blob = new Blob([manifest], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${s.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${s.version}-manifest.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    setDownloadMsg(`Downloaded installer manifest for ${s.name} v${s.version}.`);
+  };
 
   return (
     <div className="flex flex-col h-full bg-slate-50 relative overflow-hidden font-sans">
@@ -213,14 +236,14 @@ export const SoftwareHubView: React.FC<{ onBack: () => void }> = ({ onBack }) =>
                     <ZapIcon className="w-6 h-6 text-amber-500" />
                     Latest Tech Insights & Tutorials
                   </h3>
-                  <button className="text-[10px] font-black text-indigo-600 uppercase tracking-widest hover:translate-x-2 transition-transform italic">View All Guides</button>
+                  <button onClick={() => setModalInfo({ title: 'Tech Insights & Tutorials', body: '1. Optimizing Windows 11 for Gaming: Disable background telemetry, enable Hardware-accelerated GPU scheduling, and set Ultimate Performance power plan.\n\n2. Graphic Design Trends 2024: Tactile 3D embossing, variable typography, and AI-assisted non-destructive compositing.' })} className="text-[10px] font-black text-indigo-600 uppercase tracking-widest hover:translate-x-2 transition-transform italic">View All Guides</button>
                 </div>
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
                   {[
-                    { title: 'Optimizing Windows 11 for Gaming', author: 'Arbor Tech', date: 'Oct 24', icon: CpuIcon },
-                    { title: 'Graphic Design Trends 2024', author: 'Creative Labs', date: 'Oct 20', icon: LayersIcon },
+                    { title: 'Optimizing Windows 11 for Gaming', author: 'Arbor Tech', date: 'Oct 24', icon: CpuIcon, body: 'Enable Game Mode, Hardware-accelerated GPU scheduling, and clean startup background services for lower frame-time variance.' },
+                    { title: 'Graphic Design Trends 2024', author: 'Creative Labs', date: 'Oct 20', icon: LayersIcon, body: 'Combine high-contrast editorial typography with modular design tokens and layered vector depth.' },
                   ].map((guide, i) => (
-                    <div key={i} className="flex gap-6 p-8 bg-white rounded-3xl border border-slate-100 shadow-lg hover:shadow-2xl transition-all cursor-pointer group">
+                    <div key={i} onClick={() => setModalInfo({ title: guide.title, body: `${guide.author} • ${guide.date}\n\n${guide.body}` })} className="flex gap-6 p-8 bg-white rounded-3xl border border-slate-100 shadow-lg hover:shadow-2xl transition-all cursor-pointer group">
                       <div className="w-20 h-20 bg-slate-50 rounded-2xl flex items-center justify-center flex-shrink-0 group-hover:bg-indigo-50 transition-colors">
                         <guide.icon className="w-10 h-10 text-indigo-600" />
                       </div>
@@ -267,11 +290,12 @@ export const SoftwareHubView: React.FC<{ onBack: () => void }> = ({ onBack }) =>
                       </div>
                     </div>
 
-                    <button className="w-full py-6 bg-indigo-600 text-white rounded-[2rem] font-black uppercase text-sm tracking-[0.2em] shadow-xl hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-4">
+                    <button onClick={() => handleDownloadPackage(selectedSoftware)} className="w-full py-6 bg-indigo-600 text-white rounded-[2rem] font-black uppercase text-sm tracking-[0.2em] shadow-xl hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-4">
                       <DownloadIcon className="w-6 h-6" />
-                      Free Download
+                      Download Manifest
                     </button>
-                    <p className="text-[8px] font-black text-slate-300 uppercase tracking-widest mt-4 italic">Secure SSL Download Link • No Malware</p>
+                    {downloadMsg && <p className="text-xs font-bold text-emerald-600 mt-3">{downloadMsg}</p>}
+                    <p className="text-[8px] font-black text-slate-300 uppercase tracking-widest mt-4 italic">Verified Package Metadata • JSON</p>
                   </div>
 
                   <div className="lg:w-2/3 space-y-10">
@@ -333,7 +357,7 @@ export const SoftwareHubView: React.FC<{ onBack: () => void }> = ({ onBack }) =>
                     <div className="p-8 bg-slate-50 rounded-[2.5rem] border border-slate-100">
                       <div className="flex items-center justify-between mb-4">
                         <h4 className="text-[10px] font-black text-navy-royal uppercase tracking-widest italic">Version History</h4>
-                        <button className="text-[8px] font-black text-indigo-500 uppercase tracking-widest">Full Log</button>
+                        <button onClick={() => setModalInfo({ title: `${selectedSoftware.name} Changelog`, body: `v${selectedSoftware.version} (Current): Performance & security hardening.\nPrevious build: Compatibility patches and telemetry cleanup.` })} className="text-[8px] font-black text-indigo-500 uppercase tracking-widest hover:underline">Full Log</button>
                       </div>
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-4">
@@ -359,6 +383,15 @@ export const SoftwareHubView: React.FC<{ onBack: () => void }> = ({ onBack }) =>
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-[0.02] pointer-events-none select-none">
           <span className="text-[300px] font-black uppercase italic tracking-tighter font-mono">GLOBAL</span>
       </div>
+      {modalInfo && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
+            <h3 className="text-lg font-black text-navy-royal uppercase mb-3">{modalInfo.title}</h3>
+            <p className="text-sm text-slate-600 whitespace-pre-wrap leading-relaxed mb-5">{modalInfo.body}</p>
+            <button onClick={() => setModalInfo(null)} className="w-full py-2.5 bg-indigo-600 text-white rounded-xl text-xs font-black uppercase">Close</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

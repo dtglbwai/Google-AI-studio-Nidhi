@@ -1,13 +1,11 @@
-
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { 
-  ArrowLeftIcon, SearchIcon, SparklesIcon, 
-  ImageIcon, VideoIcon, ZapIcon, 
-  CompassIcon, GlobeIcon, LayoutIcon,
-  ChatIcon, RobotIcon, CodeIcon,
-  PaletteIcon, BrainCircuitIcon, ExternalLinkIcon,
-  StarIcon, HeartIcon, PlusIcon
+import {
+  ArrowLeftIcon, SearchIcon, SparklesIcon,
+  ImageIcon, VideoIcon, CompassIcon, GlobeIcon,
+  ChatIcon, RobotIcon, CodeIcon, PaletteIcon,
+  BrainCircuitIcon, ExternalLinkIcon, StarIcon,
+  HeartIcon, PlusIcon, XIcon, CheckCircleIcon
 } from './icons';
 
 interface AITool {
@@ -19,214 +17,314 @@ interface AITool {
   rating: number;
   votes: string;
   tags: string[];
-  icon: React.ElementType;
   url: string;
 }
 
-const mockTools: AITool[] = [
-  { id: '1', name: 'ChatGPT', category: 'Chatbot', description: 'Advanced conversational AI by OpenAI for text generation and assistance.', pricing: 'Freemium', rating: 4.9, votes: '2.5M', tags: ['Assistant', 'Text'], icon: ChatIcon, url: 'https://chat.openai.com' },
-  { id: '2', name: 'Midjourney', category: 'Image Generation', description: 'High-quality AI art generator via Discord.', pricing: 'Paid', rating: 4.8, votes: '1.2M', tags: ['Art', 'Design'], icon: ImageIcon, url: 'https://midjourney.com' },
-  { id: '3', name: 'Claude', category: 'Chatbot', description: 'Helpful, honest, and harmless AI assistant by Anthropic.', pricing: 'Freemium', rating: 4.8, votes: '800K', tags: ['Assistant', 'Long Context'], icon: RobotIcon, url: 'https://claude.ai' },
-  { id: '4', name: 'Runway Gen-2', category: 'Video Generation', description: 'Next-generation text-to-video AI model.', pricing: 'Paid', rating: 4.7, votes: '450K', tags: ['Video', 'VFX'], icon: VideoIcon, url: 'https://runwayml.com' },
-  { id: '5', name: 'GitHub Copilot', category: 'Coding', description: 'Your AI pair programmer, suggesting code in real-time.', pricing: 'Paid', rating: 4.9, votes: '1.5M', tags: ['Code', 'Development'], icon: CodeIcon, url: 'https://github.com/features/copilot' },
-  { id: '6', name: 'Canva Magic', category: 'Design', description: 'AI-powered design tools within the Canva ecosystem.', pricing: 'Freemium', rating: 4.6, votes: '3M', tags: ['Design', 'Marketing'], icon: PaletteIcon, url: 'https://canva.com' },
-  { id: '7', name: 'ElevenLabs', category: 'Audio', description: 'Prime AI text-to-speech and voice cloning software.', pricing: 'Freemium', rating: 4.8, votes: '600K', tags: ['Voice', 'Audio'], icon: BrainCircuitIcon, url: 'https://elevenlabs.io' },
+const defaultTools: AITool[] = [
+  { id: '1', name: 'ChatGPT', category: 'Chatbot', description: 'Conversational AI for text generation, synthesis, and coding assistance.', pricing: 'Freemium', rating: 4.9, votes: '2.5M', tags: ['Assistant', 'Text'], url: 'https://chat.openai.com' },
+  { id: '2', name: 'Midjourney', category: 'Image Generation', description: 'High-fidelity visual synthesis studio.', pricing: 'Paid', rating: 4.8, votes: '1.2M', tags: ['Art', 'Design'], url: 'https://midjourney.com' },
+  { id: '3', name: 'Claude', category: 'Chatbot', description: 'Long-context reasoning and coding AI assistant.', pricing: 'Freemium', rating: 4.8, votes: '800K', tags: ['Assistant', 'Context'], url: 'https://claude.ai' },
+  { id: '4', name: 'Runway', category: 'Video Generation', description: 'Text-to-video and visual effects generation platform.', pricing: 'Paid', rating: 4.7, votes: '450K', tags: ['Video', 'VFX'], url: 'https://runwayml.com' },
+  { id: '5', name: 'GitHub Copilot', category: 'Coding', description: 'Real-time IDE code completion and refactoring assistant.', pricing: 'Paid', rating: 4.9, votes: '1.5M', tags: ['Code', 'IDE'], url: 'https://github.com/features/copilot' },
+  { id: '6', name: 'Canva Magic', category: 'Design', description: 'AI layout, copy, and graphic design suite.', pricing: 'Freemium', rating: 4.6, votes: '3M', tags: ['Design', 'Marketing'], url: 'https://canva.com' },
+  { id: '7', name: 'ElevenLabs', category: 'Audio', description: 'Neural text-to-speech and dubbing studio.', pricing: 'Freemium', rating: 4.8, votes: '600K', tags: ['Voice', 'Audio'], url: 'https://elevenlabs.io' },
 ];
 
-const categories = ['All', 'Chatbot', 'Image Generation', 'Video Generation', 'Coding', 'Design', 'Audio', 'Marketing', 'Productivity'];
+const categories = ['All', 'Favorites', 'Chatbot', 'Image Generation', 'Video Generation', 'Coding', 'Design', 'Audio'];
+const TOOLS_KEY = 'topaitools_custom_v1';
+const FAVS_KEY = 'topaitools_favs_v1';
+
+const getCategoryIcon = (cat: string) => {
+  switch (cat) {
+    case 'Image Generation': return ImageIcon;
+    case 'Video Generation': return VideoIcon;
+    case 'Coding': return CodeIcon;
+    case 'Design': return PaletteIcon;
+    case 'Audio': return BrainCircuitIcon;
+    case 'Chatbot': return ChatIcon;
+    default: return RobotIcon;
+  }
+};
 
 export const TopAIToolsView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
-  const [favorites, setFavorites] = useState<string[]>([]);
+  const [tools, setTools] = useState<AITool[]>(() => {
+    try {
+      const saved = localStorage.getItem(TOOLS_KEY);
+      if (saved) return JSON.parse(saved);
+    } catch {
+      // ignore
+    }
+    return defaultTools;
+  });
+  const [favorites, setFavorites] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem(FAVS_KEY);
+      if (saved) return JSON.parse(saved);
+    } catch {
+      // ignore
+    }
+    return [];
+  });
 
-  const filteredTools = mockTools.filter(tool => {
-    const matchesCategory = activeCategory === 'All' || tool.category === activeCategory;
-    const matchesSearch = tool.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                          tool.description.toLowerCase().includes(searchQuery.toLowerCase());
+  const [submitOpen, setSubmitOpen] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newCategory, setNewCategory] = useState('Chatbot');
+  const [newUrl, setNewUrl] = useState('');
+  const [newDesc, setNewDesc] = useState('');
+  const [newPricing, setNewPricing] = useState<'Free' | 'Paid' | 'Freemium'>('Freemium');
+
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [newsletterNotice, setNewsletterNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(TOOLS_KEY, JSON.stringify(tools));
+    } catch {
+      // ignore
+    }
+  }, [tools]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(FAVS_KEY, JSON.stringify(favorites));
+    } catch {
+      // ignore
+    }
+  }, [favorites]);
+
+  const filteredTools = tools.filter((tool) => {
+    const matchesCategory =
+      activeCategory === 'All' ||
+      (activeCategory === 'Favorites' ? favorites.includes(tool.id) : tool.category === activeCategory);
+    const matchesSearch =
+      tool.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      tool.description.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCategory && matchesSearch;
   });
 
   const toggleFavorite = (id: string) => {
-    setFavorites(prev => prev.includes(id) ? prev.filter(f => f !== id) : [...prev, id]);
+    setFavorites((prev) => (prev.includes(id) ? prev.filter((f) => f !== id) : [...prev, id]));
+  };
+
+  const handleSubmitTool = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newName.trim() || !newUrl.trim()) return;
+    const item: AITool = {
+      id: `custom-${Date.now()}`,
+      name: newName.trim(),
+      category: newCategory,
+      description: newDesc.trim() || 'Community submitted AI tool.',
+      pricing: newPricing,
+      rating: 5.0,
+      votes: 'New',
+      tags: [newCategory.split(' ')[0], newPricing],
+      url: /^https?:\/\//i.test(newUrl.trim()) ? newUrl.trim() : `https://${newUrl.trim()}`,
+    };
+    setTools((prev) => [item, ...prev]);
+    setNewName('');
+    setNewUrl('');
+    setNewDesc('');
+    setSubmitOpen(false);
+  };
+
+  const handleJoinPulse = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!/\S+@\S+\.\S+/.test(newsletterEmail.trim())) {
+      setNewsletterNotice('Please enter a valid email address.');
+      return;
+    }
+    try {
+      const subs = JSON.parse(localStorage.getItem('topaitools_pulse_subs_v1') || '[]');
+      subs.push({ email: newsletterEmail.trim(), date: new Date().toISOString() });
+      localStorage.setItem('topaitools_pulse_subs_v1', JSON.stringify(subs));
+    } catch {
+      // ignore
+    }
+    setNewsletterNotice(`Subscribed ${newsletterEmail.trim()} to AI Pulse updates.`);
+    setNewsletterEmail('');
   };
 
   return (
-    <div className="min-h-screen bg-[#030712] text-white pt-24 pb-12 px-6 relative overflow-hidden font-sans">
-      {/* Dynamic Background */}
-      <div className="fixed inset-0 pointer-events-none -z-10">
-        <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-blue-600/10 blur-[150px] rounded-full translate-x-1/3 -translate-y-1/3"></div>
-        <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-indigo-600/10 blur-[150px] rounded-full -translate-x-1/3 translate-y-1/3"></div>
-        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-10"></div>
-      </div>
-
-      <div className="max-w-7xl mx-auto relative z-10">
-        {/* Header */}
-        <header className="flex flex-col md:flex-row items-center justify-between mb-16 gap-8">
-          <div className="flex items-center gap-6">
-            <button 
-              onClick={onBack}
-              className="p-4 bg-white/5 rounded-2xl hover:bg-white/10 transition-all border border-white/10 group"
-            >
-              <ArrowLeftIcon className="w-6 h-6 group-hover:-translate-x-1 transition-transform" />
+    <div className="min-h-screen bg-[#030712] text-white pt-10 pb-12 px-6 relative overflow-hidden font-sans">
+      <div className="max-w-7xl mx-auto relative z-10 space-y-12">
+        <header className="flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="flex items-center gap-5">
+            <button onClick={onBack} className="p-3.5 bg-white/5 rounded-2xl hover:bg-white/10 border border-white/10">
+              <ArrowLeftIcon className="w-6 h-6" />
             </button>
             <div>
               <div className="flex items-center gap-3">
-                 <h1 className="text-4xl font-black italic tracking-tighter uppercase text-white">TOPAI.TOOLS</h1>
-                 <div className="px-3 py-1 bg-blue-500/20 rounded-full border border-blue-500/30 text-[10px] font-black uppercase text-blue-400 tracking-widest">Directory</div>
+                <h1 className="text-3xl font-black italic tracking-tighter uppercase text-white">TOPAI.TOOLS</h1>
+                <div className="px-3 py-1 bg-blue-500/20 rounded-full border border-blue-500/30 text-[10px] font-black uppercase text-blue-400">
+                  {tools.length} Tools
+                </div>
               </div>
-              <span className="text-[11px] font-medium text-slate-500 uppercase tracking-[0.4em] mt-1 block">India's Ultimate AI Discovery Hub</span>
+              <span className="text-[11px] font-medium text-slate-400 uppercase tracking-[0.3em] mt-1 block">
+                Curated AI Discovery Directory
+              </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-4">
-             <button className="px-6 py-2.5 bg-white/5 border border-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-white transition-colors flex items-center gap-2">
-                <PlusIcon className="w-4 h-4" />
-                Submit Tool
-             </button>
-             <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center border-2 border-white/10 shadow-lg">
-                <SparklesIcon className="w-5 h-5 text-white" />
-             </div>
-          </div>
+          <button
+            onClick={() => setSubmitOpen(true)}
+            className="px-6 py-3 bg-blue-600 hover:bg-blue-500 rounded-xl text-xs font-black uppercase tracking-widest text-white transition-colors flex items-center gap-2"
+          >
+            <PlusIcon className="w-4 h-4" /> Submit Tool
+          </button>
         </header>
 
-        {/* Play Store Style Search Section */}
-        <div className="max-w-3xl mx-auto mb-16 text-center">
-            <h2 className="text-5xl font-black uppercase italic tracking-tight mb-8 leading-tight">Find the Best AI <br/><span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-500">Tools for Any Task</span></h2>
-            
-            <div className="relative group">
-               <div className="absolute -inset-1 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-[2.5rem] blur opacity-20 group-focus-within:opacity-40 transition duration-1000"></div>
-               <div className="relative bg-[#0c111d] border border-white/10 rounded-[2.5rem] p-4 flex items-center shadow-2xl transition-all">
-                  <SearchIcon className="w-6 h-6 text-slate-500 ml-4 group-focus-within:text-blue-500 transition-colors" />
-                  <input 
-                    type="text" 
-                    placeholder="Search 12,000+ AI tools by name or purpose..." 
-                    className="bg-transparent border-none focus:ring-0 text-lg font-bold w-full text-white placeholder:text-slate-600 px-6 italic"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                  />
-                  <button className="px-8 py-3 bg-blue-600 text-white rounded-2xl font-black uppercase text-[10px] tracking-widest hover:bg-blue-500 transition-colors shadow-lg shadow-blue-900/20">
-                     Explore
-                  </button>
-               </div>
-            </div>
+        <div className="max-w-3xl mx-auto text-center space-y-6">
+          <h2 className="text-4xl md:text-5xl font-black uppercase italic tracking-tight leading-tight">
+            Find the Best AI <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-500">Tools for Any Task</span>
+          </h2>
+          <div className="bg-[#0c111d] border border-white/10 rounded-3xl p-3 flex items-center shadow-2xl">
+            <SearchIcon className="w-5 h-5 text-slate-500 ml-3" />
+            <input
+              type="text"
+              placeholder="Search AI tools by name or purpose..."
+              className="bg-transparent border-none focus:outline-none text-base font-bold w-full text-white placeholder:text-slate-600 px-4"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
         </div>
 
-        {/* Category Filters */}
-        <div className="flex gap-4 overflow-x-auto pb-4 no-scrollbar mb-12">
-           {categories.map(cat => (
-             <button
-               key={cat}
-               onClick={() => setActiveCategory(cat)}
-               className={`px-8 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest whitespace-nowrap transition-all border ${
-                 activeCategory === cat 
-                 ? 'bg-blue-600 border-blue-500 text-white shadow-xl shadow-blue-600/20' 
-                 : 'bg-white/5 border-white/10 text-slate-500 hover:text-white hover:border-white/20'
-               }`}
-             >
-               {cat}
-             </button>
-           ))}
+        <div className="flex gap-3 overflow-x-auto pb-2">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              onClick={() => setActiveCategory(cat)}
+              className={`px-6 py-2.5 rounded-2xl text-[10px] font-black uppercase tracking-widest whitespace-nowrap transition-all border ${
+                activeCategory === cat
+                  ? 'bg-blue-600 border-blue-500 text-white'
+                  : 'bg-white/5 border-white/10 text-slate-400 hover:text-white'
+              }`}
+            >
+              {cat} {cat === 'Favorites' ? `(${favorites.length})` : ''}
+            </button>
+          ))}
         </div>
 
-        {/* Tools Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-           <AnimatePresence mode="popLayout">
-             {filteredTools.map((tool, i) => (
-               <motion.div
-                 layout
-                 key={tool.id}
-                 initial={{ opacity: 0, scale: 0.9 }}
-                 animate={{ opacity: 1, scale: 1 }}
-                 exit={{ opacity: 0, scale: 0.9 }}
-                 transition={{ delay: i * 0.05 }}
-                 className="group p-8 bg-[#0c111d] border border-white/5 rounded-[3rem] hover:bg-[#121826] hover:border-blue-500/30 transition-all flex flex-col h-full relative"
-               >
-                 <div className="flex items-start justify-between mb-8">
-                    <div className="w-16 h-16 rounded-2xl bg-white/5 flex items-center justify-center border border-white/5 group-hover:border-blue-500/40 transition-colors shadow-inner">
-                       <tool.icon className="w-8 h-8 text-blue-400" />
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <AnimatePresence mode="popLayout">
+            {filteredTools.map((tool) => {
+              const Icon = getCategoryIcon(tool.category);
+              return (
+                <motion.div
+                  layout
+                  key={tool.id}
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.96 }}
+                  className="p-7 bg-[#0c111d] border border-white/10 rounded-3xl hover:border-blue-500/40 transition-all flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-start justify-between mb-6">
+                      <div className="w-14 h-14 rounded-2xl bg-white/5 flex items-center justify-center border border-white/10">
+                        <Icon className="w-7 h-7 text-blue-400" />
+                      </div>
+                      <button
+                        onClick={() => toggleFavorite(tool.id)}
+                        className={`p-2.5 rounded-xl transition-all ${favorites.includes(tool.id) ? 'bg-rose-500/20 text-rose-400' : 'bg-white/5 text-slate-500 hover:text-white'}`}
+                      >
+                        <HeartIcon className={`w-5 h-5 ${favorites.includes(tool.id) ? 'fill-current' : ''}`} />
+                      </button>
                     </div>
-                    <button 
-                      onClick={() => toggleFavorite(tool.id)}
-                      className={`p-3 rounded-xl transition-all ${favorites.includes(tool.id) ? 'bg-rose-500/20 text-rose-500' : 'bg-white/5 text-slate-600 hover:text-white'}`}
-                    >
-                       <HeartIcon className={`w-5 h-5 ${favorites.includes(tool.id) ? 'fill-current' : ''}`} />
-                    </button>
-                 </div>
+                    <div className="flex items-center gap-3 mb-2">
+                      <h3 className="text-xl font-black uppercase italic text-white">{tool.name}</h3>
+                      <span className="px-2 py-0.5 bg-emerald-500/10 border border-emerald-500/20 rounded-md text-[9px] font-black uppercase text-emerald-400">
+                        {tool.pricing}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-400 leading-relaxed mb-4">{tool.description}</p>
+                    <div className="flex flex-wrap gap-2">
+                      {tool.tags.map((tag) => (
+                        <span key={tag} className="text-[10px] font-black uppercase text-slate-500">#{tag}</span>
+                      ))}
+                    </div>
+                  </div>
 
-                 <div className="flex-grow space-y-4">
-                    <div className="flex items-center gap-3">
-                       <h3 className="text-2xl font-black uppercase italic tracking-tight text-white">{tool.name}</h3>
-                       <div className="px-2 py-0.5 bg-emerald-500/10 border border-emerald-500/20 rounded-md text-[8px] font-black uppercase text-emerald-500 tracking-tighter">{tool.pricing}</div>
+                  <div className="mt-6 pt-5 border-t border-white/10 flex items-center justify-between">
+                    <div className="flex items-center gap-1.5">
+                      <StarIcon className="w-4 h-4 text-amber-500 fill-current" />
+                      <span className="text-sm font-black text-white">{tool.rating}</span>
+                      <span className="text-[10px] font-bold text-slate-500 uppercase ml-1">{tool.votes}</span>
                     </div>
-                    <p className="text-sm text-slate-500 font-medium leading-relaxed italic line-clamp-3">
-                       {tool.description}
-                    </p>
-                    <div className="flex flex-wrap gap-2 pt-2">
-                       {tool.tags.map(tag => (
-                         <span key={tag} className="text-[9px] font-black uppercase tracking-widest text-slate-600">#{tag}</span>
-                       ))}
-                    </div>
-                 </div>
-
-                 <div className="mt-10 pt-8 border-t border-white/5 flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                       <StarIcon className="w-4 h-4 text-amber-500 fill-current" />
-                       <span className="text-sm font-black text-white">{tool.rating}</span>
-                       <span className="text-[10px] font-bold text-slate-600 uppercase tracking-widest ml-1">{tool.votes}</span>
-                    </div>
-                    <a 
-                      href={tool.url} 
-                      target="_blank" 
+                    <a
+                      href={tool.url}
+                      target="_blank"
                       rel="noopener noreferrer"
-                      className="p-3 bg-blue-600/10 text-blue-400 rounded-xl hover:bg-blue-600 hover:text-white transition-all shadow-lg hover:shadow-blue-600/20"
+                      className="px-4 py-2 bg-blue-600/20 text-blue-300 rounded-xl hover:bg-blue-600 hover:text-white transition-all text-xs font-bold flex items-center gap-1.5"
                     >
-                       <ExternalLinkIcon className="w-5 h-5" />
+                      Open <ExternalLinkIcon className="w-3.5 h-3.5" />
                     </a>
-                 </div>
-                 
-                 {/* Decorative Overlay */}
-                 <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 blur-3xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity"></div>
-               </motion.div>
-             ))}
-           </AnimatePresence>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </AnimatePresence>
         </div>
 
-        {/* Featured Section */}
-        <div className="mt-32 p-12 bg-gradient-to-br from-blue-600/10 to-indigo-600/10 rounded-[4rem] border border-white/10 relative overflow-hidden group">
-           <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/circuit-board.png')] opacity-[0.03]"></div>
-           <div className="relative z-10 flex flex-col items-center text-center max-w-2xl mx-auto space-y-8">
-              <div className="w-20 h-20 bg-blue-600 rounded-3xl flex items-center justify-center text-white shadow-2xl shadow-blue-600/40 rotate-12 group-hover:rotate-0 transition-transform duration-700">
-                 <CompassIcon className="w-10 h-10" />
-              </div>
-              <h3 className="text-3xl font-black uppercase italic tracking-tighter">AI Pulse: Trending This Week</h3>
-              <p className="text-lg text-slate-400 font-medium italic">Join 500k+ builders getting the weekly lowdown on the tools shaping the future of enterprise and creative workflows.</p>
-              <div className="flex w-full max-w-md gap-4">
-                 <input 
-                   type="email" 
-                   placeholder="Enter your professional email..." 
-                   className="flex-grow bg-[#0c111d] border border-white/10 rounded-2xl px-6 font-bold text-white placeholder:text-slate-600 focus:ring-2 focus:ring-blue-500/50 italic"
-                 />
-                 <button className="px-8 py-4 bg-white text-black rounded-2xl font-black uppercase text-xs tracking-widest hover:scale-105 active:scale-95 transition-all">
-                    Join
-                 </button>
-              </div>
-           </div>
+        <div className="p-10 bg-gradient-to-br from-blue-600/15 to-indigo-600/15 rounded-3xl border border-white/10 text-center max-w-2xl mx-auto space-y-5">
+          <CompassIcon className="w-10 h-10 text-blue-400 mx-auto" />
+          <h3 className="text-2xl font-black uppercase italic">AI Pulse Weekly Digest</h3>
+          <form onSubmit={handleJoinPulse} className="flex flex-col sm:flex-row gap-3">
+            <input
+              type="email"
+              value={newsletterEmail}
+              onChange={(e) => setNewsletterEmail(e.target.value)}
+              placeholder="Enter your professional email..."
+              className="flex-grow bg-[#0c111d] border border-white/15 rounded-xl px-4 py-3 text-sm text-white"
+            />
+            <button type="submit" className="px-7 py-3 bg-white text-black rounded-xl font-black uppercase text-xs hover:bg-blue-100">
+              Subscribe
+            </button>
+          </form>
+          {newsletterNotice && (
+            <div className="text-xs font-semibold text-emerald-300 flex items-center justify-center gap-2">
+              <CheckCircleIcon className="w-4 h-4" />
+              {newsletterNotice}
+            </div>
+          )}
         </div>
 
-        {/* Footer Branding */}
-        <footer className="mt-24 pt-12 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-8 opacity-40 grayscale hover:grayscale-0 transition-all duration-700">
-           <div className="flex items-center gap-4">
-              <GlobeIcon className="w-6 h-6 text-blue-500" />
-              <span className="text-[10px] font-black uppercase tracking-[0.5em]">Global AI Intelligence Feed Active</span>
-           </div>
-           <div className="flex gap-12">
-              {['API Docs', 'Analytics', 'Enterprise', 'Terms'].map(link => (
-                <a key={link} href="#" className="text-[10px] font-black uppercase tracking-widest hover:text-blue-500 transition-colors">{link}</a>
-              ))}
-           </div>
+        <footer className="pt-8 border-t border-white/10 flex items-center justify-between opacity-60 text-[10px] font-black uppercase tracking-widest">
+          <div className="flex items-center gap-3">
+            <GlobeIcon className="w-5 h-5 text-blue-400" />
+            <span>TopAI Directory • Favorites & Custom Tools Persisted Locally</span>
+          </div>
+          <SparklesIcon className="w-4 h-4 text-blue-400" />
         </footer>
       </div>
+
+      {submitOpen && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setSubmitOpen(false)}>
+          <form onSubmit={handleSubmitTool} onClick={(e) => e.stopPropagation()} className="bg-[#0c111d] border border-white/15 rounded-3xl p-6 max-w-md w-full space-y-4">
+            <div className="flex justify-between items-center">
+              <h3 className="text-lg font-black uppercase">Submit AI Tool to Directory</h3>
+              <button type="button" onClick={() => setSubmitOpen(false)}><XIcon className="w-5 h-5 text-white/50" /></button>
+            </div>
+            <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Tool Name" required className="w-full bg-black border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white" />
+            <input value={newUrl} onChange={(e) => setNewUrl(e.target.value)} placeholder="https://tool-website.com" required className="w-full bg-black border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white" />
+            <div className="grid grid-cols-2 gap-3">
+              <select value={newCategory} onChange={(e) => setNewCategory(e.target.value)} className="bg-black border border-white/15 rounded-xl px-3 py-2 text-xs text-white">
+                {categories.filter((c) => c !== 'All' && c !== 'Favorites').map((c) => <option key={c}>{c}</option>)}
+              </select>
+              <select value={newPricing} onChange={(e) => setNewPricing(e.target.value as 'Free' | 'Paid' | 'Freemium')} className="bg-black border border-white/15 rounded-xl px-3 py-2 text-xs text-white">
+                <option>Freemium</option>
+                <option>Free</option>
+                <option>Paid</option>
+              </select>
+            </div>
+            <textarea rows={3} value={newDesc} onChange={(e) => setNewDesc(e.target.value)} placeholder="Short description..." className="w-full bg-black border border-white/15 rounded-xl p-3 text-sm text-white" />
+            <button type="submit" className="w-full py-3 bg-blue-600 hover:bg-blue-500 rounded-xl font-black uppercase text-xs">
+              Add to Directory
+            </button>
+          </form>
+        </div>
+      )}
     </div>
   );
 };

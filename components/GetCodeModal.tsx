@@ -12,10 +12,13 @@ interface GetCodeModalProps {
 type CodeLang = 'js-sdk' | 'js-fetch';
 
 const generateJsSdkCode = (config: ModelConfig): string => `
+// Run on your Node.js/Express server (never expose GEMINI_API_KEY in browser code)
 import { GoogleGenAI } from "@google/genai";
 
-// Server-side initialization using GEMINI_API_KEY
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+const ai = new GoogleGenAI({
+  apiKey: process.env.GEMINI_API_KEY,
+  httpOptions: { headers: { "User-Agent": "aistudio-build" } },
+});
 
 async function run() {
   const response = await ai.models.generateContent({

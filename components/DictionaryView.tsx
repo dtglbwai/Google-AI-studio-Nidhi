@@ -7,18 +7,23 @@ export const DictionaryView: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<string | null>(null);
 
-  const handleSearch = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!query.trim()) return;
+  const runLookup = async (term: string) => {
+    if (!term.trim()) return;
+    setQuery(term);
     setLoading(true);
     try {
-      const meaning = await getSymbolMeaning(query);
+      const meaning = await getSymbolMeaning(term);
       setResult(meaning);
-    } catch (e) {
+    } catch {
       setResult("The library of dreams is dusty today. Please try again.");
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleSearch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await runLookup(query);
   };
 
   return (
@@ -61,7 +66,7 @@ export const DictionaryView: React.FC = () => {
           {['Water', 'Teeth falling out', 'Flying', 'Being chased', 'Public nakedness', 'Falling'].map((s) => (
             <button
               key={s}
-              onClick={() => { setQuery(s); }}
+              onClick={() => runLookup(s)}
               className="p-4 bg-white/5 border border-white/5 rounded-xl text-sm text-slate-400 hover:bg-white/10 hover:text-white transition-all text-left"
             >
               Explore {s} →

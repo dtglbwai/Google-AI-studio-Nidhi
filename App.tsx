@@ -84,6 +84,8 @@ import { GLMView } from './components/GLMView';
 import { TinaCMSView } from './components/TinaCMSView';
 import { CiscoConfigView } from './components/CiscoConfigView';
 import { ParsecView } from './components/ParsecView';
+import { BrowserView } from './components/BrowserView';
+import { BCloudAIMaiView } from './components/BCloudAIMaiView';
 import type { AppUser, PromptType, ModelConfig, PromptTemplate, Agent, ActiveView, DreamEntry, ProductType } from './types';
 import type { Tool } from './constants/tools';
 import { GEMINI_MODEL_FLASH } from './constants';
@@ -130,6 +132,7 @@ const App: React.FC = () => {
   
   const [draftPrompt, setDraftPrompt] = useState('');
   const [dreamJournal, setDreamJournal] = useState<DreamEntry[]>([]);
+  const [browserUrl, setBrowserUrl] = useState<string | null>(null);
 
   const setActiveView = useCallback((newView: ActiveView) => {
     if (newView === activeView) return;
@@ -164,7 +167,7 @@ const App: React.FC = () => {
       setModelConfig(prev => ({ ...prev, ...config }));
   };
 
-  const openInBrowser = (url: string) => window.open(url, '_blank', 'noopener,noreferrer');
+  const openInBrowser = useCallback((url: string) => setBrowserUrl(url), []);
 
   const handleSelectTool = (tool: Tool) => {
     if (tool.view) setActiveView(tool.view as ActiveView);
@@ -214,6 +217,209 @@ const App: React.FC = () => {
   const allModules = [...LEARNING_MODULES, ...AGENTIC_AI_MODULES, ...OFFICE_MASTERY_MODULES];
   const activeModule = activeModuleId ? allModules.find(m => m.id === activeModuleId) : null;
 
+  const renderModuleView = useCallback(
+    (view: ActiveView, productOverride?: ProductType, onBackOverride?: () => void): React.ReactNode => {
+      const backHandler = onBackOverride || handleGoBack;
+      const productToRender = productOverride || activeProduct;
+
+      switch (view) {
+        case 'varta':
+          return (
+            <Karyakshetra
+              promptType={promptType}
+              setPromptType={setPromptType}
+              modelConfig={modelConfig}
+              initialPrompt={draftPrompt}
+              setInitialPrompt={setDraftPrompt}
+              openInBrowser={openInBrowser}
+              activeAgent={activeAgent}
+              activeTemplate={activeTemplate}
+            />
+          );
+        case 'agentStudio':
+          return (
+            <AgentStudioView
+              agents={agents}
+              onSelectAgent={handleSelectAgent}
+              onNewAgent={() => setIsAgentModalOpen(true)}
+            />
+          );
+        case 'manavSansadhanKendra':
+          return <HRHubView />;
+        case 'grahakKendra':
+          return <ClientHubView />;
+        case 'karyaPatal':
+          return <TaskBoardView />;
+        case 'guruKendra':
+          return <GuruHubView setActiveView={setActiveView} />;
+        case 'officeHub':
+          return <OfficeHubView onSelectTool={handleSelectTool} onSelectModule={handleSelectModule} />;
+        case 'sadhanKendra':
+          return <UtilityHubView />;
+        case 'jigyasaEngine':
+          return <JigyasaEngineView />;
+        case 'karyakshamataGuru':
+          return <ProductivityCoach openInBrowser={openInBrowser} />;
+        case 'ekagrataGuru':
+          return <DeepFocusCoach openInBrowser={openInBrowser} />;
+        case 'pratinidhitvaGuru':
+          return <DelegationCoach openInBrowser={openInBrowser} />;
+        case 'rananitiGuru':
+          return <StrategyCoach openInBrowser={openInBrowser} />;
+        case 'marketingGuru':
+          return <MarketingFunnelCoach openInBrowser={openInBrowser} />;
+        case 'uiuxGuru':
+          return <UIUXCoach openInBrowser={openInBrowser} />;
+        case 'brandingGuru':
+          return <BrandingCoach openInBrowser={openInBrowser} />;
+        case 'auzaar':
+          return <AuzaarDrishti onSelectTool={handleSelectTool} />;
+        case 'sahayog':
+          return <GitHubView />;
+        case 'sanketak':
+          return <CursorView />;
+        case 'gyanKendra':
+          return <LearningHubView onSelectModule={handleSelectModule} />;
+        case 'gyanAnsh':
+          return activeModule ? (
+            <LearningModuleView module={activeModule} onBack={() => setActiveView('gyanKendra')} />
+          ) : null;
+        case 'webSevaen':
+          return <WebServicesView />;
+        case 'sevaen':
+          return <ServicesView onBookDemo={() => setIsDemoModalOpen(true)} />;
+        case 'seoParikshan':
+          return <SEOAuditView openInBrowser={openInBrowser} />;
+        case 'th3inspector':
+          return <InspectorView openInBrowser={openInBrowser} />;
+        case 'businessInsights':
+          return <BusinessInsightsHub openInBrowser={openInBrowser} />;
+        case 'publicApis':
+          return <PublicApiExplorerView />;
+        case 'samvadSetu':
+          return <CommunicationHubView />;
+        case 'yantraSamvad':
+          return <BotBuilderView />;
+        case 'devTools':
+          return <DevToolsView />;
+        case 'chitraShala':
+          return <ChitraShalaView />;
+        case 'veoShala':
+          return <VeoShalaView />;
+        case 'swapnaDarshak':
+          return <DreamInterpretView onSave={handleSaveDream} />;
+        case 'liveVarta':
+          return <LiveVarta />;
+        case 'appBuilder':
+          return <AppBuilderView />;
+        case 'productDemo':
+          return <ProductDemoView productType={productToRender} onBack={backHandler} />;
+        case 'marketplace':
+          return <MarketplaceView />;
+        case 'globalServices':
+          return <GlobalServicesView />;
+        case 'b2bServices':
+          return <B2BServicesView />;
+        case 'infocruit':
+          return <InfocruitView />;
+        case 'scyllaDb':
+          return <ScyllaDBView />;
+        case 'cursorProduct':
+          return <CursorProductView />;
+        case 'gibbon':
+          return <GibbonView />;
+        case 'veda2win':
+          return <Veda2WinView />;
+        case 'hrOne':
+          return <HROneView />;
+        case 'ecommerceGuide':
+          return <ECommerceAIToolsGuide />;
+        case 'quickRef':
+          return <QuickRefView onBack={backHandler} />;
+        case 'manvueHRMS':
+          return <ManVueHRMSView onBack={backHandler} />;
+        case 'softwareHub':
+          return <SoftwareHubView onBack={backHandler} />;
+        case 'romHub':
+          return <ROMHubView onBack={backHandler} />;
+        case 'gameHub':
+          return <GameHubView onBack={backHandler} />;
+        case 'movieHub':
+          return <MovieHubView onBack={backHandler} />;
+        case 'insightsArchive':
+          return <InsightsArchiveView onBack={backHandler} />;
+        case 'apkgstore':
+          return <APKGStoreView onBack={backHandler} />;
+        case 'sarathiPos':
+          return <SarathiPOSView onBack={backHandler} />;
+        case 'pixnova':
+          return <PixnovaView onBack={backHandler} />;
+        case 'keygenNinja':
+          return <KeygenNinjaView onBack={backHandler} />;
+        case 'topAITools':
+          return <TopAIToolsView onBack={backHandler} />;
+        case 'talentSkillDevelopment':
+          return <TalentSkillDevelopmentView onBack={backHandler} />;
+        case 'heliumAI':
+          return <HeliumAIView onBack={backHandler} />;
+        case 'heyGen':
+          return <HeyGenView onBack={backHandler} />;
+        case 'elevenLabs':
+          return <ElevenLabsView onBack={backHandler} />;
+        case 'pixzens':
+          return <PixzensView onBack={backHandler} />;
+        case 'whatsMyName':
+          return <WhatsMyNameView onBack={backHandler} />;
+        case 'securityLab':
+          return <SecurityLabView onBack={backHandler} />;
+        case 'webVM':
+          return <WebVMView onBack={backHandler} />;
+        case 'openVPN':
+          return <OpenVPNView onBack={backHandler} />;
+        case 'flowGPT':
+          return <FlowGPTView onBack={backHandler} />;
+        case 'digitalGrowth':
+          return <DigitalGrowthView onBack={backHandler} />;
+        case 'studyMonkey':
+          return <StudyMonkeyView onBack={backHandler} />;
+        case 'dola':
+          return <DolaAssistantView onBack={backHandler} />;
+        case 'googleAiHub':
+          return <GoogleAiHubView onBack={backHandler} />;
+        case 'magicRoll':
+          return <MagicRollView onBack={backHandler} />;
+        case 'fmhy':
+          return <FMHYView onBack={backHandler} />;
+        case 'last30days':
+          return <Last30DaysView onBack={backHandler} />;
+        case 'glm52':
+          return <GLMView onBack={backHandler} />;
+        case 'tinaCMS':
+          return <TinaCMSView onBack={backHandler} />;
+        case 'ciscoConfig':
+          return <CiscoConfigView onBack={backHandler} />;
+        case 'parsecHub':
+          return <ParsecView onBack={backHandler} />;
+        case 'bcloudaiMai':
+          return <BCloudAIMaiView onBack={backHandler} />;
+        default:
+          return null;
+      }
+    },
+    [
+      activeAgent,
+      activeModule,
+      activeProduct,
+      activeTemplate,
+      agents,
+      draftPrompt,
+      handleGoBack,
+      modelConfig,
+      promptType,
+      setActiveView,
+    ]
+  );
+
   return (
     <div className="flex flex-col h-screen bg-app text-primary overflow-hidden">
       <Shirshak 
@@ -232,93 +438,29 @@ const App: React.FC = () => {
       />
       <div className="flex flex-grow overflow-hidden pro-grid-background relative">
         <main className="flex-grow flex flex-col overflow-y-auto transition-all duration-300 relative z-10">
-          {activeView === 'mukhyaPatal' && <Dashboard setActiveView={setActiveView} openInBrowser={openInBrowser} setInitialPrompt={setDraftPrompt} onSelectProduct={handleSelectProduct} />}
-          {activeView === 'varta' && <Karyakshetra promptType={promptType} setPromptType={setPromptType} modelConfig={modelConfig} initialPrompt={draftPrompt} setInitialPrompt={setDraftPrompt} openInBrowser={openInBrowser} activeAgent={activeAgent} activeTemplate={activeTemplate} />}
-          {activeView === 'agentStudio' && <AgentStudioView agents={agents} onSelectAgent={handleSelectAgent} onNewAgent={() => setIsAgentModalOpen(true)} />}
-          {activeView === 'manavSansadhanKendra' && <HRHubView />}
-          {activeView === 'grahakKendra' && <ClientHubView />}
-          {activeView === 'karyaPatal' && <TaskBoardView />}
-          {activeView === 'guruKendra' && <GuruHubView setActiveView={setActiveView} />}
-          {activeView === 'officeHub' && <OfficeHubView onSelectTool={handleSelectTool} onSelectModule={handleSelectModule} />}
-          {activeView === 'sadhanKendra' && <UtilityHubView />}
-          {activeView === 'jigyasaEngine' && <JigyasaEngineView />}
-          {activeView === 'karyakshamataGuru' && <ProductivityCoach openInBrowser={openInBrowser} />}
-          {activeView === 'ekagrataGuru' && <DeepFocusCoach openInBrowser={openInBrowser} />}
-          {activeView === 'pratinidhitvaGuru' && <DelegationCoach openInBrowser={openInBrowser} />}
-          {activeView === 'rananitiGuru' && <StrategyCoach openInBrowser={openInBrowser} />}
-          {activeView === 'marketingGuru' && <MarketingFunnelCoach openInBrowser={openInBrowser} />}
-          {activeView === 'uiuxGuru' && <UIUXCoach openInBrowser={openInBrowser} />}
-          {activeView === 'brandingGuru' && <BrandingCoach openInBrowser={openInBrowser} />}
-          {activeView === 'auzaar' && <AuzaarDrishti onSelectTool={handleSelectTool} />}
-          {activeView === 'sahayog' && <GitHubView />}
-          {activeView === 'sanketak' && <CursorView />}
-          {activeView === 'gyanKendra' && <LearningHubView onSelectModule={handleSelectModule} />}
-          {activeView === 'gyanAnsh' && activeModule && <LearningModuleView module={activeModule} onBack={() => setActiveView('gyanKendra')} />}
-          {activeView === 'webSevaen' && <WebServicesView />}
-          {activeView === 'sevaen' && <ServicesView onBookDemo={() => setIsDemoModalOpen(true)} />}
-          {activeView === 'seoParikshan' && <SEOAuditView openInBrowser={openInBrowser} />}
-          {activeView === 'th3inspector' && <InspectorView openInBrowser={openInBrowser} />}
-          {activeView === 'businessInsights' && <BusinessInsightsHub openInBrowser={openInBrowser} />}
-          {activeView === 'publicApis' && <PublicApiExplorerView />}
-          {activeView === 'samvadSetu' && <CommunicationHubView />}
-          {activeView === 'yantraSamvad' && <BotBuilderView />}
-          {activeView === 'devTools' && <DevToolsView />}
-          {activeView === 'chitraShala' && <ChitraShalaView />}
-          {activeView === 'veoShala' && <VeoShalaView />}
-          {activeView === 'swapnaDarshak' && <DreamInterpretView onSave={handleSaveDream} />}
-          {activeView === 'liveVarta' && <LiveVarta />}
-          {activeView === 'appBuilder' && <AppBuilderView />}
-          
-          {/* Product Demos & Marketplace */}
-          {activeView === 'productDemo' && <ProductDemoView productType={activeProduct} onBack={handleGoBack} />}
-          {activeView === 'marketplace' && <MarketplaceView />}
-          {activeView === 'globalServices' && <GlobalServicesView />}
-          {activeView === 'b2bServices' && <B2BServicesView />}
-          {activeView === 'infocruit' && <InfocruitView />}
-          {activeView === 'scyllaDb' && <ScyllaDBView />}
-          {activeView === 'cursorProduct' && <CursorProductView />}
-          {activeView === 'gibbon' && <GibbonView />}
-          {activeView === 'veda2win' && <Veda2WinView />}
-          {activeView === 'hrOne' && <HROneView />}
-          {activeView === 'ecommerceGuide' && <ECommerceAIToolsGuide />}
-          {activeView === 'quickRef' && <QuickRefView onBack={handleGoBack} />}
-          {activeView === 'manvueHRMS' && <ManVueHRMSView onBack={handleGoBack} />}
-          {activeView === 'softwareHub' && <SoftwareHubView onBack={handleGoBack} />}
-          {activeView === 'romHub' && <ROMHubView onBack={handleGoBack} />}
-          {activeView === 'gameHub' && <GameHubView onBack={handleGoBack} />}
-          {activeView === 'movieHub' && <MovieHubView onBack={handleGoBack} />}
-          {activeView === 'insightsArchive' && <InsightsArchiveView onBack={handleGoBack} />}
-          {activeView === 'apkgstore' && <APKGStoreView onBack={handleGoBack} />}
-          {activeView === 'sarathiPos' && <SarathiPOSView onBack={handleGoBack} />}
-          {activeView === 'pixnova' && <PixnovaView onBack={handleGoBack} />}
-          {activeView === 'keygenNinja' && <KeygenNinjaView onBack={handleGoBack} />}
-          {activeView === 'topAITools' && <TopAIToolsView onBack={handleGoBack} />}
-          {activeView === 'talentSkillDevelopment' && <TalentSkillDevelopmentView onBack={handleGoBack} />}
-          {activeView === 'heliumAI' && <HeliumAIView onBack={handleGoBack} />}
-          {activeView === 'heyGen' && <HeyGenView onBack={handleGoBack} />}
-          {activeView === 'elevenLabs' && <ElevenLabsView onBack={handleGoBack} />}
-          {activeView === 'pixzens' && <PixzensView onBack={handleGoBack} />}
-          {activeView === 'whatsMyName' && <WhatsMyNameView onBack={handleGoBack} />}
-          {activeView === 'securityLab' && <SecurityLabView onBack={handleGoBack} />}
-          {activeView === 'webVM' && <WebVMView onBack={handleGoBack} />}
-          {activeView === 'openVPN' && <OpenVPNView onBack={handleGoBack} />}
-          {activeView === 'flowGPT' && <FlowGPTView onBack={handleGoBack} />}
-          {activeView === 'digitalGrowth' && <DigitalGrowthView onBack={handleGoBack} />}
-          {activeView === 'studyMonkey' && <StudyMonkeyView onBack={handleGoBack} />}
-          {activeView === 'dola' && <DolaAssistantView onBack={handleGoBack} />}
-          {activeView === 'googleAiHub' && <GoogleAiHubView onBack={handleGoBack} />}
-          {activeView === 'magicRoll' && <MagicRollView onBack={handleGoBack} />}
-          {activeView === 'fmhy' && <FMHYView onBack={handleGoBack} />}
-          {activeView === 'last30days' && <Last30DaysView onBack={handleGoBack} />}
-          {activeView === 'glm52' && <GLMView onBack={handleGoBack} />}
-          {activeView === 'tinaCMS' && <TinaCMSView onBack={handleGoBack} />}
-          {activeView === 'ciscoConfig' && <CiscoConfigView onBack={handleGoBack} />}
-          {activeView === 'parsecHub' && <ParsecView onBack={handleGoBack} />}
+          {activeView === 'mukhyaPatal' ? (
+            <Dashboard
+              setActiveView={setActiveView}
+              openInBrowser={openInBrowser}
+              setInitialPrompt={setDraftPrompt}
+              onSelectProduct={handleSelectProduct}
+              renderModuleView={renderModuleView}
+            />
+          ) : (
+            renderModuleView(activeView)
+          )}
         </main>
         <DakshinPattika isOpen={isRightSidebarOpen} modelConfig={modelConfig} onModelConfigChange={handleModelConfigChange} activeAgent={activeAgent} />
       </div>
        <PradarshanAnurodh isOpen={isDemoModalOpen} onClose={() => setIsDemoModalOpen(false)} />
        <AgentModal isOpen={isAgentModalOpen} onClose={() => setIsAgentModalOpen(false)} onSave={handleSaveAgent} agentToEdit={agentToEdit} />
+       {browserUrl && (
+         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={() => setBrowserUrl(null)}>
+           <div className="w-full max-w-5xl h-[82vh] rounded-2xl overflow-hidden shadow-2xl border border-border-primary bg-surface" onClick={(e) => e.stopPropagation()}>
+             <BrowserView initialUrl={browserUrl} onClose={() => setBrowserUrl(null)} />
+           </div>
+         </div>
+       )}
     </div>
   );
 };

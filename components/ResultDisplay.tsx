@@ -8,7 +8,7 @@ import DOMPurify from 'dompurify';
 interface ResultDisplayProps {
   turn: Conversation;
   isLoading: boolean;
-  openInBrowser: (url: string) => void;
+  openInBrowser?: (url: string) => void;
 }
 
 const highlightCode = (html: string) => {
@@ -95,14 +95,22 @@ export const ResultDisplay: React.FC<ResultDisplayProps> = ({ turn, isLoading, o
           <h3 className="text-sm font-semibold text-text-secondary mb-2 border-t border-border-primary pt-4">Sources</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {turn.sources.map((source, index) => (
-              <button
+              <a
                 key={index}
-                onClick={() => openInBrowser(source.uri)}
+                href={source.uri}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => {
+                  if (openInBrowser) {
+                    e.preventDefault();
+                    openInBrowser(source.uri);
+                  }
+                }}
                 className="block text-left bg-surface hover:bg-hover-subtle p-3 rounded-lg transition-colors border border-border-primary"
               >
                 <p className="text-sm font-medium text-accent truncate">{source.title}</p>
                 <p className="text-xs text-text-secondary truncate mt-1">{source.uri}</p>
-              </button>
+              </a>
             ))}
           </div>
         </div>

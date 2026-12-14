@@ -1,144 +1,227 @@
 import React, { useState, useEffect } from 'react';
-import { GitHubIcon, GitCommitIcon, ChevronRightIcon } from './icons';
+import { GitHubIcon, GitCommitIcon, ExternalLinkIcon, RefreshCwIcon, SearchIcon } from './icons';
+import { proxyApiRequest } from '../services/geminiService';
 
-// Mock Data
-const MOCK_REPOS = [
-  { id: 1, name: 'bharatai-platform', description: 'The core platform for BharatAI AI tools.', language: 'TypeScript', stars: 128 },
-  { id: 2, name: 'agentic-workflow-engine', description: 'A framework for building and running multi-agent AI systems.', language: 'Python', stars: 256 },
-  { id: 3, name: 'design-system', description: 'UI components and design tokens for all company projects.', language: 'TypeScript', stars: 78 },
-  { id: 4, name: 'docs', description: 'Public documentation for the BharatAI platform APIs.', language: 'Markdown', stars: 45 },
-];
+interface GitRepo {
+  id: number;
+  name: string;
+  full_name: string;
+  description: string | null;
+  language: string | null;
+  stargazers_count: number;
+  html_url: string;
+}
 
-const MOCK_COMMITS: { [key: number]: any[] } = {
-  1: [
-    { sha: 'a1b2c3d', message: 'feat: Integrate GitHub view component', author: 'dtgibw', date: '2024-07-21' },
-    { sha: 'e4f5g6h', message: 'fix: Correct icon alignment in header', author: 'dtgibw', date: '2024-07-20' },
-    { sha: 'i7j8k9l', message: 'refactor: Optimize state management in App.tsx', author: 'dtgibw', date: '2024-07-20' },
-    { sha: 'm0n1o2p', message: 'docs: Update README with setup instructions', author: 'dtgibw', date: '2024-07-19' },
-  ],
-  2: [
-    { sha: 'q3r4s5t', message: 'feat: Add support for multi-agent collaboration', author: 'dtgibw', date: '2024-07-21' },
-    { sha: 'u6v7w8x', message: 'test: Add unit tests for ReAct loop', author: 'dtgibw', date: '2024-07-18' },
-  ],
-  3: [
-    { sha: 'y9z0a1b', message: 'style: Update primary button color', author: 'designer_x', date: '2024-07-17' },
-  ],
-  4: [],
-};
+interface GitCommitItem {
+  sha: string;
+  message: string;
+  author: string;
+  date: string;
+  html_url?: string;
+}
 
 export const GitHubView: React.FC = () => {
-  const [isConnected, setIsConnected] = useState(false);
-  const [selectedRepoId, setSelectedRepoId] = useState<number | null>(null);
-  const [commits, setCommits] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [owner, setOwner] = useState('octocat');
+  const [repos, setRepos] = useState<GitRepo[]>([]);
+  const [selectedRepo, setSelectedRepo] = useState<GitRepo | null>(null);
+  const [commits, setCommits] = useState<GitCommitItem[]>([]);
+  const [loadingRepos, setLoadingRepos] = useState(false);
+  const [loadingCommits, setLoadingCommits] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchUserRepos = async (targetOwner: string) => {
+    const clean = targetOwner.trim();
+    if (!clean) return;
+    setLoadingRepos(true);
+    setError(null);
+    setSelectedRepo(null);
+    setCommits([]);
+
+    try {
+      const res = await proxyApiRequest({
+        url: `https://api.github.com/users/${encodeURIComponent(clean)}/repos?sort=updated&per_page=15`,
+        method: 'GET',
+      });
+      if (res.status >= 400 || !Array.isArray(res.body)) {
+        throw new Error(`GitHub API returned HTTP ${res.status} for user "${clean}"`);
+      }
+      setRepos(res.body as GitRepo[]);
+      if (res.body.length > 0) {
+        selectRepo(res.body[0] as GitRepo);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to fetch GitHub repositories');
+    } finally {
+      setLoadingRepos(false);
+    }
+  };
+
+  const selectRepo = async (repo: GitRepo) => {
+    setSelectedRepo(repo);
+    setLoadingCommits(true);
+    setCommits([]);
+    try {
+      const res = await proxyApiRequest({
+        url: `https://api.github.com/repos/${repo.full_name}/commits?per_page=10`,
+        method: 'GET',
+      });
+      if (res.status < 400 && Array.isArray(res.body)) {
+        const mapped: GitCommitItem[] = res.body.map((c: any) => ({
+          sha: c.sha || '',
+          message: c.commit?.message?.split('\n')[0] || 'No commit message',
+          author: c.commit?.author?.name || c.author?.login || 'Unknown',
+          date: c.commit?.author?.date ? new Date(c.commit.author.date).toLocaleDateString() : '',
+          html_url: c.html_url,
+        }));
+        setCommits(mapped);
+      }
+    } catch {
+      setCommits([]);
+    } finally {
+      setLoadingCommits(false);
+    }
+  };
 
   useEffect(() => {
-    if (selectedRepoId !== null) {
-      setIsLoading(true);
-      setCommits([]);
-      setTimeout(() => {
-        setCommits(MOCK_COMMITS[selectedRepoId] || []);
-        setIsLoading(false);
-      }, 500); // Simulate network delay
-    }
-  }, [selectedRepoId]);
-
-  if (!isConnected) {
-    return (
-      <div className="flex flex-col items-center justify-center h-full bg-app text-center p-4">
-        <GitHubIcon className="w-24 h-24 text-tertiary mb-6" />
-        <h2 className="text-2xl font-bold text-primary mb-2">Connect to GitHub</h2>
-        <p className="text-secondary max-w-md mb-6">
-          Connect your GitHub account to view your repositories, track recent activity, and seamlessly integrate your workflow.
-        </p>
-        <button
-          onClick={() => setIsConnected(true)}
-          className="bg-accent hover:bg-accent-hover text-white font-medium py-2 px-6 rounded-lg flex items-center space-x-2 transition-colors"
-        >
-          <GitHubIcon className="w-5 h-5" />
-          <span>Connect to GitHub</span>
-        </button>
-      </div>
-    );
-  }
-  
-  const selectedRepo = MOCK_REPOS.find(r => r.id === selectedRepoId);
+    fetchUserRepos('octocat');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
-    <div className="flex h-full bg-app">
-      {/* Repositories List */}
-      <aside className="w-1/3 max-w-sm h-full flex-shrink-0 bg-surface border-r border-border-primary overflow-y-auto">
-        <div className="p-4 border-b border-border-primary">
-          <h2 className="text-lg font-semibold text-primary">Repositories</h2>
-        </div>
-        <ul>
-          {MOCK_REPOS.map(repo => (
-            <li key={repo.id}>
-              <button
-                onClick={() => setSelectedRepoId(repo.id)}
-                className={`w-full text-left p-4 border-b border-border-primary hover:bg-accent-light transition-colors ${selectedRepoId === repo.id ? 'bg-accent-light' : ''}`}
-              >
-                <h3 className={`font-semibold ${selectedRepoId === repo.id ? 'text-accent' : 'text-primary'}`}>{repo.name}</h3>
-                <p className="text-sm text-secondary truncate mt-1">{repo.description}</p>
-                <div className="flex items-center text-xs text-tertiary mt-2">
-                  <span>{repo.language}</span>
-                  <span className="mx-2">•</span>
-                  <span>{repo.stars} stars</span>
-                </div>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </aside>
-
-      {/* Commits View */}
-      <main className="flex-1 overflow-y-auto p-6">
-        {selectedRepo ? (
-          <div>
-            <div className="flex items-center justify-between mb-6">
-                 <div>
-                    <h1 className="text-2xl font-bold text-primary">{selectedRepo.name}</h1>
-                    <p className="text-secondary">{selectedRepo.description}</p>
-                 </div>
-                 <a href="#" className="text-sm font-medium text-accent hover:underline flex items-center">
-                    View on GitHub <ChevronRightIcon className="w-4 h-4 ml-1" />
-                 </a>
+    <div className="flex flex-col h-full bg-app">
+      <header className="bg-surface border-b border-border-primary p-4 md:p-6">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <GitHubIcon className="w-8 h-8 text-primary" />
+            <div>
+              <h1 className="text-xl font-bold text-primary">GitHub Live Repository Explorer</h1>
+              <p className="text-xs text-secondary">Browse any public GitHub user or organization repositories and commit logs live.</p>
             </div>
-            
-            <h2 className="text-lg font-semibold text-primary mb-4 border-b border-border-primary pb-2">Recent Commits</h2>
-            {isLoading ? (
-               <div className="flex justify-center items-center h-64">
-                <div className="w-8 h-8 border-4 border-accent border-t-transparent rounded-full animate-spin"></div>
-              </div>
-            ) : commits.length > 0 ? (
-              <ul className="space-y-4">
-                {commits.map(commit => (
-                  <li key={commit.sha} className="p-4 bg-surface border border-border-primary rounded-lg">
-                    <p className="text-primary font-medium">{commit.message}</p>
-                    <div className="flex items-center text-sm text-secondary mt-2">
-                      <GitCommitIcon className="w-4 h-4 mr-2" />
-                      <span className="font-mono text-xs">{commit.sha.substring(0, 7)}</span>
-                      <span className="mx-2">•</span>
-                      <span>{commit.author}</span>
-                       <span className="mx-2">•</span>
-                      <span>{commit.date}</span>
+          </div>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              fetchUserRepos(owner);
+            }}
+            className="flex items-center gap-2 w-full sm:w-auto"
+          >
+            <div className="relative flex-grow">
+              <SearchIcon className="w-4 h-4 text-secondary absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={owner}
+                onChange={(e) => setOwner(e.target.value)}
+                placeholder="GitHub username or org (e.g. vercel)"
+                className="bg-app border border-border-secondary rounded-xl pl-9 pr-4 py-2 text-sm text-primary w-full sm:w-64"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={loadingRepos}
+              className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-xl text-sm font-semibold flex items-center gap-1.5"
+            >
+              {loadingRepos && <RefreshCwIcon className="w-4 h-4 animate-spin" />}
+              Load
+            </button>
+          </form>
+        </div>
+      </header>
+
+      {error && (
+        <div className="m-4 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-semibold">
+          {error}
+        </div>
+      )}
+
+      <div className="flex flex-grow overflow-hidden">
+        <aside className="w-full md:w-1/3 max-w-sm h-full flex-shrink-0 bg-surface border-r border-border-primary overflow-y-auto">
+          <div className="p-4 border-b border-border-primary flex items-center justify-between">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-secondary">Repositories ({repos.length})</h2>
+          </div>
+          {loadingRepos ? (
+            <div className="p-8 text-center text-sm text-secondary">Loading repositories...</div>
+          ) : (
+            <ul>
+              {repos.map((repo) => (
+                <li key={repo.id}>
+                  <button
+                    onClick={() => selectRepo(repo)}
+                    className={`w-full text-left p-4 border-b border-border-primary hover:bg-accent-light transition-colors ${
+                      selectedRepo?.id === repo.id ? 'bg-accent-light' : ''
+                    }`}
+                  >
+                    <h3 className={`font-semibold ${selectedRepo?.id === repo.id ? 'text-accent' : 'text-primary'}`}>{repo.name}</h3>
+                    <p className="text-xs text-secondary line-clamp-2 mt-1">{repo.description || 'No description provided.'}</p>
+                    <div className="flex items-center text-xs text-tertiary mt-2 gap-3">
+                      <span>{repo.language || 'Text'}</span>
+                      <span>★ {repo.stargazers_count}</span>
                     </div>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <div className="text-center py-16 text-secondary">
-                <p>No commits found for this repository.</p>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </aside>
+
+        <main className="flex-1 overflow-y-auto p-6">
+          {selectedRepo ? (
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+                <div>
+                  <h2 className="text-2xl font-bold text-primary">{selectedRepo.full_name}</h2>
+                  <p className="text-secondary text-sm mt-1">{selectedRepo.description || 'Public GitHub repository'}</p>
+                </div>
+                <a
+                  href={selectedRepo.html_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-4 py-2 bg-surface border border-border-secondary rounded-xl text-sm font-semibold text-accent hover:bg-accent hover:text-white transition-colors flex items-center gap-2"
+                >
+                  Open on GitHub <ExternalLinkIcon className="w-4 h-4" />
+                </a>
               </div>
-            )}
-          </div>
-        ) : (
-          <div className="flex flex-col items-center justify-center h-full text-center text-secondary">
-            <GitHubIcon className="w-16 h-16 mb-4" />
-            <p className="text-lg">Select a repository to view its commit history.</p>
-          </div>
-        )}
-      </main>
+
+              <h3 className="text-base font-semibold text-primary mb-4 border-b border-border-primary pb-2">Latest Live Commits</h3>
+              {loadingCommits ? (
+                <div className="flex justify-center items-center h-48">
+                  <div className="w-8 h-8 border-4 border-accent border-t-transparent rounded-full animate-spin"></div>
+                </div>
+              ) : commits.length > 0 ? (
+                <ul className="space-y-3">
+                  {commits.map((commit) => (
+                    <li key={commit.sha} className="p-4 bg-surface border border-border-primary rounded-xl flex items-start justify-between gap-4">
+                      <div>
+                        <p className="text-primary font-medium text-sm">{commit.message}</p>
+                        <div className="flex items-center text-xs text-secondary mt-2 gap-2">
+                          <GitCommitIcon className="w-4 h-4" />
+                          <span className="font-mono">{commit.sha.substring(0, 7)}</span>
+                          <span>•</span>
+                          <span>{commit.author}</span>
+                          <span>•</span>
+                          <span>{commit.date}</span>
+                        </div>
+                      </div>
+                      {commit.html_url && (
+                        <a href={commit.html_url} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline text-xs shrink-0">
+                          Diff
+                        </a>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div className="text-center py-12 text-secondary text-sm">No commits returned for this repository.</div>
+              )}
+            </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center h-full text-center text-secondary">
+              <GitHubIcon className="w-16 h-16 mb-4 opacity-40" />
+              <p className="text-lg">Search a GitHub username above to explore live repositories.</p>
+            </div>
+          )}
+        </main>
+      </div>
     </div>
   );
 };

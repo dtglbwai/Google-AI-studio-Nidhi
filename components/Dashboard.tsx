@@ -62,6 +62,11 @@ interface DashboardProps {
   openInBrowser: (url: string) => void;
   setInitialPrompt: (prompt: string) => void;
   onSelectProduct?: (product: ProductType) => void;
+  renderModuleView?: (
+    view: ActiveView,
+    product?: ProductType,
+    onBackOverride?: () => void
+  ) => React.ReactNode;
 }
 
 interface ModuleItem {
@@ -71,6 +76,8 @@ interface ModuleItem {
   icon: React.ElementType;
   accentBg: string;
   iconColor: string;
+  view?: ActiveView;
+  product?: ProductType;
   action: () => void;
 }
 
@@ -88,8 +95,6 @@ interface DialEntry extends ModuleItem {
   sectionTitle: string;
   globalIndex: number;
 }
-
-type ViewMode = 'grid' | 'list';
 
 const HERITAGE_ACCENTS = [
   { name: 'Kesari Saffron', hex: '#D9580A', soft: 'rgba(217, 88, 10, 0.09)' },
@@ -141,26 +146,32 @@ const KamalDividerIcon: React.FC<{ className?: string }> = ({ className = '' }) 
   </svg>
 );
 
-const WHEEL_RADIUS = 900;
+const PARABOLA_APEX_Y = 56;
+const PARABOLA_K = 0.00028;
+const PARABOLA_SPACING = 88;
 
 export const Dashboard: React.FC<DashboardProps> = ({
   setActiveView,
   setInitialPrompt,
   onSelectProduct,
+  renderModuleView,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeGroup, setActiveGroup] = useState<'all' | ModuleSection['groupTag']>('all');
   const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null);
-  const [viewMode, setViewMode] = useState<ViewMode>('grid');
   const [activeAccent, setActiveAccent] = useState(HERITAGE_ACCENTS[0].hex);
 
   // Rotary Tape-Recorder Volume Dial state
   const [dialAngle, setDialAngle] = useState(0);
   const [hoveredDialIndex, setHoveredDialIndex] = useState<number | null>(null);
   const [isDraggingDial, setIsDraggingDial] = useState(false);
+  const [selectedModuleId, setSelectedModuleId] = useState<string>('varta');
 
   const commandInputRef = useRef<HTMLInputElement>(null);
   const knobRef = useRef<HTMLDivElement>(null);
+  const moduleStageRef = useRef<HTMLElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const dialAngleRef = useRef<number>(0);
+  const animRafRef = useRef<number | null>(null);
   const dragStateRef = useRef<{
     mode: 'knob' | 'arc' | null;
     lastPointerDeg: number;
@@ -216,6 +227,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             icon: SparklesIcon,
             accentBg: 'bg-orange-500/12',
             iconColor: 'text-orange-600 dark:text-orange-400',
+            view: 'varta',
             action: () => setActiveView('varta'),
           },
           {
@@ -225,6 +237,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             icon: MessageSquareIcon,
             accentBg: 'bg-emerald-500/12',
             iconColor: 'text-emerald-700 dark:text-emerald-400',
+            view: 'samvadSetu',
             action: () => setActiveView('samvadSetu'),
           },
           {
@@ -234,6 +247,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             icon: MicIcon,
             accentBg: 'bg-rose-500/12',
             iconColor: 'text-rose-600 dark:text-rose-400',
+            view: 'liveVarta',
             action: () => setActiveView('liveVarta'),
           },
           {
@@ -243,6 +257,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             icon: ImageIcon,
             accentBg: 'bg-amber-500/12',
             iconColor: 'text-amber-700 dark:text-amber-400',
+            view: 'chitraShala',
             action: () => setActiveView('chitraShala'),
           },
           {
@@ -252,6 +267,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             icon: VideoIcon,
             accentBg: 'bg-indigo-500/12',
             iconColor: 'text-indigo-700 dark:text-indigo-400',
+            view: 'veoShala',
             action: () => setActiveView('veoShala'),
           },
           {
@@ -261,6 +277,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             icon: RobotIcon,
             accentBg: 'bg-sky-500/12',
             iconColor: 'text-sky-700 dark:text-sky-400',
+            view: 'agentStudio',
             action: () => setActiveView('agentStudio'),
           },
           {
@@ -270,6 +287,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             icon: FlowIcon,
             accentBg: 'bg-teal-500/12',
             iconColor: 'text-teal-700 dark:text-teal-400',
+            view: 'yantraSamvad',
             action: () => setActiveView('yantraSamvad'),
           },
         ],
@@ -280,19 +298,19 @@ export const Dashboard: React.FC<DashboardProps> = ({
         title: 'Samrajya Suite',
         groupTag: 'enterprise',
         items: [
-          { id: 'school', label: 'Vidyalaya ERP', subLabel: 'Campus Suite', icon: BuildingIcon, accentBg: 'bg-orange-500/12', iconColor: 'text-orange-600 dark:text-orange-400', action: () => handleProduct('school') },
-          { id: 'hospital', label: 'Arogya Kendra', subLabel: 'Hospital System', icon: BriefcaseIcon, accentBg: 'bg-rose-500/12', iconColor: 'text-rose-600 dark:text-rose-400', action: () => handleProduct('hospital') },
-          { id: 'hotel', label: 'Atithi Bhavan', subLabel: 'Hospitality', icon: BuildingIcon, accentBg: 'bg-amber-500/12', iconColor: 'text-amber-700 dark:text-amber-400', action: () => handleProduct('hotel') },
-          { id: 'realEstate', label: 'Vastu Kshetra', subLabel: 'Real Estate', icon: HomeIcon, accentBg: 'bg-emerald-500/12', iconColor: 'text-emerald-700 dark:text-emerald-400', action: () => handleProduct('realEstate') },
-          { id: 'transport', label: 'Vahan Marg', subLabel: 'Fleet & Logistics', icon: TruckIcon, accentBg: 'bg-slate-500/12', iconColor: 'text-slate-700 dark:text-slate-300', action: () => handleProduct('transport') },
-          { id: 'billing', label: 'Lekha POS', subLabel: 'Smart Billing', icon: ReceiptIcon, accentBg: 'bg-green-500/12', iconColor: 'text-green-700 dark:text-green-400', action: () => handleProduct('billing') },
-          { id: 'sarathiPos', label: 'Sarathi POS', subLabel: 'Retail Counter', icon: ReceiptIcon, accentBg: 'bg-emerald-500/12', iconColor: 'text-emerald-700 dark:text-emerald-400', action: () => setActiveView('sarathiPos') },
-          { id: 'hrOne', label: 'Karmik One', subLabel: 'People Ops', icon: UsersIcon, accentBg: 'bg-teal-500/12', iconColor: 'text-teal-700 dark:text-teal-400', action: () => setActiveView('hrOne') },
-          { id: 'manvueHRMS', label: 'Manav Chakra', subLabel: 'HR Management', icon: ShieldIcon, accentBg: 'bg-indigo-500/12', iconColor: 'text-indigo-700 dark:text-indigo-400', action: () => setActiveView('manvueHRMS') },
-          { id: 'grahakKendra', label: 'Grahak Kendra', subLabel: 'Client CRM', icon: BriefcaseIcon, accentBg: 'bg-cyan-500/12', iconColor: 'text-cyan-700 dark:text-cyan-400', action: () => setActiveView('grahakKendra') },
-          { id: 'infocruit', label: 'Pratibha Talent', subLabel: 'Recruitment', icon: BriefcaseIcon, accentBg: 'bg-blue-500/12', iconColor: 'text-blue-700 dark:text-blue-400', action: () => setActiveView('infocruit') },
-          { id: 'officeHub', label: 'Karyalaya Hub', subLabel: 'Office Suite', icon: ReceiptIcon, accentBg: 'bg-emerald-500/12', iconColor: 'text-emerald-700 dark:text-emerald-400', action: () => setActiveView('officeHub') },
-          { id: 'sms', label: 'Sandesh Bulk', subLabel: 'SMS Dispatch', icon: MessageSquareIcon, accentBg: 'bg-blue-500/12', iconColor: 'text-blue-700 dark:text-blue-400', action: () => handleProduct('sms') },
+          { id: 'school', label: 'Vidyalaya ERP', subLabel: 'Campus Suite', icon: BuildingIcon, accentBg: 'bg-orange-500/12', iconColor: 'text-orange-600 dark:text-orange-400', view: 'productDemo', product: 'school', action: () => handleProduct('school') },
+          { id: 'hospital', label: 'Arogya Kendra', subLabel: 'Hospital System', icon: BriefcaseIcon, accentBg: 'bg-rose-500/12', iconColor: 'text-rose-600 dark:text-rose-400', view: 'productDemo', product: 'hospital', action: () => handleProduct('hospital') },
+          { id: 'hotel', label: 'Atithi Bhavan', subLabel: 'Hospitality', icon: BuildingIcon, accentBg: 'bg-amber-500/12', iconColor: 'text-amber-700 dark:text-amber-400', view: 'productDemo', product: 'hotel', action: () => handleProduct('hotel') },
+          { id: 'realEstate', label: 'Vastu Kshetra', subLabel: 'Real Estate', icon: HomeIcon, accentBg: 'bg-emerald-500/12', iconColor: 'text-emerald-700 dark:text-emerald-400', view: 'productDemo', product: 'realEstate', action: () => handleProduct('realEstate') },
+          { id: 'transport', label: 'Vahan Marg', subLabel: 'Fleet & Logistics', icon: TruckIcon, accentBg: 'bg-slate-500/12', iconColor: 'text-slate-700 dark:text-slate-300', view: 'productDemo', product: 'transport', action: () => handleProduct('transport') },
+          { id: 'billing', label: 'Lekha POS', subLabel: 'Smart Billing', icon: ReceiptIcon, accentBg: 'bg-green-500/12', iconColor: 'text-green-700 dark:text-green-400', view: 'productDemo', product: 'billing', action: () => handleProduct('billing') },
+          { id: 'sarathiPos', label: 'Sarathi POS', subLabel: 'Retail Counter', icon: ReceiptIcon, accentBg: 'bg-emerald-500/12', iconColor: 'text-emerald-700 dark:text-emerald-400', view: 'sarathiPos', action: () => setActiveView('sarathiPos') },
+          { id: 'hrOne', label: 'Karmik One', subLabel: 'People Ops', icon: UsersIcon, accentBg: 'bg-teal-500/12', iconColor: 'text-teal-700 dark:text-teal-400', view: 'hrOne', action: () => setActiveView('hrOne') },
+          { id: 'manvueHRMS', label: 'Manav Chakra', subLabel: 'HR Management', icon: ShieldIcon, accentBg: 'bg-indigo-500/12', iconColor: 'text-indigo-700 dark:text-indigo-400', view: 'manvueHRMS', action: () => setActiveView('manvueHRMS') },
+          { id: 'grahakKendra', label: 'Grahak Kendra', subLabel: 'Client CRM', icon: BriefcaseIcon, accentBg: 'bg-cyan-500/12', iconColor: 'text-cyan-700 dark:text-cyan-400', view: 'grahakKendra', action: () => setActiveView('grahakKendra') },
+          { id: 'infocruit', label: 'Pratibha Talent', subLabel: 'Recruitment', icon: BriefcaseIcon, accentBg: 'bg-blue-500/12', iconColor: 'text-blue-700 dark:text-blue-400', view: 'infocruit', action: () => setActiveView('infocruit') },
+          { id: 'officeHub', label: 'Karyalaya Hub', subLabel: 'Office Suite', icon: ReceiptIcon, accentBg: 'bg-emerald-500/12', iconColor: 'text-emerald-700 dark:text-emerald-400', view: 'officeHub', action: () => setActiveView('officeHub') },
+          { id: 'sms', label: 'Sandesh Bulk', subLabel: 'SMS Dispatch', icon: MessageSquareIcon, accentBg: 'bg-blue-500/12', iconColor: 'text-blue-700 dark:text-blue-400', view: 'productDemo', product: 'sms', action: () => handleProduct('sms') },
         ],
       },
       {
@@ -301,31 +319,32 @@ export const Dashboard: React.FC<DashboardProps> = ({
         title: 'Navachar Labs',
         groupTag: 'labs',
         items: [
-          { id: 'flowGPT', label: 'Pravah Kendra', subLabel: 'Prompt Flows', icon: ZapIcon, accentBg: 'bg-amber-500/12', iconColor: 'text-amber-700 dark:text-amber-400', action: () => setActiveView('flowGPT') },
-          { id: 'openVPN', label: 'Suraksha Setu', subLabel: 'Encrypted Tunnel', icon: GlobeIcon, accentBg: 'bg-indigo-500/12', iconColor: 'text-indigo-700 dark:text-indigo-400', action: () => setActiveView('openVPN') },
-          { id: 'webVM', label: 'YantraVM Core', subLabel: 'Cloud Sandbox', icon: ServerIcon, accentBg: 'bg-emerald-500/12', iconColor: 'text-emerald-700 dark:text-emerald-400', action: () => setActiveView('webVM') },
-          { id: 'securityLab', label: 'Kavach Lab', subLabel: 'Cyber Defense', icon: ShieldIcon, accentBg: 'bg-blue-500/12', iconColor: 'text-blue-700 dark:text-blue-400', action: () => setActiveView('securityLab') },
-          { id: 'whatsMyName', label: 'Parichay Trace', subLabel: 'Identity Lookup', icon: TerminalIcon, accentBg: 'bg-cyan-500/12', iconColor: 'text-cyan-700 dark:text-cyan-400', action: () => setActiveView('whatsMyName') },
-          { id: 'pixzens', label: 'Kalpana Vision', subLabel: 'Design Studio', icon: SparklesIcon, accentBg: 'bg-orange-500/12', iconColor: 'text-orange-600 dark:text-orange-400', action: () => setActiveView('pixzens') },
-          { id: 'heyGen', label: 'Avtar Studio', subLabel: 'Video Persona', icon: VideoIcon, accentBg: 'bg-rose-500/12', iconColor: 'text-rose-600 dark:text-rose-400', action: () => setActiveView('heyGen') },
-          { id: 'elevenLabs', label: 'Swara Synthesis', subLabel: 'Voice Craft', icon: MicIcon, accentBg: 'bg-emerald-500/12', iconColor: 'text-emerald-700 dark:text-emerald-400', action: () => setActiveView('elevenLabs') },
-          { id: 'talent', label: 'Kaushal Kendra', subLabel: 'Skill Mastery', icon: GraduationCapIcon, accentBg: 'bg-cyan-500/12', iconColor: 'text-cyan-700 dark:text-cyan-400', action: () => setActiveView('talentSkillDevelopment') },
-          { id: 'heliumAI', label: 'Prana AI', subLabel: 'Fast Companion', icon: ZapIcon, accentBg: 'bg-blue-500/12', iconColor: 'text-blue-700 dark:text-blue-400', action: () => setActiveView('heliumAI') },
-          { id: 'topAITools', label: 'Shreshtha AI', subLabel: 'Tool Directory', icon: CompassIcon, accentBg: 'bg-indigo-500/12', iconColor: 'text-indigo-700 dark:text-indigo-400', action: () => setActiveView('topAITools') },
-          { id: 'googleAiHub', label: 'Gyan Kosh Hub', subLabel: 'Open AI Suite', icon: SparklesIcon, accentBg: 'bg-sky-500/12', iconColor: 'text-sky-700 dark:text-sky-400', action: () => setActiveView('googleAiHub') },
-          { id: 'magicRoll', label: 'Katha Reels', subLabel: 'Short Stories', icon: VideoIcon, accentBg: 'bg-indigo-500/12', iconColor: 'text-indigo-700 dark:text-indigo-400', action: () => setActiveView('magicRoll') },
-          { id: 'fmhy', label: 'Mukt Vidya', subLabel: 'Knowledge Wiki', icon: GlobeIcon, accentBg: 'bg-rose-500/12', iconColor: 'text-rose-600 dark:text-rose-400', action: () => setActiveView('fmhy') },
-          { id: 'last30days', label: 'Navin Samay', subLabel: 'Latest Releases', icon: ClockIcon, accentBg: 'bg-cyan-500/12', iconColor: 'text-cyan-700 dark:text-cyan-400', action: () => setActiveView('last30days') },
-          { id: 'glm52', label: 'Buddhi Neural', subLabel: 'Frontier Engine', icon: BrainCircuitIcon, accentBg: 'bg-amber-500/12', iconColor: 'text-amber-700 dark:text-amber-400', action: () => setActiveView('glm52') },
-          { id: 'parsecHub', label: 'Door-Drishti', subLabel: 'Remote Desk', icon: MonitorIcon, accentBg: 'bg-red-500/12', iconColor: 'text-red-600 dark:text-red-400', action: () => setActiveView('parsecHub') },
-          { id: 'ciscoConfig', label: 'Jaal-Niyantran', subLabel: 'Net Config', icon: TerminalIcon, accentBg: 'bg-emerald-500/12', iconColor: 'text-emerald-700 dark:text-emerald-400', action: () => setActiveView('ciscoConfig') },
-          { id: 'tinaCMS', label: 'Rachana CMS', subLabel: 'Visual Publishing', icon: EditIcon, accentBg: 'bg-orange-500/12', iconColor: 'text-orange-600 dark:text-orange-400', action: () => setActiveView('tinaCMS') },
-          { id: 'dola', label: 'Kaal-Sathi', subLabel: 'Smart Planner', icon: CalendarIcon, accentBg: 'bg-indigo-500/12', iconColor: 'text-indigo-700 dark:text-indigo-400', action: () => setActiveView('dola') },
-          { id: 'pixnova', label: 'Chitrakala AI', subLabel: 'Art Synthesis', icon: SparklesIcon, accentBg: 'bg-amber-500/12', iconColor: 'text-amber-700 dark:text-amber-400', action: () => setActiveView('pixnova') },
-          { id: 'veda2win', label: 'Veda Samarth', subLabel: 'Wisdom Portal', icon: GlobeIcon, accentBg: 'bg-orange-500/12', iconColor: 'text-orange-600 dark:text-orange-400', action: () => setActiveView('veda2win') },
-          { id: 'gibbon', label: 'Nalanda Edu', subLabel: 'Learning Cloud', icon: SmartphoneIcon, accentBg: 'bg-indigo-500/12', iconColor: 'text-indigo-700 dark:text-indigo-400', action: () => setActiveView('gibbon') },
-          { id: 'studyMonkey', label: 'Gurukul Mitra', subLabel: 'AI Acharya', icon: GraduationCapIcon, accentBg: 'bg-amber-500/12', iconColor: 'text-amber-700 dark:text-amber-400', action: () => setActiveView('studyMonkey') },
-          { id: 'insightsArchive', label: 'Drishti Archive', subLabel: 'Briefings', icon: NewspaperIcon, accentBg: 'bg-slate-500/12', iconColor: 'text-slate-700 dark:text-slate-300', action: () => setActiveView('insightsArchive') },
+          { id: 'bcloudaiMai', label: 'bcloudai mai', subLabel: 'Edge Cloud & Defense', icon: ShieldIcon, accentBg: 'bg-emerald-500/12', iconColor: 'text-emerald-700 dark:text-emerald-400', view: 'bcloudaiMai', action: () => setActiveView('bcloudaiMai') },
+          { id: 'flowGPT', label: 'Pravah Kendra', subLabel: 'Prompt Flows', icon: ZapIcon, accentBg: 'bg-amber-500/12', iconColor: 'text-amber-700 dark:text-amber-400', view: 'flowGPT', action: () => setActiveView('flowGPT') },
+          { id: 'openVPN', label: 'Suraksha Setu', subLabel: 'Encrypted Tunnel', icon: GlobeIcon, accentBg: 'bg-indigo-500/12', iconColor: 'text-indigo-700 dark:text-indigo-400', view: 'openVPN', action: () => setActiveView('openVPN') },
+          { id: 'webVM', label: 'YantraVM Core', subLabel: 'Cloud Sandbox', icon: ServerIcon, accentBg: 'bg-emerald-500/12', iconColor: 'text-emerald-700 dark:text-emerald-400', view: 'webVM', action: () => setActiveView('webVM') },
+          { id: 'securityLab', label: 'Kavach Lab', subLabel: 'Cyber Defense', icon: ShieldIcon, accentBg: 'bg-blue-500/12', iconColor: 'text-blue-700 dark:text-blue-400', view: 'securityLab', action: () => setActiveView('securityLab') },
+          { id: 'whatsMyName', label: 'Parichay Trace', subLabel: 'Identity Lookup', icon: TerminalIcon, accentBg: 'bg-cyan-500/12', iconColor: 'text-cyan-700 dark:text-cyan-400', view: 'whatsMyName', action: () => setActiveView('whatsMyName') },
+          { id: 'pixzens', label: 'Kalpana Vision', subLabel: 'Design Studio', icon: SparklesIcon, accentBg: 'bg-orange-500/12', iconColor: 'text-orange-600 dark:text-orange-400', view: 'pixzens', action: () => setActiveView('pixzens') },
+          { id: 'heyGen', label: 'Avtar Studio', subLabel: 'Video Persona', icon: VideoIcon, accentBg: 'bg-rose-500/12', iconColor: 'text-rose-600 dark:text-rose-400', view: 'heyGen', action: () => setActiveView('heyGen') },
+          { id: 'elevenLabs', label: 'Swara Synthesis', subLabel: 'Voice Craft', icon: MicIcon, accentBg: 'bg-emerald-500/12', iconColor: 'text-emerald-700 dark:text-emerald-400', view: 'elevenLabs', action: () => setActiveView('elevenLabs') },
+          { id: 'talent', label: 'Kaushal Kendra', subLabel: 'Skill Mastery', icon: GraduationCapIcon, accentBg: 'bg-cyan-500/12', iconColor: 'text-cyan-700 dark:text-cyan-400', view: 'talentSkillDevelopment', action: () => setActiveView('talentSkillDevelopment') },
+          { id: 'heliumAI', label: 'Prana AI', subLabel: 'Fast Companion', icon: ZapIcon, accentBg: 'bg-blue-500/12', iconColor: 'text-blue-700 dark:text-blue-400', view: 'heliumAI', action: () => setActiveView('heliumAI') },
+          { id: 'topAITools', label: 'Shreshtha AI', subLabel: 'Tool Directory', icon: CompassIcon, accentBg: 'bg-indigo-500/12', iconColor: 'text-indigo-700 dark:text-indigo-400', view: 'topAITools', action: () => setActiveView('topAITools') },
+          { id: 'googleAiHub', label: 'Gyan Kosh Hub', subLabel: 'Open AI Suite', icon: SparklesIcon, accentBg: 'bg-sky-500/12', iconColor: 'text-sky-700 dark:text-sky-400', view: 'googleAiHub', action: () => setActiveView('googleAiHub') },
+          { id: 'magicRoll', label: 'Katha Reels', subLabel: 'Short Stories', icon: VideoIcon, accentBg: 'bg-indigo-500/12', iconColor: 'text-indigo-700 dark:text-indigo-400', view: 'magicRoll', action: () => setActiveView('magicRoll') },
+          { id: 'fmhy', label: 'Mukt Vidya', subLabel: 'Knowledge Wiki', icon: GlobeIcon, accentBg: 'bg-rose-500/12', iconColor: 'text-rose-600 dark:text-rose-400', view: 'fmhy', action: () => setActiveView('fmhy') },
+          { id: 'last30days', label: 'Navin Samay', subLabel: 'Latest Releases', icon: ClockIcon, accentBg: 'bg-cyan-500/12', iconColor: 'text-cyan-700 dark:text-cyan-400', view: 'last30days', action: () => setActiveView('last30days') },
+          { id: 'glm52', label: 'Buddhi Neural', subLabel: 'Frontier Engine', icon: BrainCircuitIcon, accentBg: 'bg-amber-500/12', iconColor: 'text-amber-700 dark:text-amber-400', view: 'glm52', action: () => setActiveView('glm52') },
+          { id: 'parsecHub', label: 'Door-Drishti', subLabel: 'Remote Desk', icon: MonitorIcon, accentBg: 'bg-red-500/12', iconColor: 'text-red-600 dark:text-red-400', view: 'parsecHub', action: () => setActiveView('parsecHub') },
+          { id: 'ciscoConfig', label: 'Jaal-Niyantran', subLabel: 'Net Config', icon: TerminalIcon, accentBg: 'bg-emerald-500/12', iconColor: 'text-emerald-700 dark:text-emerald-400', view: 'ciscoConfig', action: () => setActiveView('ciscoConfig') },
+          { id: 'tinaCMS', label: 'Rachana CMS', subLabel: 'Visual Publishing', icon: EditIcon, accentBg: 'bg-orange-500/12', iconColor: 'text-orange-600 dark:text-orange-400', view: 'tinaCMS', action: () => setActiveView('tinaCMS') },
+          { id: 'dola', label: 'Kaal-Sathi', subLabel: 'Smart Planner', icon: CalendarIcon, accentBg: 'bg-indigo-500/12', iconColor: 'text-indigo-700 dark:text-indigo-400', view: 'dola', action: () => setActiveView('dola') },
+          { id: 'pixnova', label: 'Chitrakala AI', subLabel: 'Art Synthesis', icon: SparklesIcon, accentBg: 'bg-amber-500/12', iconColor: 'text-amber-700 dark:text-amber-400', view: 'pixnova', action: () => setActiveView('pixnova') },
+          { id: 'veda2win', label: 'Veda Samarth', subLabel: 'Wisdom Portal', icon: GlobeIcon, accentBg: 'bg-orange-500/12', iconColor: 'text-orange-600 dark:text-orange-400', view: 'veda2win', action: () => setActiveView('veda2win') },
+          { id: 'gibbon', label: 'Nalanda Edu', subLabel: 'Learning Cloud', icon: SmartphoneIcon, accentBg: 'bg-indigo-500/12', iconColor: 'text-indigo-700 dark:text-indigo-400', view: 'gibbon', action: () => setActiveView('gibbon') },
+          { id: 'studyMonkey', label: 'Gurukul Mitra', subLabel: 'AI Acharya', icon: GraduationCapIcon, accentBg: 'bg-amber-500/12', iconColor: 'text-amber-700 dark:text-amber-400', view: 'studyMonkey', action: () => setActiveView('studyMonkey') },
+          { id: 'insightsArchive', label: 'Drishti Archive', subLabel: 'Briefings', icon: NewspaperIcon, accentBg: 'bg-slate-500/12', iconColor: 'text-slate-700 dark:text-slate-300', view: 'insightsArchive', action: () => setActiveView('insightsArchive') },
         ],
       },
       {
@@ -334,13 +353,13 @@ export const Dashboard: React.FC<DashboardProps> = ({
         title: 'Kala & Madhyam',
         groupTag: 'media',
         items: [
-          { id: 'marketplace', label: 'Bazaar Kendra', subLabel: 'App Marketplace', icon: ShoppingBagIcon, accentBg: 'bg-rose-500/12', iconColor: 'text-rose-600 dark:text-rose-400', action: () => setActiveView('marketplace') },
-          { id: 'softwareHub', label: 'Sutra Hub', subLabel: 'Software Vault', icon: DownloadIcon, accentBg: 'bg-blue-500/12', iconColor: 'text-blue-700 dark:text-blue-400', action: () => setActiveView('softwareHub') },
-          { id: 'apkgstore', label: 'AppKosh', subLabel: 'Mobile Packages', icon: SmartphoneIcon, accentBg: 'bg-emerald-500/12', iconColor: 'text-emerald-700 dark:text-emerald-400', action: () => setActiveView('apkgstore') },
-          { id: 'romHub', label: 'YantraROM', subLabel: 'System Builds', icon: PlayIcon, accentBg: 'bg-rose-500/12', iconColor: 'text-rose-600 dark:text-rose-400', action: () => setActiveView('romHub') },
-          { id: 'gameHub', label: 'Krida Archive', subLabel: 'Interactive Play', icon: GamepadIcon, accentBg: 'bg-emerald-500/12', iconColor: 'text-emerald-700 dark:text-emerald-400', action: () => setActiveView('gameHub') },
-          { id: 'movieHub', label: 'Rangmanch Hub', subLabel: 'Cinema Archive', icon: FilmIcon, accentBg: 'bg-amber-500/12', iconColor: 'text-amber-700 dark:text-amber-400', action: () => setActiveView('movieHub') },
-          { id: 'keygenNinja', label: 'Kunji Rakshak', subLabel: 'License Vault', icon: KeyIcon, accentBg: 'bg-orange-500/12', iconColor: 'text-orange-600 dark:text-orange-400', action: () => setActiveView('keygenNinja') },
+          { id: 'marketplace', label: 'Bazaar Kendra', subLabel: 'App Marketplace', icon: ShoppingBagIcon, accentBg: 'bg-rose-500/12', iconColor: 'text-rose-600 dark:text-rose-400', view: 'marketplace', action: () => setActiveView('marketplace') },
+          { id: 'softwareHub', label: 'Sutra Hub', subLabel: 'Software Vault', icon: DownloadIcon, accentBg: 'bg-blue-500/12', iconColor: 'text-blue-700 dark:text-blue-400', view: 'softwareHub', action: () => setActiveView('softwareHub') },
+          { id: 'apkgstore', label: 'AppKosh', subLabel: 'Mobile Packages', icon: SmartphoneIcon, accentBg: 'bg-emerald-500/12', iconColor: 'text-emerald-700 dark:text-emerald-400', view: 'apkgstore', action: () => setActiveView('apkgstore') },
+          { id: 'romHub', label: 'YantraROM', subLabel: 'System Builds', icon: PlayIcon, accentBg: 'bg-rose-500/12', iconColor: 'text-rose-600 dark:text-rose-400', view: 'romHub', action: () => setActiveView('romHub') },
+          { id: 'gameHub', label: 'Krida Archive', subLabel: 'Interactive Play', icon: GamepadIcon, accentBg: 'bg-emerald-500/12', iconColor: 'text-emerald-700 dark:text-emerald-400', view: 'gameHub', action: () => setActiveView('gameHub') },
+          { id: 'movieHub', label: 'Rangmanch Hub', subLabel: 'Cinema Archive', icon: FilmIcon, accentBg: 'bg-amber-500/12', iconColor: 'text-amber-700 dark:text-amber-400', view: 'movieHub', action: () => setActiveView('movieHub') },
+          { id: 'keygenNinja', label: 'Kunji Rakshak', subLabel: 'License Vault', icon: KeyIcon, accentBg: 'bg-orange-500/12', iconColor: 'text-orange-600 dark:text-orange-400', view: 'keygenNinja', action: () => setActiveView('keygenNinja') },
         ],
       },
       {
@@ -349,14 +368,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
         title: 'Setu FinTech',
         groupTag: 'dev',
         items: [
-          { id: 'b2b-all', label: 'Setu B2B Hub', subLabel: 'Unified Stack', icon: PuzzleIcon, accentBg: 'bg-indigo-500/12', iconColor: 'text-indigo-700 dark:text-indigo-400', action: () => setActiveView('b2bServices') },
-          { id: 'b2b-aeps', label: 'Aadhaar Pay', subLabel: 'AEPS Settlement', icon: CreditCardIcon, accentBg: 'bg-blue-500/12', iconColor: 'text-blue-700 dark:text-blue-400', action: () => setActiveView('b2bServices') },
-          { id: 'b2b-recharge', label: 'Tarang API', subLabel: 'Utility Recharge', icon: SmartphoneIcon, accentBg: 'bg-orange-500/12', iconColor: 'text-orange-600 dark:text-orange-400', action: () => setActiveView('b2bServices') },
-          { id: 'b2b-dmt', label: 'Dhan Setu', subLabel: 'Instant Transfer', icon: TrendingUpIcon, accentBg: 'bg-emerald-500/12', iconColor: 'text-emerald-700 dark:text-emerald-400', action: () => setActiveView('b2bServices') },
-          { id: 'b2b-bbps', label: 'Bharat BillPay', subLabel: 'BBPS Rail', icon: ReceiptIcon, accentBg: 'bg-cyan-500/12', iconColor: 'text-cyan-700 dark:text-cyan-400', action: () => setActiveView('b2bServices') },
-          { id: 'b2b-pan', label: 'Pahchan Center', subLabel: 'KYC Services', icon: BriefcaseIcon, accentBg: 'bg-slate-500/12', iconColor: 'text-slate-700 dark:text-slate-300', action: () => setActiveView('b2bServices') },
-          { id: 'b2b-matm', label: 'Sukshma ATM', subLabel: 'Micro Terminal', icon: CreditCardIcon, accentBg: 'bg-slate-500/12', iconColor: 'text-slate-700 dark:text-slate-300', action: () => setActiveView('b2bServices') },
-          { id: 'b2b-wl', label: 'Swadeshi Partner', subLabel: 'White Label', icon: TagIcon, accentBg: 'bg-amber-500/12', iconColor: 'text-amber-700 dark:text-amber-400', action: () => setActiveView('b2bServices') },
+          { id: 'b2b-all', label: 'Setu B2B Hub', subLabel: 'Unified Stack', icon: PuzzleIcon, accentBg: 'bg-indigo-500/12', iconColor: 'text-indigo-700 dark:text-indigo-400', view: 'b2bServices', action: () => setActiveView('b2bServices') },
+          { id: 'b2b-aeps', label: 'Aadhaar Pay', subLabel: 'AEPS Settlement', icon: CreditCardIcon, accentBg: 'bg-blue-500/12', iconColor: 'text-blue-700 dark:text-blue-400', view: 'b2bServices', action: () => setActiveView('b2bServices') },
+          { id: 'b2b-recharge', label: 'Tarang API', subLabel: 'Utility Recharge', icon: SmartphoneIcon, accentBg: 'bg-orange-500/12', iconColor: 'text-orange-600 dark:text-orange-400', view: 'b2bServices', action: () => setActiveView('b2bServices') },
+          { id: 'b2b-dmt', label: 'Dhan Setu', subLabel: 'Instant Transfer', icon: TrendingUpIcon, accentBg: 'bg-emerald-500/12', iconColor: 'text-emerald-700 dark:text-emerald-400', view: 'b2bServices', action: () => setActiveView('b2bServices') },
+          { id: 'b2b-bbps', label: 'Bharat BillPay', subLabel: 'BBPS Rail', icon: ReceiptIcon, accentBg: 'bg-cyan-500/12', iconColor: 'text-cyan-700 dark:text-cyan-400', view: 'b2bServices', action: () => setActiveView('b2bServices') },
+          { id: 'b2b-pan', label: 'Pahchan Center', subLabel: 'KYC Services', icon: BriefcaseIcon, accentBg: 'bg-slate-500/12', iconColor: 'text-slate-700 dark:text-slate-300', view: 'b2bServices', action: () => setActiveView('b2bServices') },
+          { id: 'b2b-matm', label: 'Sukshma ATM', subLabel: 'Micro Terminal', icon: CreditCardIcon, accentBg: 'bg-slate-500/12', iconColor: 'text-slate-700 dark:text-slate-300', view: 'b2bServices', action: () => setActiveView('b2bServices') },
+          { id: 'b2b-wl', label: 'Swadeshi Partner', subLabel: 'White Label', icon: TagIcon, accentBg: 'bg-amber-500/12', iconColor: 'text-amber-700 dark:text-amber-400', view: 'b2bServices', action: () => setActiveView('b2bServices') },
         ],
       },
       {
@@ -365,18 +384,18 @@ export const Dashboard: React.FC<DashboardProps> = ({
         title: 'Vishwa Seva',
         groupTag: 'enterprise',
         items: [
-          { id: 'gs-all', label: 'Sarva Seva', subLabel: 'All Advisory', icon: StarIcon, accentBg: 'bg-orange-500/12', iconColor: 'text-orange-600 dark:text-orange-400', action: () => setActiveView('globalServices') },
-          { id: 'gs-edu', label: 'Acharya Tutors', subLabel: 'Mentorship', icon: BookOpenIcon, accentBg: 'bg-amber-500/12', iconColor: 'text-amber-700 dark:text-amber-400', action: () => setActiveView('globalServices') },
-          { id: 'gs-music', label: 'Sangeet Kala', subLabel: 'Music Guidance', icon: MicIcon, accentBg: 'bg-rose-500/12', iconColor: 'text-rose-600 dark:text-rose-400', action: () => setActiveView('globalServices') },
-          { id: 'gs-legal', label: 'Nyaya Desk', subLabel: 'Legal Advisory', icon: ShieldIcon, accentBg: 'bg-blue-500/12', iconColor: 'text-blue-700 dark:text-blue-400', action: () => setActiveView('globalServices') },
-          { id: 'gs-wed', label: 'Utsav Planner', subLabel: 'Celebrations', icon: GiftIcon, accentBg: 'bg-rose-500/12', iconColor: 'text-rose-600 dark:text-rose-400', action: () => setActiveView('globalServices') },
-          { id: 'gs-travel', label: 'Yatra Desk', subLabel: 'Travel Concierge', icon: GlobeIcon, accentBg: 'bg-sky-500/12', iconColor: 'text-sky-700 dark:text-sky-400', action: () => setActiveView('globalServices') },
-          { id: 'gs-fin', label: 'Artha Guru', subLabel: 'Finance Desk', icon: TrendingUpIcon, accentBg: 'bg-green-500/12', iconColor: 'text-green-700 dark:text-green-400', action: () => setActiveView('globalServices') },
-          { id: 'gs-sec', label: 'Rakshak Desk', subLabel: 'Risk Advisory', icon: ShieldIcon, accentBg: 'bg-slate-500/12', iconColor: 'text-slate-700 dark:text-slate-300', action: () => setActiveView('globalServices') },
-          { id: 'gs-place', label: 'Rojgar Setu', subLabel: 'Placements', icon: BriefcaseIcon, accentBg: 'bg-indigo-500/12', iconColor: 'text-indigo-700 dark:text-indigo-400', action: () => setActiveView('globalServices') },
-          { id: 'gs-fit', label: 'Vyayam Kendra', subLabel: 'Fitness Plans', icon: TrendingUpIcon, accentBg: 'bg-emerald-500/12', iconColor: 'text-emerald-700 dark:text-emerald-400', action: () => setActiveView('globalServices') },
-          { id: 'gs-beauty', label: 'Shringar Studio', subLabel: 'Artisan Care', icon: PaintBrushIcon, accentBg: 'bg-rose-500/12', iconColor: 'text-rose-600 dark:text-rose-400', action: () => setActiveView('globalServices') },
-          { id: 'gs-well', label: 'Ayur Wellness', subLabel: 'Holistic Care', icon: SparklesIcon, accentBg: 'bg-amber-500/12', iconColor: 'text-amber-700 dark:text-amber-400', action: () => setActiveView('globalServices') },
+          { id: 'gs-all', label: 'Sarva Seva', subLabel: 'All Advisory', icon: StarIcon, accentBg: 'bg-orange-500/12', iconColor: 'text-orange-600 dark:text-orange-400', view: 'globalServices', action: () => setActiveView('globalServices') },
+          { id: 'gs-edu', label: 'Acharya Tutors', subLabel: 'Mentorship', icon: BookOpenIcon, accentBg: 'bg-amber-500/12', iconColor: 'text-amber-700 dark:text-amber-400', view: 'globalServices', action: () => setActiveView('globalServices') },
+          { id: 'gs-music', label: 'Sangeet Kala', subLabel: 'Music Guidance', icon: MicIcon, accentBg: 'bg-rose-500/12', iconColor: 'text-rose-600 dark:text-rose-400', view: 'globalServices', action: () => setActiveView('globalServices') },
+          { id: 'gs-legal', label: 'Nyaya Desk', subLabel: 'Legal Advisory', icon: ShieldIcon, accentBg: 'bg-blue-500/12', iconColor: 'text-blue-700 dark:text-blue-400', view: 'globalServices', action: () => setActiveView('globalServices') },
+          { id: 'gs-wed', label: 'Utsav Planner', subLabel: 'Celebrations', icon: GiftIcon, accentBg: 'bg-rose-500/12', iconColor: 'text-rose-600 dark:text-rose-400', view: 'globalServices', action: () => setActiveView('globalServices') },
+          { id: 'gs-travel', label: 'Yatra Desk', subLabel: 'Travel Concierge', icon: GlobeIcon, accentBg: 'bg-sky-500/12', iconColor: 'text-sky-700 dark:text-sky-400', view: 'globalServices', action: () => setActiveView('globalServices') },
+          { id: 'gs-fin', label: 'Artha Guru', subLabel: 'Finance Desk', icon: TrendingUpIcon, accentBg: 'bg-green-500/12', iconColor: 'text-green-700 dark:text-green-400', view: 'globalServices', action: () => setActiveView('globalServices') },
+          { id: 'gs-sec', label: 'Rakshak Desk', subLabel: 'Risk Advisory', icon: ShieldIcon, accentBg: 'bg-slate-500/12', iconColor: 'text-slate-700 dark:text-slate-300', view: 'globalServices', action: () => setActiveView('globalServices') },
+          { id: 'gs-place', label: 'Rojgar Setu', subLabel: 'Placements', icon: BriefcaseIcon, accentBg: 'bg-indigo-500/12', iconColor: 'text-indigo-700 dark:text-indigo-400', view: 'globalServices', action: () => setActiveView('globalServices') },
+          { id: 'gs-fit', label: 'Vyayam Kendra', subLabel: 'Fitness Plans', icon: TrendingUpIcon, accentBg: 'bg-emerald-500/12', iconColor: 'text-emerald-700 dark:text-emerald-400', view: 'globalServices', action: () => setActiveView('globalServices') },
+          { id: 'gs-beauty', label: 'Shringar Studio', subLabel: 'Artisan Care', icon: PaintBrushIcon, accentBg: 'bg-rose-500/12', iconColor: 'text-rose-600 dark:text-rose-400', view: 'globalServices', action: () => setActiveView('globalServices') },
+          { id: 'gs-well', label: 'Ayur Wellness', subLabel: 'Holistic Care', icon: SparklesIcon, accentBg: 'bg-amber-500/12', iconColor: 'text-amber-700 dark:text-amber-400', view: 'globalServices', action: () => setActiveView('globalServices') },
         ],
       },
       {
@@ -385,14 +404,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
         title: 'Vanijya Marg',
         groupTag: 'enterprise',
         items: [
-          { id: 'ec-amz', label: 'Vyapar Guide', subLabel: 'Marketplace Play', icon: ShoppingBagIcon, accentBg: 'bg-orange-500/12', iconColor: 'text-orange-600 dark:text-orange-400', action: () => setActiveView('ecommerceGuide') },
-          { id: 'ec-2cr', label: '₹2Cr Sankalp', subLabel: 'Revenue Blueprint', icon: TrendingUpIcon, accentBg: 'bg-amber-500/12', iconColor: 'text-amber-700 dark:text-amber-400', action: () => setActiveView('ecommerceGuide') },
-          { id: 'ec-2hr', label: '2hr Sadhana', subLabel: 'Daily Workflow', icon: ClockIcon, accentBg: 'bg-blue-500/12', iconColor: 'text-blue-700 dark:text-blue-400', action: () => setActiveView('ecommerceGuide') },
-          { id: 'ec-prof', label: 'Vishwa Labh', subLabel: 'Export Margin', icon: GlobeIcon, accentBg: 'bg-emerald-500/12', iconColor: 'text-emerald-700 dark:text-emerald-400', action: () => setActiveView('ecommerceGuide') },
-          { id: 'ec-succ', label: 'Siddhi Proof', subLabel: 'Case Benchmarks', icon: CheckCircleIcon, accentBg: 'bg-indigo-500/12', iconColor: 'text-indigo-700 dark:text-indigo-400', action: () => setActiveView('ecommerceGuide') },
-          { id: 'ec-risk', label: 'Nischint Scale', subLabel: 'Risk Controls', icon: ShieldIcon, accentBg: 'bg-rose-500/12', iconColor: 'text-rose-600 dark:text-rose-400', action: () => setActiveView('ecommerceGuide') },
-          { id: 'ec-fast', label: 'Tivra Gati', subLabel: 'Rapid Launch', icon: ZapIcon, accentBg: 'bg-amber-500/12', iconColor: 'text-amber-700 dark:text-amber-400', action: () => setActiveView('ecommerceGuide') },
-          { id: 'ec-ment', label: 'Margdarshan', subLabel: 'Seller Mentors', icon: UsersIcon, accentBg: 'bg-cyan-500/12', iconColor: 'text-cyan-700 dark:text-cyan-400', action: () => setActiveView('ecommerceGuide') },
+          { id: 'ec-amz', label: 'Vyapar Guide', subLabel: 'Marketplace Play', icon: ShoppingBagIcon, accentBg: 'bg-orange-500/12', iconColor: 'text-orange-600 dark:text-orange-400', view: 'ecommerceGuide', action: () => setActiveView('ecommerceGuide') },
+          { id: 'ec-2cr', label: '₹2Cr Sankalp', subLabel: 'Revenue Blueprint', icon: TrendingUpIcon, accentBg: 'bg-amber-500/12', iconColor: 'text-amber-700 dark:text-amber-400', view: 'ecommerceGuide', action: () => setActiveView('ecommerceGuide') },
+          { id: 'ec-2hr', label: '2hr Sadhana', subLabel: 'Daily Workflow', icon: ClockIcon, accentBg: 'bg-blue-500/12', iconColor: 'text-blue-700 dark:text-blue-400', view: 'ecommerceGuide', action: () => setActiveView('ecommerceGuide') },
+          { id: 'ec-prof', label: 'Vishwa Labh', subLabel: 'Export Margin', icon: GlobeIcon, accentBg: 'bg-emerald-500/12', iconColor: 'text-emerald-700 dark:text-emerald-400', view: 'ecommerceGuide', action: () => setActiveView('ecommerceGuide') },
+          { id: 'ec-succ', label: 'Siddhi Proof', subLabel: 'Case Benchmarks', icon: CheckCircleIcon, accentBg: 'bg-indigo-500/12', iconColor: 'text-indigo-700 dark:text-indigo-400', view: 'ecommerceGuide', action: () => setActiveView('ecommerceGuide') },
+          { id: 'ec-risk', label: 'Nischint Scale', subLabel: 'Risk Controls', icon: ShieldIcon, accentBg: 'bg-rose-500/12', iconColor: 'text-rose-600 dark:text-rose-400', view: 'ecommerceGuide', action: () => setActiveView('ecommerceGuide') },
+          { id: 'ec-fast', label: 'Tivra Gati', subLabel: 'Rapid Launch', icon: ZapIcon, accentBg: 'bg-amber-500/12', iconColor: 'text-amber-700 dark:text-amber-400', view: 'ecommerceGuide', action: () => setActiveView('ecommerceGuide') },
+          { id: 'ec-ment', label: 'Margdarshan', subLabel: 'Seller Mentors', icon: UsersIcon, accentBg: 'bg-cyan-500/12', iconColor: 'text-cyan-700 dark:text-cyan-400', view: 'ecommerceGuide', action: () => setActiveView('ecommerceGuide') },
         ],
       },
       {
@@ -401,14 +420,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
         title: 'Prasar Digital',
         groupTag: 'enterprise',
         items: [
-          { id: 'ds-growth', label: 'Prasar Growth', subLabel: 'New Delhi Studio', icon: TrendingUpIcon, accentBg: 'bg-blue-500/12', iconColor: 'text-blue-700 dark:text-blue-400', action: () => setActiveView('digitalGrowth') },
-          { id: 'ds-web', label: 'Jala-Vastu Web', subLabel: 'Web Engineering', icon: GlobeIcon, accentBg: 'bg-blue-500/12', iconColor: 'text-blue-700 dark:text-blue-400', action: () => setActiveView('webSevaen') },
-          { id: 'ds-app', label: 'Anuprayog Apps', subLabel: 'Mobile Build', icon: SmartphoneIcon, accentBg: 'bg-indigo-500/12', iconColor: 'text-indigo-700 dark:text-indigo-400', action: () => setActiveView('sevaen') },
-          { id: 'ds-host', label: 'Megh Hosting', subLabel: 'Sovereign Cloud', icon: CloudIcon, accentBg: 'bg-sky-500/12', iconColor: 'text-sky-700 dark:text-sky-400', action: () => handleProduct('hosting') },
-          { id: 'ds-dom', label: 'Kshetra Domains', subLabel: 'DNS Registry', icon: GlobeIcon, accentBg: 'bg-indigo-500/12', iconColor: 'text-indigo-700 dark:text-indigo-400', action: () => handleProduct('domain') },
-          { id: 'ds-mkt', label: 'Prachar Studio', subLabel: 'Growth Campaigns', icon: MegaphoneIcon, accentBg: 'bg-rose-500/12', iconColor: 'text-rose-600 dark:text-rose-400', action: () => setActiveView('marketingGuru') },
-          { id: 'ds-seo', label: 'Khoj Audit', subLabel: 'Search Ranking', icon: SearchIcon, accentBg: 'bg-amber-500/12', iconColor: 'text-amber-700 dark:text-amber-400', action: () => setActiveView('seoParikshan') },
-          { id: 'ds-pay', label: 'Mudra Pay', subLabel: 'UPI & Cards', icon: CreditCardIcon, accentBg: 'bg-green-500/12', iconColor: 'text-green-700 dark:text-green-400', action: () => handleProduct('payment') },
+          { id: 'ds-growth', label: 'Prasar Growth', subLabel: 'New Delhi Studio', icon: TrendingUpIcon, accentBg: 'bg-blue-500/12', iconColor: 'text-blue-700 dark:text-blue-400', view: 'digitalGrowth', action: () => setActiveView('digitalGrowth') },
+          { id: 'ds-web', label: 'Jala-Vastu Web', subLabel: 'Web Engineering', icon: GlobeIcon, accentBg: 'bg-blue-500/12', iconColor: 'text-blue-700 dark:text-blue-400', view: 'webSevaen', action: () => setActiveView('webSevaen') },
+          { id: 'ds-app', label: 'Anuprayog Apps', subLabel: 'Mobile Build', icon: SmartphoneIcon, accentBg: 'bg-indigo-500/12', iconColor: 'text-indigo-700 dark:text-indigo-400', view: 'sevaen', action: () => setActiveView('sevaen') },
+          { id: 'ds-host', label: 'Megh Hosting', subLabel: 'Sovereign Cloud', icon: CloudIcon, accentBg: 'bg-sky-500/12', iconColor: 'text-sky-700 dark:text-sky-400', view: 'productDemo', product: 'hosting', action: () => handleProduct('hosting') },
+          { id: 'ds-dom', label: 'Kshetra Domains', subLabel: 'DNS Registry', icon: GlobeIcon, accentBg: 'bg-indigo-500/12', iconColor: 'text-indigo-700 dark:text-indigo-400', view: 'productDemo', product: 'domain', action: () => handleProduct('domain') },
+          { id: 'ds-mkt', label: 'Prachar Studio', subLabel: 'Growth Campaigns', icon: MegaphoneIcon, accentBg: 'bg-rose-500/12', iconColor: 'text-rose-600 dark:text-rose-400', view: 'marketingGuru', action: () => setActiveView('marketingGuru') },
+          { id: 'ds-seo', label: 'Khoj Audit', subLabel: 'Search Ranking', icon: SearchIcon, accentBg: 'bg-amber-500/12', iconColor: 'text-amber-700 dark:text-amber-400', view: 'seoParikshan', action: () => setActiveView('seoParikshan') },
+          { id: 'ds-pay', label: 'Mudra Pay', subLabel: 'UPI & Cards', icon: CreditCardIcon, accentBg: 'bg-green-500/12', iconColor: 'text-green-700 dark:text-green-400', view: 'productDemo', product: 'payment', action: () => handleProduct('payment') },
         ],
       },
       {
@@ -417,15 +436,15 @@ export const Dashboard: React.FC<DashboardProps> = ({
         title: 'Shilpa Dev',
         groupTag: 'dev',
         items: [
-          { id: 'cursorProduct', label: 'LipiCode Studio', subLabel: 'AI Code Editor', icon: SparklesIcon, accentBg: 'bg-indigo-500/12', iconColor: 'text-indigo-700 dark:text-indigo-400', action: () => setActiveView('cursorProduct') },
-          { id: 'devTools', label: 'Shilpa Workbench', subLabel: 'Code Utilities', icon: CodeIcon, accentBg: 'bg-slate-500/12', iconColor: 'text-slate-700 dark:text-slate-300', action: () => setActiveView('devTools') },
-          { id: 'scyllaDb', label: 'KoshDB Engine', subLabel: 'Distributed Data', icon: DatabaseIcon, accentBg: 'bg-orange-500/12', iconColor: 'text-orange-600 dark:text-orange-400', action: () => setActiveView('scyllaDb') },
-          { id: 'sahayog', label: 'Sangrah Repo', subLabel: 'Source Control', icon: UsersIcon, accentBg: 'bg-zinc-500/12', iconColor: 'text-zinc-700 dark:text-zinc-300', action: () => setActiveView('sahayog') },
-          { id: 'publicApis', label: 'Setu API Explorer', subLabel: 'Open Endpoints', icon: ApiIcon, accentBg: 'bg-red-500/12', iconColor: 'text-red-600 dark:text-red-400', action: () => setActiveView('publicApis') },
-          { id: 'th3inspector', label: 'Anveshak Trace', subLabel: 'Domain Audit', icon: InspectIcon, accentBg: 'bg-orange-500/12', iconColor: 'text-orange-600 dark:text-orange-400', action: () => setActiveView('th3inspector') },
-          { id: 'sadhanKendra', label: 'Sadhan Kendra', subLabel: 'Daily Calculators', icon: CalculatorIcon, accentBg: 'bg-lime-500/12', iconColor: 'text-lime-700 dark:text-lime-400', action: () => setActiveView('sadhanKendra') },
-          { id: 'jigyasaEngine', label: 'Jigyasa Trends', subLabel: 'Market Pulse', icon: NetworkIcon, accentBg: 'bg-amber-500/12', iconColor: 'text-amber-700 dark:text-amber-400', action: () => setActiveView('jigyasaEngine') },
-          { id: 'quickRef', label: 'Sutra Reference', subLabel: 'Cheat Sheets', icon: BookOpenIcon, accentBg: 'bg-teal-500/12', iconColor: 'text-teal-700 dark:text-teal-400', action: () => setActiveView('quickRef') },
+          { id: 'cursorProduct', label: 'LipiCode Studio', subLabel: 'AI Code Editor', icon: SparklesIcon, accentBg: 'bg-indigo-500/12', iconColor: 'text-indigo-700 dark:text-indigo-400', view: 'cursorProduct', action: () => setActiveView('cursorProduct') },
+          { id: 'devTools', label: 'Shilpa Workbench', subLabel: 'Code Utilities', icon: CodeIcon, accentBg: 'bg-slate-500/12', iconColor: 'text-slate-700 dark:text-slate-300', view: 'devTools', action: () => setActiveView('devTools') },
+          { id: 'scyllaDb', label: 'KoshDB Engine', subLabel: 'Distributed Data', icon: DatabaseIcon, accentBg: 'bg-orange-500/12', iconColor: 'text-orange-600 dark:text-orange-400', view: 'scyllaDb', action: () => setActiveView('scyllaDb') },
+          { id: 'sahayog', label: 'Sangrah Repo', subLabel: 'Source Control', icon: UsersIcon, accentBg: 'bg-zinc-500/12', iconColor: 'text-zinc-700 dark:text-zinc-300', view: 'sahayog', action: () => setActiveView('sahayog') },
+          { id: 'publicApis', label: 'Setu API Explorer', subLabel: 'Open Endpoints', icon: ApiIcon, accentBg: 'bg-red-500/12', iconColor: 'text-red-600 dark:text-red-400', view: 'publicApis', action: () => setActiveView('publicApis') },
+          { id: 'th3inspector', label: 'Anveshak Trace', subLabel: 'Domain Audit', icon: InspectIcon, accentBg: 'bg-orange-500/12', iconColor: 'text-orange-600 dark:text-orange-400', view: 'th3inspector', action: () => setActiveView('th3inspector') },
+          { id: 'sadhanKendra', label: 'Sadhan Kendra', subLabel: 'Daily Calculators', icon: CalculatorIcon, accentBg: 'bg-lime-500/12', iconColor: 'text-lime-700 dark:text-lime-400', view: 'sadhanKendra', action: () => setActiveView('sadhanKendra') },
+          { id: 'jigyasaEngine', label: 'Jigyasa Trends', subLabel: 'Market Pulse', icon: NetworkIcon, accentBg: 'bg-amber-500/12', iconColor: 'text-amber-700 dark:text-amber-400', view: 'jigyasaEngine', action: () => setActiveView('jigyasaEngine') },
+          { id: 'quickRef', label: 'Sutra Reference', subLabel: 'Cheat Sheets', icon: BookOpenIcon, accentBg: 'bg-teal-500/12', iconColor: 'text-teal-700 dark:text-teal-400', view: 'quickRef', action: () => setActiveView('quickRef') },
         ],
       },
     ],
@@ -474,19 +493,104 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const focusedDialItem =
     allDialItems[hoveredDialIndex ?? centerDialIndex] || allDialItems[0];
 
+  const activeStageItem = useMemo(
+    () => allDialItems.find((it) => it.id === selectedModuleId) || allDialItems[0],
+    [allDialItems, selectedModuleId]
+  );
+
+  const cancelDialAnimation = useCallback(() => {
+    if (animRafRef.current !== null) {
+      cancelAnimationFrame(animRafRef.current);
+      animRafRef.current = null;
+    }
+  }, []);
+
+  const setDialAngleImmediate = useCallback(
+    (nextOrUpdater: number | ((prev: number) => number)) => {
+      cancelDialAnimation();
+      const next =
+        typeof nextOrUpdater === 'function'
+          ? nextOrUpdater(dialAngleRef.current)
+          : nextOrUpdater;
+      dialAngleRef.current = next;
+      setDialAngle(next);
+    },
+    [cancelDialAnimation]
+  );
+
+  const animateDialTo = useCallback(
+    (targetAngle: number, useShortestPath = true) => {
+      cancelDialAnimation();
+      const start = dialAngleRef.current;
+      const delta = useShortestPath
+        ? ((((targetAngle - start) % 360) + 540) % 360) - 180
+        : targetAngle - start;
+      if (Math.abs(delta) < 0.05) {
+        dialAngleRef.current = start + delta;
+        setDialAngle(start + delta);
+        return;
+      }
+      const duration = 320;
+      const startTime = performance.now();
+      const stepFrame = (now: number) => {
+        const t = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const current = start + delta * eased;
+        dialAngleRef.current = current;
+        setDialAngle(current);
+        if (t < 1) {
+          animRafRef.current = requestAnimationFrame(stepFrame);
+        } else {
+          animRafRef.current = null;
+        }
+      };
+      animRafRef.current = requestAnimationFrame(stepFrame);
+    },
+    [cancelDialAnimation]
+  );
+
+  useEffect(() => () => cancelDialAnimation(), [cancelDialAnimation]);
+
   const rotateToSection = (secId: string) => {
     const idx = sectionStartIndex[secId] ?? 0;
     const step = 360 / allDialItems.length;
-    setDialAngle(-idx * step);
+    animateDialTo(-idx * step, true);
     setSelectedSectionId(secId);
   };
 
-  const rotateToItemIndex = (idx: number) => {
-    const step = 360 / allDialItems.length;
-    setDialAngle(-idx * step);
+  const rotateToItemIndex = useCallback(
+    (idx: number) => {
+      const step = 360 / allDialItems.length;
+      animateDialTo(-idx * step, true);
+    },
+    [allDialItems.length, animateDialTo]
+  );
+
+  const selectModuleForStage = useCallback(
+    (item: DialEntry, scrollIntoStage = true) => {
+      setSelectedModuleId(item.id);
+      rotateToItemIndex(item.globalIndex);
+      if (!renderModuleView) {
+        item.action();
+        return;
+      }
+      if (scrollIntoStage) {
+        requestAnimationFrame(() => {
+          moduleStageRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      }
+    },
+    [renderModuleView, rotateToItemIndex]
+  );
+
+  const stepStageModule = (delta: number) => {
+    if (!activeStageItem || allDialItems.length === 0) return;
+    const nextIdx =
+      (activeStageItem.globalIndex + delta + allDialItems.length) % allDialItems.length;
+    selectModuleForStage(allDialItems[nextIdx], false);
   };
 
-  // Smoothly rotate dial to first search match when typing
+  // Smoothly glide parabola dial to first search match when typing
   useEffect(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return;
@@ -498,11 +602,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
     );
     if (matchIdx >= 0) {
       const step = 360 / allDialItems.length;
-      setDialAngle(-matchIdx * step);
+      animateDialTo(-matchIdx * step, true);
     }
-  }, [searchQuery, allDialItems]);
+  }, [searchQuery, allDialItems, animateDialTo]);
 
-  // Global pointer drag & native wheel handlers for the vintage tape-recorder volume knob & arc scrub
+  // Global pointer drag & native wheel handlers for the vintage tape-recorder volume knob & parabolic track
   useEffect(() => {
     const handlePointerMove = (e: PointerEvent) => {
       const state = dragStateRef.current;
@@ -534,13 +638,13 @@ export const Dashboard: React.FC<DashboardProps> = ({
         state.lastPointerDeg = curDeg;
         state.lastX = e.clientX;
         if (deltaDeg !== 0) {
-          setDialAngle((prev) => prev + deltaDeg);
+          setDialAngleImmediate((prev) => prev + deltaDeg);
         }
       } else if (state.mode === 'arc') {
         const dxStep = e.clientX - state.lastX;
         state.lastX = e.clientX;
         if (dxStep !== 0) {
-          setDialAngle((prev) => prev + dxStep * 0.22);
+          setDialAngleImmediate((prev) => prev + dxStep * 0.22);
         }
       }
     };
@@ -563,7 +667,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       window.removeEventListener('pointerup', handlePointerUp);
       window.removeEventListener('pointercancel', handlePointerUp);
     };
-  }, []);
+  }, [setDialAngleImmediate]);
 
   useEffect(() => {
     const knobEl = knobRef.current;
@@ -571,15 +675,16 @@ export const Dashboard: React.FC<DashboardProps> = ({
     const onKnobWheel = (e: WheelEvent) => {
       e.preventDefault();
       const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      setDialAngle((prev) => prev - delta * 0.25);
+      setDialAngleImmediate((prev) => prev - delta * 0.25);
     };
     knobEl.addEventListener('wheel', onKnobWheel, { passive: false });
     return () => knobEl.removeEventListener('wheel', onKnobWheel);
-  }, []);
+  }, [setDialAngleImmediate]);
 
   const startKnobDrag = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!knobRef.current) return;
     e.preventDefault();
+    cancelDialAnimation();
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
@@ -601,6 +706,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   };
 
   const startArcDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    cancelDialAnimation();
     dragStateRef.current = {
       mode: 'arc',
       lastPointerDeg: 0,
@@ -611,32 +717,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
     };
     setIsDraggingDial(true);
   };
-
-  const visibleSections = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return sections
-      .filter((sec) => {
-        if (selectedSectionId && sec.id !== selectedSectionId) return false;
-        if (activeGroup !== 'all' && sec.groupTag !== activeGroup) return false;
-        return true;
-      })
-      .map((sec) => {
-        if (!q) return sec;
-        const filteredItems = sec.items.filter(
-          (it) =>
-            it.label.toLowerCase().includes(q) ||
-            (it.subLabel && it.subLabel.toLowerCase().includes(q)) ||
-            sec.title.toLowerCase().includes(q)
-        );
-        return { ...sec, items: filteredItems };
-      })
-      .filter((sec) => sec.items.length > 0);
-  }, [sections, searchQuery, activeGroup, selectedSectionId]);
-
-  const visibleItemsCount = useMemo(
-    () => visibleSections.reduce((acc, s) => acc + s.items.length, 0),
-    [visibleSections]
-  );
 
   const normalizedSearch = searchQuery.trim().toLowerCase();
 
@@ -699,11 +779,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <button
               onClick={() => {
                 setSelectedSectionId(null);
-                setActiveGroup('all');
-                setDialAngle(0);
+                animateDialTo(0, true);
               }}
               className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs transition-colors ${
-                !selectedSectionId && activeGroup === 'all'
+                !selectedSectionId
                   ? 'bg-accent-light text-accent font-semibold'
                   : 'text-secondary hover:text-primary hover:bg-hover-subtle'
               }`}
@@ -756,22 +835,25 @@ export const Dashboard: React.FC<DashboardProps> = ({
       </aside>
 
       {/* Main Indian Heritage Exhibition & Wide Rotary Tape-Recorder Console */}
-      <div className="flex-1 overflow-y-auto heritage-jaali-bg px-4 py-6 lg:px-8 lg:py-7">
-        <div className="max-w-[1160px] mx-auto space-y-8">
+      <div
+        ref={scrollContainerRef}
+        className="flex-1 overflow-y-auto heritage-jaali-bg px-3 py-3 lg:px-5 lg:py-4"
+      >
+        <div className="w-full space-y-4">
           {/* TOP-CENTER OFFICIAL LOGO CREST + DOWNWARD POINTER */}
-          <section className="flex flex-col items-center text-center">
-            <div className="relative jharokha-arch bg-white border border-amber-700/30 px-7 pt-4 pb-3 shadow-sm">
-              <KolamCorner className="absolute top-2.5 left-3 opacity-60" />
-              <KolamCorner className="absolute top-2.5 right-3 rotate-90 opacity-60" />
+          <section className="max-w-[1320px] mx-auto flex flex-col items-center text-center">
+            <div className="relative jharokha-arch bg-white border border-amber-700/30 px-6 pt-2.5 pb-2 shadow-sm">
+              <KolamCorner className="absolute top-2 left-2.5 opacity-60" />
+              <KolamCorner className="absolute top-2 right-2.5 rotate-90 opacity-60" />
               <img
                 src={BRAND_LOGO_URL}
                 alt="Bharatcloudai — Innovate, Empower, Transform"
                 referrerPolicy="no-referrer"
-                className="h-16 sm:h-20 w-auto object-contain mx-auto"
+                className="h-12 sm:h-14 w-auto object-contain mx-auto"
               />
             </div>
 
-            <div className="mt-2 flex items-center gap-2 text-xs font-medium text-secondary">
+            <div className="mt-1 flex items-center gap-2 text-[11px] font-medium text-secondary">
               <KamalDividerIcon />
               <span>Swadeshi Rotary Command Deck</span>
               <span aria-hidden="true">·</span>
@@ -779,16 +861,16 @@ export const Dashboard: React.FC<DashboardProps> = ({
             </div>
 
             {/* Center Brass Indicator Stem Pointing Straight Into the Wide Rotary Dial */}
-            <div className="mt-1.5 flex flex-col items-center" aria-hidden="true">
-              <div className="w-[2px] h-3 bg-gradient-to-b from-amber-700/40 to-accent" />
-              <svg viewBox="0 0 18 10" className="w-4 h-2.5 text-accent">
+            <div className="mt-1 flex flex-col items-center" aria-hidden="true">
+              <div className="w-[2px] h-2 bg-gradient-to-b from-amber-700/40 to-accent" />
+              <svg viewBox="0 0 18 10" className="w-3.5 h-2 text-accent">
                 <path d="M9 10L0 0H18L9 10Z" fill="currentColor" />
               </svg>
             </div>
           </section>
 
           {/* WIDE CURVED ROTATABLE TAPE-RECORDER VOLUME DIAL CONSOLE */}
-          <section className="relative rounded-3xl border border-border-primary bg-surface shadow-sm overflow-hidden">
+          <section className="max-w-[1320px] mx-auto relative rounded-3xl border border-border-primary bg-surface shadow-sm overflow-hidden">
             <KolamCorner className="absolute top-3 left-3 z-20" />
             <KolamCorner className="absolute top-3 right-3 rotate-90 z-20" />
 
@@ -796,14 +878,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 pt-4 pb-2 border-b border-border-primary/70 bg-surface/90 backdrop-blur-sm">
               <div className="flex items-center gap-2 min-w-0">
                 <button
-                  onClick={() => setDialAngle((a) => a + 22)}
+                  onClick={() => animateDialTo(dialAngleRef.current + 22, false)}
                   className="p-2 rounded-lg border border-border-primary bg-bg-app text-secondary hover:text-primary hover:border-accent transition-colors"
                   title="Rotate Dial Left"
                 >
                   <ArrowLeftIcon className="w-3.5 h-3.5" />
                 </button>
                 <button
-                  onClick={() => setDialAngle((a) => a - 22)}
+                  onClick={() => animateDialTo(dialAngleRef.current - 22, false)}
                   className="p-2 rounded-lg border border-border-primary bg-bg-app text-secondary hover:text-primary hover:border-accent transition-colors"
                   title="Rotate Dial Right"
                 >
@@ -811,7 +893,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 </button>
                 <button
                   onClick={() => {
-                    setDialAngle(0);
+                    animateDialTo(0, true);
                     setSelectedSectionId(null);
                   }}
                   className="px-2.5 py-1.5 rounded-lg border border-border-primary bg-bg-app text-[11px] font-mono text-secondary hover:text-primary transition-colors whitespace-nowrap"
@@ -823,13 +905,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
               {/* Active Center Needle Module Readout */}
               {focusedDialItem && (
                 <button
-                  onClick={focusedDialItem.action}
-                  className="flex items-center gap-3 px-4 py-1.5 rounded-xl border border-border-primary bg-bg-app hover:border-accent transition-colors min-w-0 max-w-full sm:max-w-[380px] group"
+                  onClick={() => selectModuleForStage(focusedDialItem)}
+                  className="flex items-center gap-3 px-4 py-1.5 rounded-xl border border-border-primary bg-bg-app hover:border-accent transition-colors min-w-0 max-w-full sm:max-w-[400px] group"
+                  title={`Display ${focusedDialItem.label} below`}
                 >
                   <span
-                    className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${focusedDialItem.accentBg}`}
+                    className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${focusedDialItem.accentBg}`}
                   >
-                    <focusedDialItem.icon className={`w-4 h-4 ${focusedDialItem.iconColor}`} />
+                    <focusedDialItem.icon className={`w-5 h-5 ${focusedDialItem.iconColor}`} />
                   </span>
                   <div className="text-left min-w-0">
                     <div className="text-xs font-bold text-primary truncate">
@@ -840,8 +923,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       {focusedDialItem.subLabel ? ` · ${focusedDialItem.subLabel}` : ''}
                     </div>
                   </div>
-                  <span className="text-[11px] font-semibold text-accent shrink-0 ml-1 group-hover:translate-x-0.5 transition-transform">
-                    Open ↗
+                  <span className="text-[11px] font-semibold text-accent shrink-0 ml-1 group-hover:translate-y-0.5 transition-transform">
+                    Display ↓
                   </span>
                 </button>
               )}
@@ -869,156 +952,168 @@ export const Dashboard: React.FC<DashboardProps> = ({
               </div>
             </div>
 
-            {/* WIDE CURVED ROTATABLE WHEEL STAGE */}
+            {/* WIDE PARABOLIC ROTATABLE ICON STAGE */}
             <div
               onPointerDown={startArcDrag}
-              className={`relative w-full h-[440px] sm:h-[495px] select-none overflow-hidden touch-pan-y ${
+              className={`relative w-full h-[355px] sm:h-[385px] select-none overflow-hidden touch-pan-y ${
                 isDraggingDial ? 'cursor-grabbing' : 'cursor-grab'
               }`}
             >
-              {/* Static Brass Concentric Arc Guide Backdrop */}
-              <div
+              {/* True Mathematical SVG Parabolic Brass Guide Rails & Moving Ticks */}
+              <svg
+                width="1520"
+                height="260"
+                viewBox="0 0 1520 260"
                 aria-hidden="true"
-                className="absolute left-1/2 pointer-events-none rounded-full border border-amber-700/20 dark:border-amber-400/20"
-                style={{
-                  width: WHEEL_RADIUS * 2 + 104,
-                  height: WHEEL_RADIUS * 2 + 104,
-                  top: 974,
-                  transform: 'translate(-50%, -50%)',
-                }}
-              />
-              <div
-                aria-hidden="true"
-                className="absolute left-1/2 pointer-events-none rounded-full border border-dashed border-amber-700/25 dark:border-amber-400/20 bg-surface-muted/35"
-                style={{
-                  width: WHEEL_RADIUS * 2 - 102,
-                  height: WHEEL_RADIUS * 2 - 102,
-                  top: 974,
-                  transform: 'translate(-50%, -50%)',
-                }}
-              />
-
-              {/* Rotating Wide Icon Ring Fitting All 83 Module Icons */}
-              <div
-                className={`absolute left-1/2 ${
-                  isDraggingDial ? '' : 'transition-transform duration-500 ease-out'
-                }`}
-                style={{
-                  width: WHEEL_RADIUS * 2,
-                  height: WHEEL_RADIUS * 2,
-                  top: 974,
-                  transform: `translate(-50%, -50%) rotate(${dialAngle}deg)`,
-                }}
+                className="absolute left-1/2 top-0 -translate-x-1/2 pointer-events-none text-amber-700/30 dark:text-amber-400/25"
               >
-                {/* Engraved Brass Degree Tick Marks Ring */}
-                <svg
-                  viewBox="0 0 1800 1800"
-                  aria-hidden="true"
-                  className="absolute inset-0 w-full h-full pointer-events-none text-amber-800/30 dark:text-amber-300/25"
-                >
-                  {Array.from({ length: 90 }).map((_, tick) => {
-                    const deg = tick * 4;
-                    const isMajor = tick % 5 === 0;
+                {/* Outer Parabolic Brass Guide */}
+                <path
+                  d="M 0 169.73 Q 760 -153.73 1520 169.73"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.2"
+                />
+                {/* Center Parabolic Spine (Exact Path of Icons) */}
+                <path
+                  d="M 0 217.73 Q 760 -105.73 1520 217.73"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.2"
+                  strokeDasharray="4 6"
+                />
+                {/* Inner Parabolic Brass Guide */}
+                <path
+                  d="M 0 265.73 Q 760 -57.73 1520 265.73"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.2"
+                />
+                {/* Moving Engraved Brass Ticks Gliding Along the Parabola */}
+                {(() => {
+                  const total = Math.max(1, allDialItems.length);
+                  const stepDeg = 360 / total;
+                  const slotShift = (dialAngle / stepDeg) % 1;
+                  return Array.from({ length: 38 }).map((_, i) => {
+                    const slot = -9.25 + i * 0.5 + slotShift;
+                    const dx = slot * PARABOLA_SPACING;
+                    if (Math.abs(dx) > 750) return null;
+                    const py = PARABOLA_APEX_Y + PARABOLA_K * dx * dx;
+                    const slope = 2 * PARABOLA_K * dx;
+                    const angleDeg = (Math.atan(slope) * 180) / Math.PI;
+                    const isMajor = i % 2 === 0;
                     return (
                       <line
-                        key={tick}
-                        x1="900"
-                        y1={isMajor ? '52' : '58'}
-                        x2="900"
-                        y2="70"
+                        key={i}
+                        x1={760 + dx}
+                        y1={py + (isMajor ? 34 : 38)}
+                        x2={760 + dx}
+                        y2={py + 46}
                         stroke="currentColor"
                         strokeWidth={isMajor ? '1.8' : '1'}
-                        transform={`rotate(${deg} 900 900)`}
+                        transform={`rotate(${angleDeg} ${760 + dx} ${py})`}
                       />
                     );
-                  })}
-                </svg>
+                  });
+                })()}
+              </svg>
 
-                {/* Every Module Icon Placed Around the Wide Curved Rotatable Wheel */}
-                {allDialItems.map((item, idx) => {
-                  const Icon = item.icon;
-                  const total = allDialItems.length;
-                  const baseDeg = (idx / total) * 360;
-                  const rad = (baseDeg * Math.PI) / 180;
-                  const x = WHEEL_RADIUS + WHEEL_RADIUS * Math.sin(rad);
-                  const y = WHEEL_RADIUS - WHEEL_RADIUS * Math.cos(rad);
-                  const norm = (((baseDeg + dialAngle) % 360) + 540) % 360 - 180;
-                  const isVisibleSector = Math.abs(norm) <= 44;
-                  const isCenterFocus = idx === centerDialIndex;
-                  const isSearchMatch =
-                    normalizedSearch.length > 0 &&
-                    (item.label.toLowerCase().includes(normalizedSearch) ||
-                      (item.subLabel && item.subLabel.toLowerCase().includes(normalizedSearch)));
+              {/* All 83 Module Icons Traveling Smoothly Along the Parabola */}
+              {allDialItems.map((item, idx) => {
+                const Icon = item.icon;
+                const total = allDialItems.length;
+                const stepDeg = 360 / total;
+                const normDeg = ((((idx * stepDeg + dialAngle) % 360) + 540) % 360) - 180;
+                const slotOffset = normDeg / stepDeg;
+                if (Math.abs(slotOffset) > 10.5) return null;
 
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      aria-label={`${item.label}${item.subLabel ? ` — ${item.subLabel}` : ''}`}
-                      title={`${item.label}${item.subLabel ? ` · ${item.subLabel}` : ''}`}
-                      onPointerDown={(e) => e.stopPropagation()}
-                      onMouseEnter={() => setHoveredDialIndex(idx)}
-                      onMouseLeave={() => setHoveredDialIndex(null)}
-                      onClick={() => {
-                        if (dragStateRef.current.moved) return;
-                        rotateToItemIndex(idx);
-                        item.action();
-                      }}
-                      style={{
-                        left: `${x}px`,
-                        top: `${y}px`,
-                        transform: `translate(-50%, -50%) rotate(${-dialAngle}deg) scale(${
-                          isCenterFocus ? 1.18 : isSearchMatch ? 1.12 : 1
-                        })`,
-                      }}
-                      className={`absolute w-14 h-14 sm:w-[60px] sm:h-[60px] rounded-2xl flex items-center justify-center transition-all duration-200 ${
-                        isVisibleSector ? 'opacity-100' : 'opacity-15 pointer-events-none'
-                      } ${
-                        isCenterFocus
-                          ? 'bg-surface border-2 border-accent shadow-lg ring-4 ring-accent/20 z-20'
+                const dx = slotOffset * PARABOLA_SPACING;
+                const py = PARABOLA_APEX_Y + PARABOLA_K * dx * dx;
+                const tangentDeg = (Math.atan(2 * PARABOLA_K * dx) * 180) / Math.PI;
+                const absSlots = Math.abs(slotOffset);
+                const fadeOpacity =
+                  absSlots <= 7.5 ? 1 : Math.max(0.15, 1 - (absSlots - 7.5) * 0.35);
+
+                const isCenterFocus = idx === centerDialIndex;
+                const isSearchMatch =
+                  normalizedSearch.length > 0 &&
+                  (item.label.toLowerCase().includes(normalizedSearch) ||
+                    (item.subLabel && item.subLabel.toLowerCase().includes(normalizedSearch)));
+
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-label={`${item.label}${item.subLabel ? ` — ${item.subLabel}` : ''}`}
+                    title={`${item.label}${item.subLabel ? ` · ${item.subLabel}` : ''}`}
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onMouseEnter={() => setHoveredDialIndex(idx)}
+                    onMouseLeave={() => setHoveredDialIndex(null)}
+                    onClick={() => {
+                      if (dragStateRef.current.moved) return;
+                      selectModuleForStage(item);
+                    }}
+                    style={{
+                      left: `calc(50% + ${dx}px)`,
+                      top: `${py}px`,
+                      opacity: fadeOpacity,
+                      transform: `translate(-50%, -50%) rotate(${tangentDeg}deg) scale(${
+                        item.id === activeStageItem?.id || isCenterFocus
+                          ? 1.14
                           : isSearchMatch
-                          ? 'bg-surface border-2 border-amber-500 shadow-md z-10'
-                          : 'bg-surface border border-border-primary hover:border-accent hover:scale-110 shadow-sm'
-                      }`}
+                          ? 1.09
+                          : 1
+                      })`,
+                    }}
+                    className={`absolute w-16 h-16 sm:w-[74px] sm:h-[74px] rounded-2xl flex items-center justify-center transition-[box-shadow,border-color] duration-200 ${
+                      item.id === activeStageItem?.id
+                        ? 'bg-surface border-2 border-accent shadow-lg ring-4 ring-accent/25 z-20'
+                        : isCenterFocus
+                        ? 'bg-surface border-2 border-amber-600/80 shadow-md z-15'
+                        : isSearchMatch
+                        ? 'bg-surface border-2 border-amber-500 shadow-md z-10'
+                        : 'bg-surface border border-border-primary hover:border-accent shadow-sm'
+                    }`}
+                  >
+                    <span
+                      className={`w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center ${item.accentBg}`}
                     >
-                      <span
-                        className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center ${item.accentBg}`}
-                      >
-                        <Icon className={`w-6 h-6 sm:w-[26px] sm:h-[26px] ${item.iconColor}`} />
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+                      <Icon className={`w-7 h-7 sm:w-9 sm:h-9 ${item.iconColor}`} />
+                    </span>
+                  </button>
+                );
+              })}
 
-              {/* Curved Active Icon Title Label Directly Under the Top Apex */}
+              {/* Parabolic Vertex Active Icon Title Label */}
               {focusedDialItem && (
                 <button
                   type="button"
                   onPointerDown={(e) => e.stopPropagation()}
-                  onClick={focusedDialItem.action}
-                  className="absolute left-1/2 top-[134px] sm:top-[144px] -translate-x-1/2 z-20 text-center px-4 py-1.5 rounded-xl hover:bg-surface-muted/70 transition-colors group"
-                  title={`Open ${focusedDialItem.label}`}
+                  onClick={() => selectModuleForStage(focusedDialItem)}
+                  className="absolute left-1/2 top-[106px] sm:top-[112px] -translate-x-1/2 z-20 text-center px-4 py-1 rounded-xl hover:bg-surface-muted/70 transition-colors group"
+                  title={`Display ${focusedDialItem.label} in bottom stage`}
                 >
-                  <div className="font-heritage text-xl sm:text-2xl font-bold text-primary leading-tight group-hover:text-accent transition-colors">
+                  <div className="font-heritage text-lg sm:text-xl font-bold text-primary leading-tight group-hover:text-accent transition-colors">
                     {focusedDialItem.label}
                   </div>
-                  <div className="text-xs font-mono text-tertiary mt-0.5">
+                  <div className="text-[11px] font-mono text-tertiary">
                     {focusedDialItem.sectionIndex}. {focusedDialItem.sectionTitle}
                     {focusedDialItem.subLabel ? ` · ${focusedDialItem.subLabel}` : ''}
-                    <span className="ml-1.5 text-accent font-sans font-semibold">Open ↗</span>
+                    <span className="ml-1.5 text-accent font-sans font-semibold">
+                      {focusedDialItem.id === activeStageItem?.id ? 'Displayed ↓' : 'Show Below ↓'}
+                    </span>
                   </div>
                 </button>
               )}
 
               {/* CENTRAL VINTAGE TAPE-RECORDER KNURLED VOLUME CONTROL KNOB */}
-              <div className="absolute left-1/2 bottom-4 -translate-x-1/2 z-30 flex items-center gap-3 sm:gap-5">
+              <div className="absolute left-1/2 top-[160px] sm:top-[168px] -translate-x-1/2 z-30 flex items-center gap-3 sm:gap-5">
                 {/* Tactile Left Step Button */}
                 <button
                   type="button"
                   onPointerDown={(e) => e.stopPropagation()}
-                  onClick={() => setDialAngle((a) => a + 16)}
-                  className="w-11 h-11 rounded-full border border-border-primary bg-surface/95 text-secondary hover:text-primary hover:border-accent shadow-sm flex items-center justify-center transition-colors"
+                  onClick={() => animateDialTo(dialAngleRef.current + 16, false)}
+                  className="w-12 h-12 rounded-full border border-border-primary bg-surface/95 text-secondary hover:text-primary hover:border-accent shadow-sm flex items-center justify-center transition-colors"
                   title="Turn Volume Dial Left"
                   aria-label="Rotate volume dial counter-clockwise"
                 >
@@ -1027,7 +1122,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
                 <div className="relative flex items-center justify-center">
                   {/* Outer Fixed Brass Etched Bezel */}
-                  <div className="w-[196px] h-[196px] sm:w-[216px] sm:h-[216px] rounded-full border border-amber-700/40 dark:border-amber-400/35 bg-surface-muted/95 shadow-inner flex items-center justify-center">
+                  <div className="w-[180px] h-[180px] sm:w-[198px] sm:h-[198px] rounded-full border border-amber-700/40 dark:border-amber-400/35 bg-surface-muted/95 shadow-inner flex items-center justify-center">
                     {/* Fixed Top Notch Reference */}
                     <span
                       aria-hidden="true"
@@ -1046,22 +1141,20 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       onKeyDown={(e) => {
                         if (e.key === 'ArrowLeft') {
                           e.preventDefault();
-                          setDialAngle((a) => a + 12);
+                          animateDialTo(dialAngleRef.current + 12, false);
                         } else if (e.key === 'ArrowRight') {
                           e.preventDefault();
-                          setDialAngle((a) => a - 12);
+                          animateDialTo(dialAngleRef.current - 12, false);
                         } else if (e.key === 'Enter' && focusedDialItem) {
                           e.preventDefault();
-                          focusedDialItem.action();
+                          selectModuleForStage(focusedDialItem);
                         }
                       }}
                       onPointerDown={(e) => {
                         e.stopPropagation();
                         startKnobDrag(e);
                       }}
-                      className={`relative touch-none select-none w-[164px] h-[164px] sm:w-[182px] sm:h-[182px] rounded-full cursor-grab active:cursor-grabbing shadow-[0_14px_30px_-8px_rgba(22,30,49,0.48),inset_0_2px_4px_rgba(255,255,255,0.35)] border-2 border-amber-700/55 dark:border-amber-400/50 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-accent ${
-                        isDraggingDial ? '' : 'transition-transform duration-300 ease-out'
-                      }`}
+                      className="relative touch-none select-none w-[150px] h-[150px] sm:w-[168px] sm:h-[168px] rounded-full cursor-grab active:cursor-grabbing shadow-[0_14px_30px_-8px_rgba(22,30,49,0.48),inset_0_2px_4px_rgba(255,255,255,0.35)] border-2 border-amber-700/55 dark:border-amber-400/50 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-accent"
                       style={{
                         background:
                           'repeating-conic-gradient(from 0deg, #2A3650 0deg 4deg, #151E30 4deg 8deg)',
@@ -1070,7 +1163,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       title="Drag circularly, drag left/right, or scroll wheel to turn dial"
                     >
                       {/* Brushed Antique Brass Inner Cap (pointer-events-none so entire knob surface drags smoothly) */}
-                      <div className="pointer-events-none w-[126px] h-[126px] sm:w-[140px] sm:h-[140px] rounded-full bg-gradient-to-b from-[#FAF5EA] via-[#EDE1CA] to-[#D4BE96] dark:from-[#1E293B] dark:via-[#141C2B] dark:to-[#0B101B] border border-amber-700/45 shadow-[inset_0_2px_6px_rgba(255,255,255,0.55)] flex flex-col items-center justify-center relative">
+                      <div className="pointer-events-none w-[114px] h-[114px] sm:w-[128px] sm:h-[128px] rounded-full bg-gradient-to-b from-[#FAF5EA] via-[#EDE1CA] to-[#D4BE96] dark:from-[#1E293B] dark:via-[#141C2B] dark:to-[#0B101B] border border-amber-700/45 shadow-[inset_0_2px_6px_rgba(255,255,255,0.55)] flex flex-col items-center justify-center relative">
                         {/* Rotating Brass Volume Index Needle */}
                         <span
                           aria-hidden="true"
@@ -1099,8 +1192,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 <button
                   type="button"
                   onPointerDown={(e) => e.stopPropagation()}
-                  onClick={() => setDialAngle((a) => a - 16)}
-                  className="w-11 h-11 rounded-full border border-border-primary bg-surface/95 text-secondary hover:text-primary hover:border-accent shadow-sm flex items-center justify-center transition-colors"
+                  onClick={() => animateDialTo(dialAngleRef.current - 16, false)}
+                  className="w-12 h-12 rounded-full border border-border-primary bg-surface/95 text-secondary hover:text-primary hover:border-accent shadow-sm flex items-center justify-center transition-colors"
                   title="Turn Volume Dial Right"
                   aria-label="Rotate volume dial clockwise"
                 >
@@ -1114,8 +1207,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               <button
                 onClick={() => {
                   setSelectedSectionId(null);
-                  setActiveGroup('all');
-                  setDialAngle(0);
+                  animateDialTo(0, true);
                 }}
                 className={`whitespace-nowrap shrink-0 px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${
                   !selectedSectionId
@@ -1141,274 +1233,101 @@ export const Dashboard: React.FC<DashboardProps> = ({
             </div>
           </section>
 
-          {/* Compact Primary Actions & Flagship Trio */}
-          <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {[
-              {
-                title: 'Samvad Setu',
-                kicker: 'Real-Time Communications',
-                desc: 'Encrypted messaging, HD WebRTC video calls, SIP dialer, and intelligent moderation.',
-                icon: MessageSquareIcon,
-                bg: 'bg-emerald-500/12',
-                color: 'text-emerald-700 dark:text-emerald-400',
-                onClick: () => setActiveView('samvadSetu'),
-              },
-              {
-                title: 'Varta Samvad',
-                kicker: 'Multimodal Discourse',
-                desc: 'Context-aware reasoning, document intelligence, structured drafts, and prompt workflows.',
-                icon: SparklesIcon,
-                bg: 'bg-orange-500/12',
-                color: 'text-orange-600 dark:text-orange-400',
-                onClick: () => setActiveView('varta'),
-              },
-              {
-                title: 'Yantra Studio',
-                kicker: 'Autonomous Workflows',
-                desc: 'Build, test, and orchestrate specialized digital assistants for enterprise operations.',
-                icon: RobotIcon,
-                bg: 'bg-indigo-500/12',
-                color: 'text-indigo-700 dark:text-indigo-400',
-                onClick: () => setActiveView('agentStudio'),
-              },
-            ].map((pillar) => {
-              const Icon = pillar.icon;
-              return (
-                <button
-                  key={pillar.title}
-                  onClick={pillar.onClick}
-                  className="heritage-card rounded-2xl p-5 text-left flex flex-col justify-between group"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <span
-                      className={`w-12 h-12 rounded-xl border border-border-primary flex items-center justify-center shrink-0 ${pillar.bg}`}
-                    >
-                      <Icon className={`w-6 h-6 ${pillar.color}`} />
-                    </span>
-                    <span className="text-[11px] font-mono text-tertiary group-hover:text-accent transition-colors">
-                      Open ↗
-                    </span>
-                  </div>
-                  <div className="mt-4">
-                    <div className="text-[11px] font-medium text-tertiary">{pillar.kicker}</div>
-                    <div className="font-heritage text-xl font-bold text-primary mt-0.5">
-                      {pillar.title}
-                    </div>
-                    <p className="text-xs text-secondary mt-1.5 leading-relaxed">{pillar.desc}</p>
-                  </div>
-                </button>
-              );
-            })}
-          </section>
-
-          {/* Filter Tabs & View Mode Toolbar for Complete Directory Below */}
-          <section className="flex flex-wrap items-center justify-between gap-3 border-b border-border-primary pb-3">
-            <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-surface border border-border-primary">
-              {(
-                [
-                  { id: 'all', label: 'All' },
-                  { id: 'ai', label: 'Bodhi AI' },
-                  { id: 'enterprise', label: 'Samrajya' },
-                  { id: 'labs', label: 'Navachar Labs' },
-                  { id: 'media', label: 'Kala & Media' },
-                  { id: 'dev', label: 'Shilpa & APIs' },
-                ] as const
-              ).map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => {
-                    setActiveGroup(tab.id);
-                    setSelectedSectionId(null);
-                  }}
-                  className={`whitespace-nowrap shrink-0 px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${
-                    activeGroup === tab.id && !selectedSectionId
-                      ? 'bg-accent text-white'
-                      : 'text-secondary hover:text-primary'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex items-center gap-3">
-              <span className="text-xs font-mono tabular-nums text-tertiary hidden sm:inline">
-                {visibleItemsCount} shown
-              </span>
-              <div className="inline-flex p-1 rounded-lg bg-surface border border-border-primary">
-                <button
-                  onClick={() => setViewMode('grid')}
-                  className={`whitespace-nowrap px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
-                    viewMode === 'grid'
-                      ? 'bg-hover-subtle text-primary font-semibold'
-                      : 'text-secondary hover:text-primary'
-                  }`}
-                >
-                  Grid
-                </button>
-                <button
-                  onClick={() => setViewMode('list')}
-                  className={`whitespace-nowrap px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
-                    viewMode === 'list'
-                      ? 'bg-hover-subtle text-primary font-semibold'
-                      : 'text-secondary hover:text-primary'
-                  }`}
-                >
-                  List
-                </button>
-              </div>
-            </div>
-          </section>
-
-          {/* Categorized Swadeshi Module Directory */}
-          {visibleSections.length === 0 ? (
-            <div className="rounded-2xl border border-border-primary bg-surface p-10 text-center space-y-3">
-              <div className="font-heritage text-xl font-bold text-primary">
-                No matching modules found
-              </div>
-              <p className="text-xs text-secondary max-w-md mx-auto">
-                No tools matched &ldquo;{searchQuery}&rdquo;. Reset filters or ask Varta Samvad
-                directly.
-              </p>
-              <div className="flex items-center justify-center gap-2 pt-1">
-                <button
-                  onClick={() => {
-                    setSearchQuery('');
-                    setActiveGroup('all');
-                    setSelectedSectionId(null);
-                  }}
-                  className="px-3.5 py-2 rounded-lg border border-border-primary bg-surface text-xs font-semibold text-primary hover:bg-hover-subtle"
-                >
-                  Reset Filters
-                </button>
-                <button
-                  onClick={() => {
-                    setInitialPrompt(searchQuery);
-                    setActiveView('varta');
-                  }}
-                  className="px-3.5 py-2 rounded-lg heritage-cta text-xs font-semibold"
-                >
-                  Ask Varta Samvad
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-8">
-              {visibleSections.map((section) => (
-                <section key={section.id} id={section.id} className="space-y-3.5">
-                  <div className="flex items-center justify-between border-b border-border-primary pb-2">
-                    <div className="flex items-center gap-2">
-                      <KamalDividerIcon />
-                      <h2 className="font-heritage text-xl sm:text-[22px] font-bold text-primary">
-                        {section.index}. {section.title}
-                      </h2>
-                    </div>
-                    <span className="text-xs font-mono tabular-nums text-tertiary">
-                      {section.items.length} modules
-                    </span>
-                  </div>
-
-                  <div
-                    className={
-                      viewMode === 'grid'
-                        ? 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3'
-                        : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2'
-                    }
+          {/* FULL-VIEW BOTTOM MODULE DISPLAY STAGE DIRECTLY BELOW THE VOLUME CONTROL BUTTON */}
+          {activeStageItem && renderModuleView && (
+            <section
+              ref={moduleStageRef}
+              aria-label={`Selected Module: ${activeStageItem.label}`}
+              className="w-full relative rounded-2xl border border-border-primary bg-surface shadow-sm overflow-hidden flex flex-col"
+            >
+              {/* Heritage Stage Header Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b border-border-primary bg-surface-muted/60">
+                <div className="flex items-center gap-3 min-w-0">
+                  <span
+                    className={`w-12 h-12 rounded-xl border border-border-primary flex items-center justify-center shrink-0 ${activeStageItem.accentBg}`}
                   >
-                    {section.items.map((item) => {
-                      const Icon = item.icon;
-                      if (viewMode === 'list') {
-                        return (
-                          <button
-                            key={item.id}
-                            onClick={item.action}
-                            className="heritage-card rounded-lg px-3.5 py-2.5 flex items-center justify-between gap-3 text-left group"
-                          >
-                            <div className="flex items-center gap-3 min-w-0">
-                              <span
-                                className={`w-10 h-10 rounded-xl border border-border-primary flex items-center justify-center shrink-0 ${item.accentBg}`}
-                              >
-                                <Icon className={`w-5 h-5 ${item.iconColor}`} />
-                              </span>
-                              <div className="min-w-0">
-                                <div className="text-xs font-semibold text-primary truncate">
-                                  {item.label}
-                                </div>
-                                <div className="text-[11px] text-tertiary truncate">
-                                  {item.subLabel || section.title}
-                                </div>
-                              </div>
-                            </div>
-                            <span className="text-xs text-tertiary opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-                              ↗
-                            </span>
-                          </button>
-                        );
-                      }
-
-                      return (
-                        <button
-                          key={item.id}
-                          onClick={item.action}
-                          className="heritage-card rounded-xl p-4 flex flex-col items-start justify-between min-h-[120px] text-left group"
-                        >
-                          <div className="w-full flex items-start justify-between">
-                            <span
-                              className={`w-11 h-11 rounded-xl border border-border-primary flex items-center justify-center transition-transform duration-150 group-hover:scale-105 ${item.accentBg}`}
-                            >
-                              <Icon className={`w-6 h-6 ${item.iconColor}`} />
-                            </span>
-                            <span className="text-[11px] font-mono text-tertiary opacity-0 group-hover:opacity-100 group-hover:text-accent transition-all">
-                              Open ↗
-                            </span>
-                          </div>
-
-                          <div className="mt-4 w-full">
-                            <div className="text-[13px] font-semibold text-primary truncate">
-                              {item.label}
-                            </div>
-                            <div className="text-[11px] text-tertiary truncate mt-0.5">
-                              {item.subLabel || section.title}
-                            </div>
-                          </div>
-                        </button>
-                      );
-                    })}
+                    <activeStageItem.icon className={`w-7 h-7 ${activeStageItem.iconColor}`} />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[11px] font-mono text-tertiary">
+                        {activeStageItem.sectionIndex}. {activeStageItem.sectionTitle}
+                      </span>
+                      {activeStageItem.subLabel && (
+                        <>
+                          <span className="text-tertiary" aria-hidden="true">·</span>
+                          <span className="text-[11px] text-secondary truncate">
+                            {activeStageItem.subLabel}
+                          </span>
+                        </>
+                      )}
+                    </div>
+                    <h2 className="font-heritage text-xl sm:text-2xl font-bold text-primary leading-tight truncate">
+                      {activeStageItem.label}
+                    </h2>
                   </div>
-                </section>
-              ))}
-            </div>
-          )}
+                </div>
 
-          {/* Quiet Heritage Footer */}
-          <footer className="pt-8 pb-4 border-t border-border-primary flex flex-wrap items-center justify-between gap-4 text-xs text-tertiary">
-            <div className="flex items-center gap-2">
-              <KamalDividerIcon />
-              <span className="font-heritage text-sm font-bold text-primary">Bharatcloudai</span>
-              <span aria-hidden="true">·</span>
-              <span>Innovate · Empower · Transform</span>
-            </div>
-            <div className="flex items-center gap-5">
-              <button
-                onClick={() => setActiveView('samvadSetu')}
-                className="hover:text-primary transition-colors"
+                <div className="flex flex-wrap items-center gap-2">
+                  {focusedDialItem && focusedDialItem.id !== activeStageItem.id && (
+                    <button
+                      type="button"
+                      onClick={() => selectModuleForStage(focusedDialItem, false)}
+                      className="whitespace-nowrap shrink-0 px-3 py-1.5 rounded-lg border border-accent/40 bg-accent-light text-accent text-xs font-semibold hover:bg-accent hover:text-white transition-colors"
+                    >
+                      Load {focusedDialItem.label} ↓
+                    </button>
+                  )}
+
+                  <div className="inline-flex items-center rounded-lg border border-border-primary bg-bg-app p-0.5">
+                    <button
+                      type="button"
+                      onClick={() => stepStageModule(-1)}
+                      className="p-1.5 rounded-md text-secondary hover:text-primary hover:bg-surface transition-colors"
+                      title="Previous Module"
+                      aria-label="Display previous module"
+                    >
+                      <ArrowLeftIcon className="w-4 h-4" />
+                    </button>
+                    <span className="px-2 text-[11px] font-mono tabular-nums text-tertiary">
+                      {activeStageItem.globalIndex + 1} / {totalToolsCount}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => stepStageModule(1)}
+                      className="p-1.5 rounded-md text-secondary hover:text-primary hover:bg-surface transition-colors"
+                      title="Next Module"
+                      aria-label="Display next module"
+                    >
+                      <ArrowLeftIcon className="w-4 h-4 rotate-180" />
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={activeStageItem.action}
+                    className="whitespace-nowrap shrink-0 px-3.5 py-1.5 rounded-lg heritage-cta text-xs font-semibold"
+                  >
+                    Full Screen ↗
+                  </button>
+                </div>
+              </div>
+
+              {/* Full-View Live Rendered Module Workspace */}
+              <div
+                key={activeStageItem.id}
+                className="w-full min-h-[calc(100vh-110px)] h-[calc(100vh-92px)] flex flex-col overflow-y-auto bg-bg-app relative"
               >
-                Samvad Setu
-              </button>
-              <button
-                onClick={() => setActiveView('devTools')}
-                className="hover:text-primary transition-colors"
-              >
-                Shilpa Workbench
-              </button>
-              <button
-                onClick={() => setActiveView('agentStudio')}
-                className="hover:text-primary transition-colors"
-              >
-                Yantra Studio
-              </button>
-            </div>
-          </footer>
+                {renderModuleView(
+                  activeStageItem.view || 'productDemo',
+                  activeStageItem.product,
+                  () => {
+                    scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+                  }
+                )}
+              </div>
+            </section>
+          )}
         </div>
       </div>
     </div>

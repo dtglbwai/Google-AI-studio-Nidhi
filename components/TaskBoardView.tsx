@@ -254,24 +254,39 @@ const AddProjectModal: React.FC<{
 };
 
 export const TaskBoardView: React.FC = () => {
-    const [planner, setPlanner] = useState<PlannerState>(INITIAL_TASKS);
+    const [planner, setPlanner] = useState<PlannerState>(() => {
+        try {
+            const saved = localStorage.getItem('bharatcloud_taskboard_v1');
+            if (saved) return JSON.parse(saved);
+        } catch {
+            // ignore
+        }
+        return INITIAL_TASKS;
+    });
     const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
     const [isProjectModalOpen, setIsProjectModalOpen] = useState(false);
     const [activeModalContext, setActiveModalContext] = useState<{ type: 'waiting' | 'day', date?: string } | null>(null);
-    const [dates, setDates] = useState<string[]>([]);
+    const [dayOffset, setDayOffset] = useState(0);
+    const [pendingDelete, setPendingDelete] = useState<{ taskId: string; listType: 'waiting' | 'day'; dateKey?: string } | null>(null);
 
     useEffect(() => {
-        const arr = [];
+        try {
+            localStorage.setItem('bharatcloud_taskboard_v1', JSON.stringify(planner));
+        } catch {
+            // ignore
+        }
+    }, [planner]);
+
+    const dates = useMemo(() => {
+        const arr: string[] = [];
         const today = new Date();
-        // Generate current week (Mon-Sun or starting today)
-        // Let's start from today for 5 days
         for (let i = 0; i < 5; i++) {
             const d = new Date(today);
-            d.setDate(today.getDate() + i);
+            d.setDate(today.getDate() + dayOffset + i);
             arr.push(d.toISOString().split('T')[0]);
         }
-        setDates(arr);
-    }, []);
+        return arr;
+    }, [dayOffset]);
 
     // --- Actions ---
 
@@ -322,16 +337,22 @@ export const TaskBoardView: React.FC = () => {
     };
 
     const deleteTask = (taskId: string, listType: 'waiting' | 'day', dateKey?: string) => {
-        if(!window.confirm("Delete this task?")) return;
+        setPendingDelete({ taskId, listType, dateKey });
+    };
+
+    const confirmDeleteTask = () => {
+        if (!pendingDelete) return;
+        const { taskId, listType, dateKey } = pendingDelete;
         setPlanner(prev => {
             const next = { ...prev };
             if (listType === 'waiting') {
                 next.waitingList = next.waitingList.filter(t => t.id !== taskId);
             } else if (dateKey) {
-                next.dailyTasks[dateKey] = next.dailyTasks[dateKey].filter(t => t.id !== taskId);
+                next.dailyTasks[dateKey] = (next.dailyTasks[dateKey] || []).filter(t => t.id !== taskId);
             }
             return next;
         });
+        setPendingDelete(null);
     };
 
     // --- Drag and Drop Logic ---
@@ -556,11 +577,15 @@ export const TaskBoardView: React.FC = () => {
                         })}
                         
                         {/* Add Next Days Hint */}
-                        <div className="w-16 flex items-center justify-center opacity-30 hover:opacity-100 transition-opacity cursor-pointer">
+                        <button
+                            onClick={() => setDayOffset(prev => prev + 5)}
+                            title="Next 5 Days"
+                            className="w-16 flex items-center justify-center opacity-60 hover:opacity-100 transition-opacity cursor-pointer"
+                        >
                             <div className="w-10 h-10 rounded-full bg-surface border border-border-primary flex items-center justify-center shadow-md">
                                 <ChevronRightIcon className="w-5 h-5 text-secondary" />
                             </div>
-                        </div>
+                        </button>
                     </div>
                 </div>
             </main>
@@ -579,6 +604,19 @@ export const TaskBoardView: React.FC = () => {
                 onClose={() => setIsProjectModalOpen(false)}
                 onSave={handleAddProject}
             />
+
+            {pendingDelete && (
+                <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setPendingDelete(null)}>
+                    <div className="bg-surface border border-border-primary rounded-2xl p-6 max-w-sm w-full space-y-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                        <h3 className="text-lg font-bold text-primary">Delete Task?</h3>
+                        <p className="text-sm text-secondary">Are you sure you want to remove this task from your board?</p>
+                        <div className="flex justify-end gap-2">
+                            <button onClick={() => setPendingDelete(null)} className="px-4 py-2 text-sm font-semibold rounded-lg bg-app text-secondary">Cancel</button>
+                            <button onClick={confirmDeleteTask} className="px-4 py-2 text-sm font-semibold rounded-lg bg-red-600 text-white hover:bg-red-700">Delete</button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

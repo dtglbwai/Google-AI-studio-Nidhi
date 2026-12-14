@@ -1,13 +1,10 @@
-
 import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { 
-  ArrowLeftIcon, TerminalIcon, ServerIcon, 
-  CpuIcon, NetworkIcon, ActivityIcon,
-  SearchIcon, BoxIcon, ExternalLinkIcon,
-  PlayIcon, DownloadIcon, CheckCircleIcon,
-  ShieldIcon, ZapIcon
+import { motion } from 'motion/react';
+import {
+  ArrowLeftIcon, TerminalIcon, ServerIcon,
+  CpuIcon, NetworkIcon, DownloadIcon
 } from './icons';
+import { lookupDnsRecords } from '../services/geminiService';
 
 interface CommandOutput {
   type: 'cmd' | 'resp' | 'error' | 'success';
@@ -15,23 +12,28 @@ interface CommandOutput {
 }
 
 export const WebVMView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
+  const [fs, setFs] = useState<Record<string, string>>({
+    'README.txt': 'BharatCloud Browser Sandbox VM\nRun "js 2 + 2", "dns github.com", "ls", "cat README.txt", or "touch notes.md".',
+    'env.json': '{"runtime":"browser-sandbox","arch":"x86_64-emulated","node":"20.x"}',
+  });
   const [terminalHistory, setTerminalHistory] = useState<CommandOutput[]>([
-    { type: 'resp', text: 'BharatCloud Cloud-Kernel v5.0.4-LTS (X86_64)' },
-    { type: 'resp', text: 'Initializing virtual environment... OK' },
-    { type: 'resp', text: 'Tailscale bridge active: 100.64.0.5' },
-    { type: 'resp', text: 'Type "help" for a list of available commands.' }
+    { type: 'resp', text: 'BharatCloud Interactive WebVM Shell v2.0' },
+    { type: 'resp', text: 'In-memory filesystem + JS evaluator + Live DNS bridge mounted.' },
+    { type: 'resp', text: 'Type "help" for available commands.' },
   ]);
   const [currentInput, setCurrentInput] = useState('');
   const [uptime, setUptime] = useState('00:00:00');
-  const [cpuUsage, setCpuUsage] = useState(12);
-  const [memUsage, setMemUsage] = useState(450); // MB
+  const [tailscaleConnected, setTailscaleConnected] = useState(true);
   const terminalRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const start = Date.now();
     const timer = setInterval(() => {
-      const now = new Date();
-      setUptime(now.toLocaleTimeString('en-GB', { hour12: false }));
-      setCpuUsage(prev => Math.max(5, Math.min(95, prev + (Math.random() * 10 - 5))));
+      const secs = Math.floor((Date.now() - start) / 1000);
+      const h = String(Math.floor(secs / 3600)).padStart(2, '0');
+      const m = String(Math.floor((secs % 3600) / 60)).padStart(2, '0');
+      const s = String(secs % 60).padStart(2, '0');
+      setUptime(`${h}:${m}:${s}`);
     }, 1000);
     return () => clearInterval(timer);
   }, []);
@@ -42,277 +44,268 @@ export const WebVMView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
     }
   }, [terminalHistory]);
 
-  const handleCommand = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!currentInput.trim()) return;
+  const runCommandText = async (rawInput: string) => {
+    const trimmed = rawInput.trim();
+    if (!trimmed) return;
 
-    const cmd = currentInput.toLowerCase().trim();
-    const newHistory: CommandOutput[] = [...terminalHistory, { type: 'cmd', text: `root@bharatcloud:~$ ${currentInput}` }];
+    const parts = trimmed.split(/\s+/);
+    const cmd = parts[0].toLowerCase();
+    const rest = trimmed.slice(parts[0].length).trim();
 
-    switch (cmd) {
-      case 'help':
-        newHistory.push({ type: 'resp', text: 'Available commands: ls, whoami, uname, clear, ifconfig, top, exit, version' });
-        break;
-      case 'ls':
-        newHistory.push({ type: 'resp', text: 'bin  dev  etc  home  lib  mnt  opt  proc  root  run  sbin  tmp  usr  var' });
-        break;
-      case 'whoami':
-        newHistory.push({ type: 'resp', text: 'root' });
-        break;
-      case 'uname':
-        newHistory.push({ type: 'resp', text: 'Linux bharatcloud 5.0.4-LTS #1 x86_64 GNU/Linux' });
-        break;
-      case 'clear':
-        setTerminalHistory([]);
-        setCurrentInput('');
-        return;
-      case 'ifconfig':
-        newHistory.push({ type: 'resp', text: 'eth0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500' });
-        newHistory.push({ type: 'resp', text: '      inet 10.0.2.15  netmask 255.255.255.0  broadcast 10.0.2.255' });
-        newHistory.push({ type: 'resp', text: 'tailscale0: inet 100.64.0.5  netmask 255.255.255.255' });
-        break;
-      case 'top':
-        newHistory.push({ type: 'resp', text: 'Tasks: 42 total, 1 running, 41 sleeping, 0 stopped' });
-        newHistory.push({ type: 'resp', text: `CPU: ${cpuUsage.toFixed(1)}% user, 0.4% sys, 0.0% nic, 82.2% idle` });
-        break;
-      case 'version':
-        newHistory.push({ type: 'resp', text: 'BharatCloud WebVM Engine v1.2.0-stable' });
-        break;
-      default:
-        newHistory.push({ type: 'error', text: `-bash: ${cmd}: command not found` });
+    const push = (...entries: CommandOutput[]) =>
+      setTerminalHistory((prev) => [...prev, { type: 'cmd', text: `root@bharatcloud:~$ ${trimmed}` }, ...entries]);
+
+    if (cmd === 'clear') {
+      setTerminalHistory([]);
+      return;
     }
 
-    setTerminalHistory(newHistory);
+    if (cmd === 'help') {
+      push({
+        type: 'resp',
+        text: 'Commands: ls | cat <file> | touch <file> | write <file> <text> | rm <file> | js <expr> | dns <domain> | whoami | date | uname | clear',
+      });
+      return;
+    }
+
+    if (cmd === 'ls') {
+      push({ type: 'resp', text: Object.keys(fs).join('   ') || '(empty)' });
+      return;
+    }
+
+    if (cmd === 'cat') {
+      if (!rest || !(rest in fs)) {
+        push({ type: 'error', text: `cat: ${rest || '(missing file)'}: No such file` });
+      } else {
+        push({ type: 'resp', text: fs[rest] });
+      }
+      return;
+    }
+
+    if (cmd === 'touch' && rest) {
+      setFs((prev) => ({ ...prev, [rest]: prev[rest] ?? '' }));
+      push({ type: 'success', text: `Created ${rest}` });
+      return;
+    }
+
+    if (cmd === 'write') {
+      const [fname, ...contentParts] = rest.split(/\s+/);
+      if (!fname) {
+        push({ type: 'error', text: 'Usage: write <filename> <content>' });
+      } else {
+        setFs((prev) => ({ ...prev, [fname]: contentParts.join(' ') }));
+        push({ type: 'success', text: `Wrote ${contentParts.join(' ').length} bytes to ${fname}` });
+      }
+      return;
+    }
+
+    if (cmd === 'rm' && rest) {
+      if (!(rest in fs)) {
+        push({ type: 'error', text: `rm: ${rest}: No such file` });
+      } else {
+        setFs((prev) => {
+          const next = { ...prev };
+          delete next[rest];
+          return next;
+        });
+        push({ type: 'success', text: `Removed ${rest}` });
+      }
+      return;
+    }
+
+    if (cmd === 'js' || cmd === 'calc') {
+      try {
+        // Pure expression sandbox evaluation
+        const fn = new Function(`"use strict"; return (${rest});`);
+        const val = fn();
+        push({ type: 'success', text: typeof val === 'object' ? JSON.stringify(val, null, 2) : String(val) });
+      } catch (err) {
+        push({ type: 'error', text: `Eval Error: ${err instanceof Error ? err.message : String(err)}` });
+      }
+      return;
+    }
+
+    if (cmd === 'dns' && rest) {
+      try {
+        const res = await lookupDnsRecords(rest);
+        push({ type: 'success', text: JSON.stringify(res.records, null, 2) });
+      } catch (err) {
+        push({ type: 'error', text: err instanceof Error ? err.message : 'DNS lookup failed' });
+      }
+      return;
+    }
+
+    if (cmd === 'whoami') {
+      push({ type: 'resp', text: 'root (bharatcloud-sandbox)' });
+      return;
+    }
+
+    if (cmd === 'date') {
+      push({ type: 'resp', text: new Date().toString() });
+      return;
+    }
+
+    if (cmd === 'uname') {
+      push({ type: 'resp', text: 'Linux bharatcloud-webvm 6.1-wasm x86_64 GNU/Linux' });
+      return;
+    }
+
+    push({ type: 'error', text: `-bash: ${cmd}: command not found (try "help")` });
+  };
+
+  const handleCommand = (e: React.FormEvent) => {
+    e.preventDefault();
+    const val = currentInput;
     setCurrentInput('');
+    runCommandText(val);
+  };
+
+  const downloadSessionLog = () => {
+    const content = terminalHistory.map((h) => h.text).join('\n');
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'webvm-session.log';
+    link.click();
+    URL.revokeObjectURL(link.href);
   };
 
   return (
-    <div className="min-h-screen bg-[#050508] text-white pt-24 pb-12 px-6 relative overflow-hidden font-sans">
-      {/* Background Cyber Glow */}
-      <div className="fixed inset-0 pointer-events-none -z-10">
-        <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-emerald-500/5 blur-[150px] rounded-full translate-x-1/2 -translate-y-1/2"></div>
-        <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-blue-500/5 blur-[150px] rounded-full -translate-x-1/2 translate-y-1/2"></div>
-      </div>
-
-      <div className="max-w-7xl mx-auto relative z-10">
-        {/* Header */}
-        <header className="flex flex-col md:flex-row items-center justify-between mb-12 gap-8">
-          <div className="flex items-center gap-6 text-center md:text-left">
-            <button 
-              onClick={onBack}
-              className="p-4 bg-white/5 rounded-2xl hover:bg-white/10 transition-all border border-white/10 group backdrop-blur-3xl"
-            >
-              <ArrowLeftIcon className="w-6 h-6 group-hover:-translate-x-1 transition-transform" />
+    <div className="min-h-screen bg-[#050508] text-white pt-10 pb-12 px-6 relative overflow-hidden font-sans">
+      <div className="max-w-7xl mx-auto relative z-10 space-y-8">
+        <header className="flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="flex items-center gap-5">
+            <button onClick={onBack} className="p-3.5 bg-white/5 rounded-2xl hover:bg-white/10 border border-white/10">
+              <ArrowLeftIcon className="w-6 h-6" />
             </button>
             <div>
-              <div className="flex items-center gap-4 justify-center md:justify-start">
-                 <h1 className="text-4xl font-black italic tracking-tighter uppercase text-white flex items-center gap-3">
-                   WEB VM
-                   <TerminalIcon className="w-8 h-8 text-emerald-400" />
-                 </h1>
-                 <div className="px-3 py-1 bg-emerald-400/20 rounded-full border border-emerald-400/30 text-[10px] font-black uppercase text-emerald-400 tracking-widest leading-none">X86_64</div>
+              <div className="flex items-center gap-3">
+                <h1 className="text-3xl font-black italic tracking-tighter uppercase flex items-center gap-3">
+                  WEB VM <TerminalIcon className="w-7 h-7 text-emerald-400" />
+                </h1>
+                <span className="px-3 py-1 bg-emerald-400/20 rounded-full border border-emerald-400/30 text-[10px] font-black uppercase text-emerald-400">
+                  Interactive Sandbox
+                </span>
               </div>
-              <span className="text-[11px] font-medium text-slate-500 uppercase tracking-[0.5em] mt-2 block">Client-Side Virtualized Cloud Kernel</span>
+              <p className="text-xs text-slate-400 uppercase tracking-[0.25em] mt-1">Virtual Filesystem, JS Eval & Live DNS Shell</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-6 p-2 bg-white/5 border border-white/10 rounded-2xl backdrop-blur-xl">
-             <div className="flex items-center gap-3 px-6 py-2 border-r border-white/10">
-                <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></div>
-                <div>
-                   <div className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-0.5">Instance</div>
-                   <div className="text-[10px] font-black uppercase text-white tracking-widest">LIVE_KERNEL_PROD</div>
-                </div>
-             </div>
-             <div className="px-6 py-2 hidden sm:block">
-                <div className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-0.5">Architecture</div>
-                <span className="text-[10px] font-black uppercase text-white tracking-widest">JIT-WASM (WebVM)</span>
-             </div>
-          </div>
+          <button
+            onClick={downloadSessionLog}
+            className="px-5 py-2.5 bg-white/10 hover:bg-white/20 border border-white/15 rounded-xl text-xs font-bold flex items-center gap-2"
+          >
+            <DownloadIcon className="w-4 h-4 text-emerald-400" />
+            Download Console Log
+          </button>
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-           {/* Terminal Section */}
-           <div className="lg:col-span-8 flex flex-col">
-              <div className="bg-[#0c0c0f] border border-white/10 rounded-[2.5rem] overflow-hidden shadow-2xl flex flex-col flex-grow">
-                 {/* Terminal Header */}
-                 <div className="p-6 bg-white/5 border-b border-white/10 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                       <div className="flex gap-1.5 mr-4">
-                          <div className="w-3 h-3 rounded-full bg-rose-500/30 border border-rose-500/50"></div>
-                          <div className="w-3 h-3 rounded-full bg-amber-500/30 border border-amber-500/50"></div>
-                          <div className="w-3 h-3 rounded-full bg-emerald-500/30 border border-emerald-500/50"></div>
-                       </div>
-                       <TerminalIcon className="w-4 h-4 text-emerald-400" />
-                       <span className="text-[10px] font-black text-white italic uppercase tracking-widest">root@bharatcloud: ~</span>
-                    </div>
-                    <div className="flex items-center gap-4">
-                       <span className="text-[9px] font-black text-slate-600 uppercase tracking-widest">WASM Thread: 01</span>
-                       <BoxIcon className="w-4 h-4 text-slate-600" />
-                    </div>
-                 </div>
-
-                 {/* Console Output */}
-                 <div 
-                   ref={terminalRef}
-                   className="flex-grow p-10 font-mono text-sm leading-relaxed overflow-y-auto no-scrollbar min-h-[400px] max-h-[600px]"
-                 >
-                    {terminalHistory.map((line, i) => (
-                      <div key={i} className={`mb-2 ${
-                        line.type === 'cmd' ? 'text-white' :
-                        line.type === 'error' ? 'text-rose-400' :
-                        line.type === 'success' ? 'text-emerald-400' :
-                        'text-emerald-400/80'
-                      }`}>
-                         {line.text}
-                      </div>
-                    ))}
-                    <form onSubmit={handleCommand} className="flex items-center gap-3 mt-4">
-                       <span className="text-emerald-400 font-bold">root@bharatcloud:~$</span>
-                       <input 
-                         type="text"
-                         value={currentInput}
-                         onChange={(e) => setCurrentInput(e.target.value)}
-                         autoFocus
-                         className="flex-grow bg-transparent border-none outline-none ring-0 p-0 text-white font-mono placeholder:text-slate-800"
-                         placeholder="_"
-                       />
-                    </form>
-                 </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div className="lg:col-span-8 flex flex-col gap-4">
+            <div className="bg-[#0c0c0f] border border-white/10 rounded-3xl overflow-hidden shadow-2xl flex flex-col">
+              <div className="px-6 py-4 bg-white/5 border-b border-white/10 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <TerminalIcon className="w-4 h-4 text-emerald-400" />
+                  <span className="text-xs font-bold text-white uppercase tracking-wider">root@bharatcloud: ~</span>
+                </div>
+                <span className="text-[10px] font-mono text-emerald-400">Uptime: {uptime}</span>
               </div>
 
-              {/* Quick Action Bar */}
-              <div className="mt-8 flex flex-wrap gap-4">
-                 {['ls -la', 'top', 'ifconfig', 'whoami', 'uname -a'].map(cmd => (
-                   <button 
-                     key={cmd}
-                     onClick={() => {
-                        setCurrentInput(cmd);
-                        // Trigger synthetic submit
-                        const event = new Event('submit', { cancelable: true }) as any;
-                        handleCommand(event);
-                     }}
-                     className="px-6 py-3 bg-white/5 border border-white/5 rounded-2xl text-[9px] font-black uppercase tracking-widest text-slate-400 hover:text-emerald-400 hover:bg-emerald-400/5 hover:border-emerald-400/20 transition-all"
-                   >
-                     {cmd}
-                   </button>
-                 ))}
+              <div ref={terminalRef} className="p-6 font-mono text-xs leading-relaxed overflow-y-auto min-h-[380px] max-h-[480px] space-y-2">
+                {terminalHistory.map((line, i) => (
+                  <pre
+                    key={i}
+                    className={`whitespace-pre-wrap break-all ${
+                      line.type === 'cmd' ? 'text-white font-bold' :
+                      line.type === 'error' ? 'text-rose-400' :
+                      line.type === 'success' ? 'text-emerald-300' : 'text-slate-300'
+                    }`}
+                  >
+                    {line.text}
+                  </pre>
+                ))}
+                <form onSubmit={handleCommand} className="flex items-center gap-3 pt-2">
+                  <span className="text-emerald-400 font-bold shrink-0">root@bharatcloud:~$</span>
+                  <input
+                    type="text"
+                    value={currentInput}
+                    onChange={(e) => setCurrentInput(e.target.value)}
+                    autoFocus
+                    className="flex-grow bg-transparent border-none outline-none text-white font-mono"
+                    placeholder='Try "ls", "cat README.txt", "js Math.pow(2,10)", or "dns example.com"'
+                  />
+                </form>
               </div>
-           </div>
+            </div>
 
-           {/* Dashboard / Sidebar */}
-           <div className="lg:col-span-4 space-y-8">
-              {/* System Metrics */}
-              <div className="bg-white/5 border border-white/10 rounded-[2.5rem] p-10 backdrop-blur-xl">
-                 <div className="flex items-center justify-between mb-8">
-                    <div className="flex items-center gap-3">
-                       <CpuIcon className="w-5 h-5 text-emerald-400" />
-                       <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Kernel Monitor</h3>
-                    </div>
-                    <ActivityIcon className="w-5 h-5 text-emerald-400/30" />
-                 </div>
+            <div className="flex flex-wrap gap-2.5">
+              {['ls', 'cat README.txt', 'js Math.sqrt(144) * 3', 'dns github.com', 'uname'].map((cmd) => (
+                <button
+                  key={cmd}
+                  onClick={() => runCommandText(cmd)}
+                  className="px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-[11px] font-mono text-slate-300 hover:text-emerald-400 hover:border-emerald-400/30 transition-all"
+                >
+                  {cmd}
+                </button>
+              ))}
+            </div>
+          </div>
 
-                 <div className="space-y-8">
-                    <div>
-                       <div className="flex justify-between items-end mb-3">
-                          <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">CPU LOAD</span>
-                          <span className="text-xl font-black text-white italic tracking-tighter">{cpuUsage.toFixed(1)}%</span>
-                       </div>
-                       <div className="h-2 bg-white/5 rounded-full overflow-hidden">
-                          <motion.div 
-                            className="h-full bg-emerald-400"
-                            initial={{ width: 0 }}
-                            animate={{ width: `${cpuUsage}%` }}
-                          />
-                       </div>
-                    </div>
-
-                    <div>
-                       <div className="flex justify-between items-end mb-3">
-                          <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">MEMORY ALLOCATION</span>
-                          <span className="text-xl font-black text-white italic tracking-tighter">{memUsage} MB</span>
-                       </div>
-                       <div className="h-2 bg-white/5 rounded-full overflow-hidden">
-                          <motion.div 
-                            className="h-full bg-blue-500"
-                            initial={{ width: 0 }}
-                            animate={{ width: '45%' }}
-                          />
-                       </div>
-                    </div>
-
-                    <div className="pt-8 border-t border-white/5 grid grid-cols-2 gap-6">
-                       <div>
-                          <div className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1">UPTIME</div>
-                          <div className="text-lg font-black text-white italic tracking-tighter tabular-nums">{uptime}</div>
-                       </div>
-                       <div>
-                          <div className="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1">THREADS</div>
-                          <div className="text-lg font-black text-white italic tracking-tighter">04 ACTIVE</div>
-                       </div>
-                    </div>
-                 </div>
+          <div className="lg:col-span-4 space-y-6">
+            <div className="bg-white/5 border border-white/10 rounded-3xl p-6 space-y-4">
+              <div className="flex items-center gap-2 text-xs font-black uppercase text-slate-400 tracking-wider">
+                <CpuIcon className="w-4 h-4 text-emerald-400" />
+                Mounted Filesystem ({Object.keys(fs).length} files)
               </div>
-
-              {/* Network / Tailscale */}
-              <div className="p-10 bg-gradient-to-br from-emerald-900/40 to-blue-900/40 border border-emerald-400/20 rounded-[2.5rem] relative overflow-hidden group">
-                 <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-400/10 rotate-45 translate-x-8 -translate-y-8 transition-transform group-hover:scale-110">
-                    <NetworkIcon className="absolute bottom-4 left-4 w-12 h-12 -rotate-45 opacity-20" />
-                 </div>
-                 
-                 <NetworkIcon className="w-8 h-8 text-emerald-400 mb-6" />
-                 <h4 className="text-xl font-black italic text-white mb-2 leading-none uppercase tracking-tighter">Cloud Mesh</h4>
-                 <p className="text-[10px] text-slate-400 font-medium leading-relaxed italic mb-8">Isolated zero-trust networking bridge active. Virtual nodes are accessible via local subnet.</p>
-                 
-                 <div className="space-y-3 mb-8">
-                    <div className="flex items-center justify-between px-4 py-3 bg-black/30 rounded-xl">
-                       <span className="text-[9px] font-black text-slate-500 uppercase">Tailscale IP</span>
-                       <span className="text-[10px] font-mono text-emerald-400">100.64.0.5</span>
-                    </div>
-                    <div className="flex items-center justify-between px-4 py-3 bg-black/30 rounded-xl">
-                       <span className="text-[9px] font-black text-slate-500 uppercase">Subnet Mask</span>
-                       <span className="text-[10px] font-mono text-slate-400">255.255.0.0</span>
-                    </div>
-                 </div>
-
-                 <button className="w-full py-4 bg-white text-black rounded-2xl font-black uppercase text-[10px] tracking-widest hover:scale-105 transition-all shadow-xl shadow-black/20">Manage Connections</button>
+              <div className="space-y-2 max-h-48 overflow-y-auto">
+                {Object.keys(fs).map((fname) => (
+                  <button
+                    key={fname}
+                    onClick={() => runCommandText(`cat ${fname}`)}
+                    className="w-full text-left px-3.5 py-2.5 bg-black/40 hover:bg-emerald-500/10 border border-white/10 rounded-xl text-xs font-mono text-emerald-300 flex justify-between"
+                  >
+                    <span>{fname}</span>
+                    <span className="text-slate-500">{fs[fname].length}B</span>
+                  </button>
+                ))}
               </div>
+            </div>
 
-              {/* Utility Panel */}
-              <div className="bg-white/5 border border-white/10 rounded-[2.5rem] p-8 hidden md:block">
-                 <div className="flex items-center gap-3 mb-6">
-                    <ZapIcon className="w-5 h-5 text-amber-400" />
-                    <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Kernel Extensions</h3>
-                 </div>
-                 <div className="grid grid-cols-4 gap-4">
-                    {[DownloadIcon, PlayIcon, ShieldIcon, ServerIcon].map((Icon, idx) => (
-                      <button key={idx} className="p-4 bg-white/5 rounded-2xl border border-white/5 hover:border-emerald-400/30 hover:bg-emerald-400/5 transition-all group">
-                         <Icon className="w-5 h-5 text-slate-600 group-hover:text-emerald-400 transition-colors" />
-                      </button>
-                    ))}
-                 </div>
+            <div className="p-6 bg-gradient-to-br from-emerald-900/30 to-blue-900/30 border border-emerald-400/20 rounded-3xl space-y-4">
+              <div className="flex items-center gap-2">
+                <NetworkIcon className="w-6 h-6 text-emerald-400" />
+                <h4 className="text-base font-black uppercase">Virtual Mesh Bridge</h4>
               </div>
-           </div>
+              <div className="space-y-2 text-xs font-mono">
+                <div className="flex justify-between px-3 py-2 bg-black/40 rounded-lg">
+                  <span className="text-slate-400">Status</span>
+                  <span className={tailscaleConnected ? 'text-emerald-400' : 'text-amber-400'}>
+                    {tailscaleConnected ? 'CONNECTED' : 'DISCONNECTED'}
+                  </span>
+                </div>
+                <div className="flex justify-between px-3 py-2 bg-black/40 rounded-lg">
+                  <span className="text-slate-400">Subnet IP</span>
+                  <span className="text-white">{tailscaleConnected ? '100.64.0.5' : '---'}</span>
+                </div>
+              </div>
+              <button
+                onClick={() => setTailscaleConnected((v) => !v)}
+                className="w-full py-3 bg-white text-black rounded-xl font-black uppercase text-xs tracking-wider hover:bg-emerald-200 transition-all"
+              >
+                {tailscaleConnected ? 'Disconnect Mesh Bridge' : 'Connect Mesh Bridge'}
+              </button>
+            </div>
+          </div>
         </div>
 
-        {/* Global Footer Monitor */}
-        <footer className="mt-24 pt-12 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-8 opacity-40">
-           <div className="flex items-center gap-4">
-              <ServerIcon className="w-6 h-6 text-emerald-400" />
-              <span className="text-[10px] font-black uppercase tracking-[0.5em]">Virtual Machine Engine RUNNING L0-CLUSTER-B</span>
-           </div>
-           <div className="flex gap-12">
-              {['Privacy', 'Systems', 'Docs'].map(link => (
-                <a key={link} href="#" className="text-[10px] font-black uppercase tracking-widest hover:text-emerald-400 transition-colors">{link}</a>
-              ))}
-           </div>
+        <footer className="pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4 opacity-60">
+          <div className="flex items-center gap-3">
+            <ServerIcon className="w-5 h-5 text-emerald-400" />
+            <span className="text-[10px] font-black uppercase tracking-[0.35em]">WebVM In-Browser Sandbox</span>
+          </div>
+          <span className="text-[10px] font-mono text-slate-400">Session active • {Object.keys(fs).length} local files</span>
         </footer>
       </div>
-
-      <style>{`
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-      `}</style>
     </div>
   );
 };

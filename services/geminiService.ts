@@ -15,8 +15,15 @@ const parseErrorMessage = async (response: Response, fallback: string): Promise<
 
 export const generateContent = async (
   prompt: string,
-  files: AttachedFile[],
-  modelConfig: ModelConfig,
+  files: AttachedFile[] = [],
+  modelConfig: ModelConfig = {
+    model: GEMINI_MODEL_FLASH,
+    temperature: 0.7,
+    topP: 0.95,
+    topK: 40,
+    maxOutputTokens: 2048,
+    systemInstruction: '',
+  },
 ): Promise<{ text: string; sources: Source[] }> => {
   try {
     const response = await fetch("/api/gemini/generate", {
@@ -131,4 +138,83 @@ export const generateVideo = async (
   }
   const data = await response.json();
   return data.videoDataUrl;
+};
+
+export interface TtsSynthesisResult {
+  audioBase64: string;
+  mimeType: string;
+  modelUsed: string;
+}
+
+export const generateSpeech = async (params: {
+  text: string;
+  voiceName?: string;
+  style?: string;
+  mode?: 'single' | 'dialogue';
+  secondVoiceName?: string;
+  secondText?: string;
+  secondStyle?: string;
+}): Promise<TtsSynthesisResult> => {
+  const response = await fetch("/api/gemini/tts", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(params),
+  });
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response, "Failed to synthesize speech"));
+  }
+  return await response.json();
+};
+
+export const lookupDnsRecords = async (domain: string) => {
+  const response = await fetch("/api/tools/dns-lookup", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ domain }),
+  });
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response, "DNS lookup failed"));
+  }
+  return await response.json();
+};
+
+export const inspectHttpTarget = async (url: string) => {
+  const response = await fetch("/api/tools/http-inspect", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ url }),
+  });
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response, "HTTP inspection failed"));
+  }
+  return await response.json();
+};
+
+export const checkOsintProfiles = async (username: string) => {
+  const response = await fetch("/api/tools/osint-check", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username }),
+  });
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response, "OSINT check failed"));
+  }
+  return await response.json();
+};
+
+export const proxyApiRequest = async (params: {
+  url: string;
+  method?: string;
+  headers?: Record<string, string>;
+  body?: unknown;
+}) => {
+  const response = await fetch("/api/tools/api-proxy", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(params),
+  });
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response, "API proxy request failed"));
+  }
+  return await response.json();
 };

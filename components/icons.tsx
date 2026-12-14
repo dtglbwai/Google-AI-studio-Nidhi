@@ -617,6 +617,9 @@ export const LayoutIcon: React.FC<React.SVGProps<SVGSVGElement>> = React.memo((p
   </GlossyIconWrapper>
 ));
 
+export const LayoutGridIcon = LayoutIcon;
+
+
 export const EditIcon: React.FC<React.SVGProps<SVGSVGElement>> = React.memo((props) => (
   <GlossyIconWrapper color="#ff9f1c" {...props}>
     <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
@@ -1770,3 +1773,35 @@ export const StarIcon: React.FC<React.SVGProps<SVGSVGElement>> = React.memo((pro
     </defs>
   </GlossyIconWrapper>
 ));
+
+export const UploadIcon: React.FC<React.SVGProps<SVGSVGElement>> = React.memo((props) => (
+  <GlossyIconWrapper color="#10b981" {...props}>
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+    <polyline points="17 8 12 3 7 8" />
+    <line x1="12" x2="12" y1="3" y2="15" />
+  </GlossyIconWrapper>
+));
+
+export const AlertCircleIcon: React.FC<React.SVGProps<SVGSVGElement>> = React.memo((props) => (
+  <GlossyIconWrapper color="#ef233c" {...props}>
+    <circle cx="12" cy="12" r="10" />
+    <line x1="12" y1="8" y2="12" />
+    <line x1="12" x2="12.01" y1="16" y2="16" />
+  </GlossyIconWrapper>
+));
+
+export const RefreshCcwIcon: React.FC<React.SVGProps<SVGSVGElement>> = React.memo((props) => (
+  <GlossyIconWrapper color="#128807" {...props}>
+    <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+    <path d="M3 3v5h5" />
+    <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+    <path d="M16 16h5v5" />
+  </GlossyIconWrapper>
+));
+
+export const CheckIcon: React.FC<React.SVGProps<SVGSVGElement>> = React.memo((props) => (
+  <GlossyIconWrapper color="#10b981" {...props}>
+    <polyline points="20 6 9 17 4 12" />
+  </GlossyIconWrapper>
+));
+

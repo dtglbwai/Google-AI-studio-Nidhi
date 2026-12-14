@@ -198,8 +198,22 @@ export const Last30DaysView: React.FC<{ onBack: () => void }> = ({ onBack }) => 
               <div className="absolute top-[-20%] right-[-20%] w-32 h-32 bg-cyan-400 shadow-[0_0_60px_rgba(34,211,238,0.5)] blur-3xl opacity-20 group-hover:scale-150 transition-transform duration-700" />
               <h3 className="text-sm font-black italic tracking-tighter uppercase mb-2 relative z-10">AI INSIGHTS 2026</h3>
               <p className="text-[10px] text-slate-400 font-bold leading-relaxed mb-4 relative z-10">Get the full report on the state of generative AI in India and beyond.</p>
-              <button className="w-full py-3 bg-white text-black text-[10px] font-black uppercase tracking-widest rounded-xl hover:bg-cyan-400 transition-colors relative z-10">
-                 DOWNLOAD PDF
+              <button
+                onClick={() => {
+                  const content = ['# AI INSIGHTS 2026 — FRONTIER REPORT', '', ...last30DaysTools.map(t => `## ${t.name} (${t.category})\nRating: ${t.rating}/5\nURL: ${t.url}\n${t.description}\n`)].join('\n');
+                  const blob = new Blob([content], { type: 'text/markdown' });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = 'ai-insights-2026-frontier-report.md';
+                  document.body.appendChild(a);
+                  a.click();
+                  a.remove();
+                  URL.revokeObjectURL(url);
+                }}
+                className="w-full py-3 bg-white text-black text-[10px] font-black uppercase tracking-widest rounded-xl hover:bg-cyan-400 transition-colors relative z-10"
+              >
+                 DOWNLOAD REPORT
               </button>
            </div>
         </aside>
@@ -277,9 +291,9 @@ export const Last30DaysView: React.FC<{ onBack: () => void }> = ({ onBack }) => 
                                  <span key={idx} className="text-[8px] font-black text-slate-600 uppercase tracking-[0.1em]">#{tag}</span>
                                ))}
                             </div>
-                            <button className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-cyan-400 hover:text-white transition-colors">
+                            <a href={tool.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-cyan-400 hover:text-white transition-colors">
                                OPEN TOOL <ChevronRightIcon className="w-3 h-3" />
-                            </button>
+                            </a>
                          </div>
                       </motion.div>
                     ))}

@@ -119,6 +119,11 @@ export const Shirshak: React.FC<ShirshakProps> = React.memo(
               isActive={activeView === 'devTools'}
               onClick={() => setActiveView('devTools')}
             />
+            <NavLink
+              label="bcloudai mai"
+              isActive={activeView === 'bcloudaiMai'}
+              onClick={() => setActiveView('bcloudaiMai')}
+            />
           </nav>
 
           {/* Zone 3: Primary Action & Quiet Controls */}

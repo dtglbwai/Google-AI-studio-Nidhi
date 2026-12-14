@@ -28,12 +28,29 @@ const StatusBadge: React.FC<{ status: Client['status'] }> = ({ status }) => {
 };
 
 export const ClientHubView: React.FC = () => {
-    const [clients, setClients] = useState<Client[]>(initialClients);
+    const [clients, setClients] = useState<Client[]>(() => {
+        try {
+            const saved = localStorage.getItem('bharatcloud_clients_v1');
+            if (saved) return JSON.parse(saved);
+        } catch {
+            // ignore
+        }
+        return initialClients;
+    });
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedClient, setSelectedClient] = useState<Client | null>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [clientToEdit, setClientToEdit] = useState<Client | null>(null);
+    const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
     const { t } = useTranslation();
+
+    React.useEffect(() => {
+        try {
+            localStorage.setItem('bharatcloud_clients_v1', JSON.stringify(clients));
+        } catch {
+            // ignore
+        }
+    }, [clients]);
 
     const filteredClients = useMemo(() => {
         return clients.filter(client =>
@@ -54,10 +71,14 @@ export const ClientHubView: React.FC = () => {
     };
 
     const handleDeleteClient = (clientId: string) => {
-        if (window.confirm('Are you sure you want to delete this client?')) {
-            setClients(prev => prev.filter(c => c.id !== clientId));
-            setSelectedClient(null);
-        }
+        setConfirmDeleteId(clientId);
+    };
+
+    const confirmDeleteClient = () => {
+        if (!confirmDeleteId) return;
+        setClients(prev => prev.filter(c => c.id !== confirmDeleteId));
+        if (selectedClient?.id === confirmDeleteId) setSelectedClient(null);
+        setConfirmDeleteId(null);
     };
     
     const handleSaveClient = (clientData: Omit<Client, 'id' | 'interactions' | 'lastContacted'>, id?: string) => {
@@ -176,6 +197,18 @@ export const ClientHubView: React.FC = () => {
                 onSave={handleSaveClient}
                 clientToEdit={clientToEdit}
             />
+            {confirmDeleteId && (
+                <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setConfirmDeleteId(null)}>
+                    <div className="bg-surface border border-border-primary rounded-2xl p-6 max-w-sm w-full space-y-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                        <h3 className="text-lg font-bold text-primary">Delete Client?</h3>
+                        <p className="text-sm text-secondary">This removes the client and their interaction history from your CRM workspace.</p>
+                        <div className="flex justify-end gap-2">
+                            <button onClick={() => setConfirmDeleteId(null)} className="px-4 py-2 text-sm font-semibold rounded-lg bg-app text-secondary">Cancel</button>
+                            <button onClick={confirmDeleteClient} className="px-4 py-2 text-sm font-semibold rounded-lg bg-red-600 text-white hover:bg-red-700">Delete</button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

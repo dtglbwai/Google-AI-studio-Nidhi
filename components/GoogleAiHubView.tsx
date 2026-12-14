@@ -1,13 +1,15 @@
 
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { 
-  ArrowLeftIcon, SparklesIcon, FileTextIcon, 
+import {
+  ArrowLeftIcon, SparklesIcon, FileTextIcon,
   PlayIcon, ImageIcon, NewspaperIcon,
   SearchIcon, ActivityIcon, DatabaseIcon,
   ChevronRightIcon, ZapIcon, ClockIcon,
-  CheckCircleIcon
+  CheckCircleIcon, XIcon
 } from './icons';
+import { generateContent } from '../services/geminiService';
+import { GEMINI_MODEL_FLASH } from '../constants';
 
 interface GoogleAITool {
   id: string;
@@ -86,6 +88,30 @@ const googleAITools: GoogleAITool[] = [
 ];
 
 export const GoogleAiHubView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
+  const [activeTool, setActiveTool] = useState<GoogleAITool | null>(null);
+  const [toolPrompt, setToolPrompt] = useState('');
+  const [toolResult, setToolResult] = useState('');
+  const [running, setRunning] = useState(false);
+
+  const runTool = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeTool || !toolPrompt.trim()) return;
+    setRunning(true);
+    setToolResult('');
+    try {
+      const res = await generateContent(
+        `Act as ${activeTool.name} (${activeTool.description}). Complete the following user task concisely and accurately:\n\n${toolPrompt}`,
+        [],
+        { model: GEMINI_MODEL_FLASH, temperature: 0.4, maxOutputTokens: 1000 }
+      );
+      setToolResult(res.text);
+    } catch (err) {
+      setToolResult(err instanceof Error ? err.message : 'Request failed.');
+    } finally {
+      setRunning(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#050505] text-white font-sans pb-20 overflow-hidden relative">
       {/* Abstract Background Orbs */}
@@ -242,13 +268,50 @@ export const GoogleAiHubView: React.FC<{ onBack: () => void }> = ({ onBack }) =>
                 </p>
               </div>
 
-              <button className="w-full py-4 bg-white/5 border border-white/5 rounded-2xl text-[10px] font-black uppercase tracking-widest text-slate-400 group-hover:bg-white group-hover:text-black transition-all shadow-xl group-hover:shadow-white/10 shadow-black/40">
+              <button
+                onClick={() => { setActiveTool(tool); setToolPrompt(''); setToolResult(''); }}
+                className="w-full py-4 bg-white/5 border border-white/5 rounded-2xl text-[10px] font-black uppercase tracking-widest text-slate-400 group-hover:bg-white group-hover:text-black transition-all shadow-xl group-hover:shadow-white/10 shadow-black/40"
+              >
                 Launch Tool
               </button>
             </motion.div>
           ))}
         </div>
       </section>
+
+      {/* Live Utility Runner Modal */}
+      {activeTool && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-[#0f1116] border border-white/10 rounded-3xl max-w-xl w-full p-8 shadow-2xl space-y-5">
+            <div className="flex justify-between items-center">
+              <div className="flex items-center gap-3">
+                <activeTool.icon className={`w-6 h-6 ${activeTool.color}`} />
+                <h3 className="text-xl font-black uppercase italic">{activeTool.name} Sandbox</h3>
+              </div>
+              <button onClick={() => setActiveTool(null)}><XIcon className="w-5 h-5 text-slate-400" /></button>
+            </div>
+            <p className="text-xs text-slate-400">{activeTool.description}</p>
+            <form onSubmit={runTool} className="space-y-3">
+              <textarea
+                value={toolPrompt}
+                onChange={e => setToolPrompt(e.target.value)}
+                rows={3}
+                placeholder={`Enter prompt or input for ${activeTool.name}...`}
+                className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-sm text-white outline-none focus:border-blue-500"
+                required
+              />
+              <button type="submit" disabled={running} className="w-full py-3.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-black uppercase tracking-widest disabled:opacity-50">
+                {running ? 'Processing with Gemini...' : `Run ${activeTool.name}`}
+              </button>
+            </form>
+            {toolResult && (
+              <div className="p-4 bg-white/5 border border-white/10 rounded-2xl max-h-60 overflow-y-auto text-xs text-slate-200 whitespace-pre-wrap leading-relaxed">
+                {toolResult}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Final CTA Branding */}
       <footer className="max-w-7xl mx-auto px-6 pt-20 border-t border-white/5 text-center flex flex-col items-center">

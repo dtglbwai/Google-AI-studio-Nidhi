@@ -25,10 +25,6 @@ const RelatedApisSection: React.FC<{ module: LearningModule }> = ({ module }) =>
         return null;
     }
     
-    const openInBrowser = (url: string) => {
-        window.open(url, '_blank', 'noopener,noreferrer');
-    };
-
     return (
         <div className="max-w-4xl mx-auto mt-12">
             <h2 className="text-2xl font-bold text-primary mb-4">Related Public APIs</h2>
@@ -37,9 +33,9 @@ const RelatedApisSection: React.FC<{ module: LearningModule }> = ({ module }) =>
                     <div key={`${api.API}-${index}`} className="bg-app p-4 rounded-lg border border-border-primary">
                         <div className="flex justify-between items-start">
                              <h3 className="font-semibold text-primary">{api.API}</h3>
-                             <button onClick={() => openInBrowser(api.Link)} className="flex items-center gap-1 text-xs text-accent hover:underline font-semibold flex-shrink-0 ml-2">
+                             <a href={api.Link} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-accent hover:underline font-semibold flex-shrink-0 ml-2">
                                 Visit <ExternalLinkIcon className="w-3 h-3" />
-                            </button>
+                            </a>
                         </div>
                         <p className="text-sm text-secondary mt-1 line-clamp-2">{api.Description}</p>
                     </div>

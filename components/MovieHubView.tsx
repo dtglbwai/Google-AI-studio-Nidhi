@@ -85,6 +85,10 @@ export const MovieHubView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   const [selectedMedia, setSelectedMedia] = useState<Media | null>(null);
   const [isStreaming, setIsStreaming] = useState(false);
   const [streamLoaded, setStreamLoaded] = useState(0);
+  const [favorites, setFavorites] = useState<Record<string, boolean>>({});
+  const [watchlist, setWatchlist] = useState<Record<string, boolean>>({});
+  const [showTvGuide, setShowTvGuide] = useState(false);
+  const [actionToast, setActionToast] = useState<string | null>(null);
 
   const filteredMedia = mediaLibrary.filter(m => {
     const matchesCategory = selectedCategory === 'All' || m.category === selectedCategory;
@@ -217,11 +221,11 @@ export const MovieHubView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                     <h3 className="text-5xl md:text-7xl font-black text-white italic uppercase tracking-tighter mb-8 leading-none">Interstellar</h3>
                     <p className="text-lg font-medium text-slate-400 italic mb-10 leading-relaxed font-mono">When mankind\'s time on Earth is coming to an end, a group of explorers undertake the most important mission in human history; traveling beyond this galaxy to discover whether mankind has a future among the stars.</p>
                     <div className="flex flex-wrap gap-4">
-                       <button className="px-10 py-5 bg-rose-600 text-white rounded-2xl font-black uppercase text-xs tracking-widest hover:scale-105 transition-all shadow-2xl flex items-center gap-3">
+                       <button onClick={() => { setSelectedMedia(mediaLibrary[0]); handleStartStream(); }} className="px-10 py-5 bg-rose-600 text-white rounded-2xl font-black uppercase text-xs tracking-widest hover:scale-105 transition-all shadow-2xl flex items-center gap-3">
                           <PlayIcon className="w-5 h-5 fill-current" />
                           Watch Now
                        </button>
-                       <button className="px-10 py-5 bg-white/10 border border-white/10 text-white rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-white/20 transition-all shadow-xl">
+                       <button onClick={() => setSelectedMedia(mediaLibrary[0])} className="px-10 py-5 bg-white/10 border border-white/10 text-white rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-white/20 transition-all shadow-xl">
                           Details
                        </button>
                     </div>
@@ -293,10 +297,23 @@ export const MovieHubView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                         </div>
                      </div>
                      <div className="mt-8 flex justify-center gap-4">
-                        <button className="p-5 bg-white/5 rounded-2xl border border-white/5 hover:bg-rose-500/10 hover:text-rose-500 transition-all"><HeartIcon className="w-6 h-6" /></button>
-                        <button className="p-5 bg-white/5 rounded-2xl border border-white/5 hover:bg-rose-500/10 hover:text-rose-500 transition-all"><DownloadIcon className="w-6 h-6" /></button>
-                        <button className="p-5 bg-white/5 rounded-2xl border border-white/5 hover:bg-rose-500/10 hover:text-rose-500 transition-all"><PlusIcon className="w-6 h-6" /></button>
+                        <button onClick={() => { setFavorites(p => ({ ...p, [selectedMedia.id]: !p[selectedMedia.id] })); setActionToast(favorites[selectedMedia.id] ? 'Removed from favorites.' : 'Added to favorites.'); }} className={`p-5 rounded-2xl border transition-all ${favorites[selectedMedia.id] ? 'bg-rose-600 text-white border-rose-500' : 'bg-white/5 border-white/5 hover:bg-rose-500/10 hover:text-rose-500'}`} title="Favorite"><HeartIcon className="w-6 h-6" /></button>
+                        <button onClick={() => {
+                          const meta = `TITLE: ${selectedMedia.title}\nYEAR: ${selectedMedia.year}\nQUALITY: ${selectedMedia.quality}\nDIRECTOR: ${selectedMedia.director}\nCAST: ${selectedMedia.cast.join(', ')}\nRUNTIME: ${selectedMedia.runtime}`;
+                          const blob = new Blob([meta], { type: 'text/plain' });
+                          const url = URL.createObjectURL(blob);
+                          const a = document.createElement('a');
+                          a.href = url;
+                          a.download = `${selectedMedia.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-media-sheet.txt`;
+                          document.body.appendChild(a);
+                          a.click();
+                          a.remove();
+                          URL.revokeObjectURL(url);
+                          setActionToast('Exported media sheet.');
+                        }} className="p-5 bg-white/5 rounded-2xl border border-white/5 hover:bg-rose-500/10 hover:text-rose-500 transition-all" title="Export Media Info"><DownloadIcon className="w-6 h-6" /></button>
+                        <button onClick={() => { setWatchlist(p => ({ ...p, [selectedMedia.id]: !p[selectedMedia.id] })); setActionToast(watchlist[selectedMedia.id] ? 'Removed from watchlist.' : 'Saved to watchlist.'); }} className={`p-5 rounded-2xl border transition-all ${watchlist[selectedMedia.id] ? 'bg-emerald-600 text-white border-emerald-500' : 'bg-white/5 border-white/5 hover:bg-rose-500/10 hover:text-rose-500'}`} title="Watchlist"><PlusIcon className="w-6 h-6" /></button>
                      </div>
+                     {actionToast && <p className="text-center text-xs font-bold text-rose-400 mt-3">{actionToast}</p>}
                   </div>
 
                   <div className="lg:w-2/3 space-y-12">
@@ -374,7 +391,7 @@ export const MovieHubView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                              <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Connect via Chromecast, AirPlay, or T-Movie Smart App for the ultimate experience.</p>
                           </div>
                        </div>
-                       <button className="px-10 py-5 bg-rose-600 text-white rounded-2xl font-black uppercase text-xs tracking-widest shadow-2xl hover:bg-rose-500 transition-colors">Setup Guide</button>
+                       <button onClick={() => setShowTvGuide(true)} className="px-10 py-5 bg-rose-600 text-white rounded-2xl font-black uppercase text-xs tracking-widest shadow-2xl hover:bg-rose-500 transition-colors">Setup Guide</button>
                     </div>
                   </div>
                 </div>
@@ -383,6 +400,16 @@ export const MovieHubView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
           )}
         </div>
       </main>
+
+      {showTvGuide && (
+        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+          <div className="bg-[#141418] border border-white/10 rounded-3xl max-w-md w-full p-6 text-slate-200 space-y-4">
+            <h3 className="text-lg font-black text-white uppercase">Smart TV Casting Guide</h3>
+            <p className="text-xs text-slate-400 leading-relaxed">1. Connect your TV and workstation to the same Wi-Fi network.\n2. Enable Chromecast or AirPlay receiver on your TV.\n3. Select "Cast Tab" from your browser menu while playback is active.</p>
+            <button onClick={() => setShowTvGuide(false)} className="w-full py-2.5 bg-rose-600 text-white rounded-xl text-xs font-black uppercase">Got It</button>
+          </div>
+        </div>
+      )}
 
       {/* Decorative Matrix BG */}
       <div className="absolute top-0 right-0 w-full h-[500px] bg-gradient-to-b from-rose-500/5 to-transparent pointer-events-none"></div>

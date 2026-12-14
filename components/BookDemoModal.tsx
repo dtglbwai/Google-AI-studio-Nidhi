@@ -83,13 +83,21 @@ const FormPanel: React.FC<{
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         if (!validate()) return;
-        
+
         setIsLoading(true);
-        // Simulate API call
-        setTimeout(() => {
-            setIsLoading(false);
-            setIsSuccess(true);
-        }, 1500);
+        try {
+            const existing = JSON.parse(localStorage.getItem('bharatcloud_demo_requests_v1') || '[]');
+            existing.unshift({
+                id: `DEMO-${Date.now().toString().slice(-6)}`,
+                ...formData,
+                submittedAt: new Date().toISOString(),
+            });
+            localStorage.setItem('bharatcloud_demo_requests_v1', JSON.stringify(existing.slice(0, 20)));
+        } catch {
+            // ignore storage errors
+        }
+        setIsLoading(false);
+        setIsSuccess(true);
     };
 
     return (

@@ -1,11 +1,11 @@
-
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { 
-  ArrowLeftIcon, TerminalIcon, CpuIcon, 
-  ShieldIcon, NetworkIcon, CheckCircleIcon, 
-  ChevronRightIcon, RefreshCwIcon, TrashIcon 
+import {
+  ArrowLeftIcon, TerminalIcon, CpuIcon,
+  ShieldIcon, NetworkIcon, RefreshCwIcon, DownloadIcon, SparklesIcon
 } from './icons';
+import { generateContent } from '../services/geminiService';
+import { GEMINI_MODEL_FLASH } from '../constants';
 
 interface CommandLog {
   prompt: string;
@@ -14,12 +14,30 @@ interface CommandLog {
   type: 'success' | 'error' | 'info';
 }
 
+interface SwitchInterface {
+  mode: 'access' | 'trunk';
+  vlan: number;
+  ip?: string;
+  status: 'up' | 'administratively down';
+}
+
 export const CiscoConfigView: React.FC<{ onBack: () => void }> = ({ onBack }) => {
+  const [hostname, setHostname] = useState('Switch');
+  const [vlans, setVlans] = useState<Record<number, string>>({ 1: 'default', 10: 'MGMT', 20: 'CORP' });
+  const [interfaces, setInterfaces] = useState<Record<string, SwitchInterface>>({
+    'gi0/1': { mode: 'access', vlan: 1, status: 'up' },
+    'gi0/2': { mode: 'access', vlan: 10, status: 'up' },
+    'gi0/24': { mode: 'trunk', vlan: 1, status: 'up' },
+  });
+  const [routes, setRoutes] = useState<string[]>([]);
+  const [activeVlanId, setActiveVlanId] = useState<number | null>(null);
+
   const [logs, setLogs] = useState<CommandLog[]>([]);
-  const [currentPrompt, setCurrentPrompt] = useState('Switch>');
   const [input, setInput] = useState('');
-  const [mode, setMode] = useState<'exec' | 'priv-exec' | 'global-config' | 'interface-config'>('exec');
+  const [mode, setMode] = useState<'exec' | 'priv-exec' | 'global-config' | 'interface-config' | 'vlan-config'>('exec');
   const [selectedInterface, setSelectedInterface] = useState('');
+  const [aiReview, setAiReview] = useState('');
+  const [reviewing, setReviewing] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -28,235 +46,293 @@ export const CiscoConfigView: React.FC<{ onBack: () => void }> = ({ onBack }) =>
     }
   }, [logs]);
 
-  const handleCommand = (e: React.FormEvent) => {
-    e.preventDefault();
-    const cmd = input.trim().toLowerCase();
+  const getPrompt = () => {
+    if (mode === 'priv-exec') return `${hostname}#`;
+    if (mode === 'global-config') return `${hostname}(config)#`;
+    if (mode === 'interface-config') return `${hostname}(config-if)#`;
+    if (mode === 'vlan-config') return `${hostname}(config-vlan)#`;
+    return `${hostname}>`;
+  };
+
+  const buildRunningConfig = () => {
+    const lines = [
+      '!',
+      `hostname ${hostname}`,
+      '!',
+      ...Object.entries(vlans).map(([id, name]) => `vlan ${id}\n name ${name}`),
+      '!',
+      ...Object.entries(interfaces).map(([ifName, cfg]) => {
+        const block = [`interface ${ifName}`];
+        if (cfg.ip) block.push(` ip address ${cfg.ip}`);
+        block.push(` switchport mode ${cfg.mode}`);
+        if (cfg.mode === 'access') block.push(` switchport access vlan ${cfg.vlan}`);
+        else block.push(` switchport trunk native vlan ${cfg.vlan}`);
+        block.push(cfg.status === 'up' ? ' no shutdown' : ' shutdown');
+        return block.join('\n');
+      }),
+      '!',
+      ...routes.map((r) => `ip route ${r}`),
+      'end',
+    ];
+    return lines.join('\n');
+  };
+
+  const executeCommand = (rawCmd: string) => {
+    const trimmed = rawCmd.trim();
+    const cmd = trimmed.toLowerCase();
     if (!cmd) return;
 
     let output = '';
-    let newPrompt = currentPrompt;
-    let newMode = mode;
+    let nextMode = mode;
     let logType: 'success' | 'error' | 'info' = 'success';
+    const currentPrompt = getPrompt();
 
-    // Basic Cisco IOS Logic Simulation
-    if (cmd === 'enable') {
+    if (cmd === 'enable' || cmd === 'en') {
       if (mode === 'exec') {
-        newMode = 'priv-exec';
-        newPrompt = 'Switch#';
+        nextMode = 'priv-exec';
       } else {
-        output = 'Error: Already in privileged mode.';
-        logType = 'error';
+        output = 'Already in privileged EXEC mode.';
+        logType = 'info';
       }
     } else if (cmd === 'configure terminal' || cmd === 'conf t') {
       if (mode === 'priv-exec') {
-        newMode = 'global-config';
-        newPrompt = 'Switch(config)#';
+        nextMode = 'global-config';
       } else {
-        output = 'Error: Use "enable" first.';
+        output = '% Invalid input. Enter privileged mode with "enable" first.';
         logType = 'error';
       }
-    } else if (cmd.startsWith('interface ') || cmd.startsWith('int ')) {
-      if (mode === 'global-config') {
-        const intName = cmd.split(' ')[1];
-        newMode = 'interface-config';
-        setSelectedInterface(intName);
-        newPrompt = `Switch(config-if)#`;
-        output = `Selected interface ${intName}.`;
+    } else if (cmd.startsWith('hostname ') && mode === 'global-config') {
+      const nextName = trimmed.split(/\s+/)[1];
+      if (nextName) {
+        setHostname(nextName);
+        output = `Hostname updated to ${nextName}.`;
+      }
+    } else if (cmd.startsWith('vlan ') && mode === 'global-config') {
+      const vid = Number(cmd.split(/\s+/)[1]);
+      if (vid >= 1 && vid <= 4094) {
+        setVlans((prev) => ({ ...prev, [vid]: prev[vid] || `VLAN${vid}` }));
+        setActiveVlanId(vid);
+        nextMode = 'vlan-config';
+        output = `Entered config-vlan for VLAN ${vid}.`;
       } else {
-        output = 'Error: Must be in global configuration mode.';
+        output = '% Invalid VLAN ID (1-4094).';
         logType = 'error';
       }
-    } else if (cmd === 'switchport mode trunk') {
-      if (mode === 'interface-config') {
-        output = `Interface ${selectedInterface} set to trunk mode.`;
-      } else {
-        output = 'Error: Must be in interface configuration mode.';
-        logType = 'error';
+    } else if (cmd.startsWith('name ') && mode === 'vlan-config' && activeVlanId) {
+      const vname = trimmed.slice(5).trim();
+      setVlans((prev) => ({ ...prev, [activeVlanId]: vname }));
+      output = `VLAN ${activeVlanId} named "${vname}".`;
+    } else if ((cmd.startsWith('interface ') || cmd.startsWith('int ')) && mode === 'global-config') {
+      const ifName = cmd.split(/\s+/)[1];
+      if (ifName) {
+        setSelectedInterface(ifName);
+        setInterfaces((prev) => ({
+          ...prev,
+          [ifName]: prev[ifName] || { mode: 'access', vlan: 1, status: 'up' },
+        }));
+        nextMode = 'interface-config';
+        output = `Selected interface ${ifName}.`;
       }
-    } else if (cmd.startsWith('switchport trunk native vlan')) {
-      if (mode === 'interface-config') {
-        const vlan = cmd.split(' ').pop();
-        output = `Native VLAN for ${selectedInterface} set to ${vlan}.`;
-      } else {
-        output = 'Error: Must be in interface configuration mode.';
-        logType = 'error';
-      }
+    } else if (cmd === 'switchport mode trunk' && mode === 'interface-config') {
+      setInterfaces((prev) => ({ ...prev, [selectedInterface]: { ...prev[selectedInterface], mode: 'trunk' } }));
+      output = `Interface ${selectedInterface} set to trunk mode.`;
+    } else if (cmd === 'switchport mode access' && mode === 'interface-config') {
+      setInterfaces((prev) => ({ ...prev, [selectedInterface]: { ...prev[selectedInterface], mode: 'access' } }));
+      output = `Interface ${selectedInterface} set to access mode.`;
+    } else if ((cmd.startsWith('switchport trunk native vlan ') || cmd.startsWith('switchport access vlan ')) && mode === 'interface-config') {
+      const vid = Number(cmd.split(/\s+/).pop());
+      setInterfaces((prev) => ({ ...prev, [selectedInterface]: { ...prev[selectedInterface], vlan: vid || 1 } }));
+      output = `Interface ${selectedInterface} VLAN set to ${vid || 1}.`;
+    } else if (cmd.startsWith('ip address ') && mode === 'interface-config') {
+      const ipStr = trimmed.slice('ip address '.length).trim();
+      setInterfaces((prev) => ({ ...prev, [selectedInterface]: { ...prev[selectedInterface], ip: ipStr } }));
+      output = `Assigned IP ${ipStr} to ${selectedInterface}.`;
+    } else if (cmd === 'shutdown' && mode === 'interface-config') {
+      setInterfaces((prev) => ({ ...prev, [selectedInterface]: { ...prev[selectedInterface], status: 'administratively down' } }));
+      output = `%LINK-5-CHANGED: Interface ${selectedInterface}, changed state to administratively down.`;
+    } else if (cmd === 'no shutdown' && mode === 'interface-config') {
+      setInterfaces((prev) => ({ ...prev, [selectedInterface]: { ...prev[selectedInterface], status: 'up' } }));
+      output = `%LINK-3-UPDOWN: Interface ${selectedInterface}, changed state to up.`;
+    } else if (cmd.startsWith('ip route ') && mode === 'global-config') {
+      const routeSpec = trimmed.slice('ip route '.length).trim();
+      setRoutes((prev) => [...prev, routeSpec]);
+      output = `Added static route: ${routeSpec}`;
+    } else if (cmd === 'show running-config' || cmd === 'show run') {
+      output = buildRunningConfig();
+      logType = 'info';
+    } else if (cmd === 'show vlan brief') {
+      output = Object.entries(vlans).map(([id, name]) => `VLAN ${id.padEnd(5)} ${name.padEnd(16)} active`).join('\n');
+      logType = 'info';
+    } else if (cmd === 'show ip interface brief') {
+      output = Object.entries(interfaces)
+        .map(([n, c]) => `${n.padEnd(10)} ${(c.ip || 'unassigned').padEnd(20)} ${c.mode.padEnd(8)} VLAN ${c.vlan} (${c.status})`)
+        .join('\n');
+      logType = 'info';
     } else if (cmd === 'exit') {
-      if (mode === 'interface-config') {
-        newMode = 'global-config';
-        newPrompt = 'Switch(config)#';
-      } else if (mode === 'global-config') {
-        newMode = 'priv-exec';
-        newPrompt = 'Switch#';
-      } else if (mode === 'priv-exec') {
-        newMode = 'exec';
-        newPrompt = 'Switch>';
-      }
+      if (mode === 'interface-config' || mode === 'vlan-config') nextMode = 'global-config';
+      else if (mode === 'global-config') nextMode = 'priv-exec';
+      else if (mode === 'priv-exec') nextMode = 'exec';
     } else if (cmd === 'clear') {
       setLogs([]);
       setInput('');
       return;
     } else if (cmd === 'help') {
-      output = 'Available: enable, conf t, interface [name], switchport mode trunk, switchport trunk native vlan [id], exit, clear';
+      output = [
+        'Supported IOS Commands:',
+        '  enable | conf t | exit | clear',
+        '  hostname <name> | vlan <id> -> name <label> | ip route <net> <mask> <hop>',
+        '  int <name> -> switchport mode [trunk|access] | switchport access vlan <id>',
+        '  ip address <ip> <mask> | shutdown | no shutdown',
+        '  show running-config | show vlan brief | show ip interface brief',
+      ].join('\n');
       logType = 'info';
     } else {
-      output = `Unknown command: ${cmd}. Type "help" for list.`;
+      output = `% Invalid input detected or wrong privilege mode for "${trimmed}". Type "help".`;
       logType = 'error';
     }
 
-    setLogs([...logs, { prompt: currentPrompt, command: input, output, type: logType }]);
-    setCurrentPrompt(newPrompt);
-    setMode(newMode);
+    setLogs((prev) => [...prev, { prompt: currentPrompt, command: trimmed, output, type: logType }]);
+    setMode(nextMode);
     setInput('');
   };
 
+  const handleCommand = (e: React.FormEvent) => {
+    e.preventDefault();
+    executeCommand(input);
+  };
+
+  const downloadRunningConfig = () => {
+    const blob = new Blob([buildRunningConfig()], { type: 'text/plain;charset=utf-8' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `${hostname.toLowerCase()}-running-config.txt`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  };
+
+  const reviewConfigWithAi = async () => {
+    setReviewing(true);
+    try {
+      const res = await generateContent(
+        `Review this Cisco Catalyst IOS running-config for security hardening (native VLANs, unused ports, STP/port-security best practices) and summarize recommendations concisely:\n\n${buildRunningConfig()}`,
+        [],
+        { model: GEMINI_MODEL_FLASH, temperature: 0.2, maxOutputTokens: 1200 }
+      );
+      setAiReview(res.text);
+    } catch (err) {
+      setAiReview(err instanceof Error ? err.message : 'Audit failed');
+    } finally {
+      setReviewing(false);
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-[#050505] text-white font-mono flex flex-col h-screen overflow-hidden relative">
-      {/* Background Grid */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808005_1px,transparent_1px),linear-gradient(to_bottom,#80808005_1px,transparent_1px)] bg-[size:40px_40px] pointer-events-none" />
-      <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-500/0 via-emerald-500/50 to-emerald-500/0 opacity-20" />
-
-      {/* Header */}
-      <header className="px-8 py-5 flex items-center justify-between border-b border-white/5 bg-black/40 backdrop-blur-xl shrink-0 z-20">
-         <div className="flex items-center gap-6">
-            <button 
-              onClick={onBack}
-              className="p-3 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl transition-all"
-            >
-              <ArrowLeftIcon className="w-5 h-5 text-emerald-400" />
-            </button>
-            <div className="flex items-center gap-3">
-               <div className="p-2 bg-emerald-500/10 border border-emerald-500/20 rounded-lg">
-                  <TerminalIcon className="w-5 h-5 text-emerald-500" />
-               </div>
-               <div>
-                  <h1 className="text-xl font-bold tracking-tight text-emerald-50 text-shadow-[0_0_15px_rgba(16,185,129,0.3)]">
-                    IOS CONFIG SIMULATOR
-                  </h1>
-                  <span className="text-[10px] font-bold text-emerald-500/60 uppercase tracking-[0.2em]">Catalyst 9000 Core Engine</span>
-               </div>
+    <div className="min-h-screen bg-[#050505] text-white font-mono flex flex-col overflow-hidden relative">
+      <header className="px-6 md:px-8 py-4 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 bg-black/50 backdrop-blur-xl">
+        <div className="flex items-center gap-4">
+          <button onClick={onBack} className="p-2.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl">
+            <ArrowLeftIcon className="w-5 h-5 text-emerald-400" />
+          </button>
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-emerald-500/10 border border-emerald-500/20 rounded-lg">
+              <TerminalIcon className="w-5 h-5 text-emerald-500" />
             </div>
-         </div>
-
-         <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2 px-3 py-1 bg-emerald-500/5 border border-emerald-500/20 rounded-full">
-               <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-               <span className="text-[10px] font-bold text-emerald-500 uppercase tracking-widest">System Stable</span>
+            <div>
+              <h1 className="text-lg font-bold text-emerald-50">CISCO IOS CONFIG WORKBENCH</h1>
+              <span className="text-[10px] font-bold text-emerald-500/70 uppercase tracking-[0.2em]">Stateful Running-Config & Audit</span>
             </div>
-            <button 
-              onClick={() => setLogs([])}
-              className="p-2 text-white/40 hover:text-white transition-colors"
-              title="Clear Terminal"
-            >
-               <RefreshCwIcon className="w-4 h-4" />
-            </button>
-         </div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <button onClick={reviewConfigWithAi} disabled={reviewing} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 rounded-xl text-xs font-bold flex items-center gap-2">
+            <SparklesIcon className="w-4 h-4" />
+            {reviewing ? 'Auditing...' : 'AI Hardening Audit'}
+          </button>
+          <button onClick={downloadRunningConfig} className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 rounded-xl text-xs font-bold flex items-center gap-2">
+            <DownloadIcon className="w-4 h-4" /> Export Config
+          </button>
+          <button onClick={() => setLogs([])} className="p-2 text-white/50 hover:text-white" title="Clear Console">
+            <RefreshCwIcon className="w-4 h-4" />
+          </button>
+        </div>
       </header>
 
-      {/* Terminal View */}
-      <main className="flex-grow flex flex-col overflow-hidden p-6 lg:p-10 relative z-10">
-         <div className="flex-grow bg-black/80 border border-white/5 rounded-[2rem] flex flex-col overflow-hidden shadow-2xl relative">
-            {/* Terminal Window Decoration */}
-            <div className="px-6 py-4 border-b border-white/5 bg-white/5 flex items-center justify-between shrink-0">
-               <div className="flex gap-2">
-                  <div className="w-3 h-3 rounded-full bg-red-500/20" />
-                  <div className="w-3 h-3 rounded-full bg-amber-500/20" />
-                  <div className="w-3 h-3 rounded-full bg-emerald-500/20" />
-               </div>
-               <span className="text-[10px] font-bold text-white/20 uppercase tracking-[0.3em]">Cisco_IOS_Terminal.exe</span>
+      <main className="flex-grow flex flex-col p-6 lg:p-8 gap-6 overflow-y-auto">
+        <div className="bg-black/80 border border-white/10 rounded-3xl flex flex-col overflow-hidden shadow-2xl min-h-[380px]">
+          <div className="px-6 py-3 border-b border-white/10 bg-white/5 flex items-center justify-between">
+            <span className="text-[10px] font-bold text-white/40 uppercase tracking-[0.25em]">{hostname}_IOS_CLI • Mode: {mode}</span>
+            <button onClick={() => executeCommand('show running-config')} className="text-[10px] text-emerald-400 font-bold hover:underline">
+              show running-config
+            </button>
+          </div>
+
+          <div ref={scrollRef} className="flex-grow overflow-y-auto p-6 space-y-3 max-h-[420px]">
+            <div className="text-emerald-500/60 text-xs mb-4">
+              Cisco IOS Software (CAT9K_IOSXE) Stateful Config Engine • Type &quot;help&quot; for commands.
             </div>
 
-            {/* Scrollable Logs */}
-            <div 
-              ref={scrollRef}
-              className="flex-grow overflow-y-auto p-8 space-y-4 custom-scrollbar"
-            >
-               <div className="text-emerald-500/40 text-xs mb-8">
-                  * Cisco IOS Software, Catalyst L3 Switch Software (CAT9K_LITE_IOSXE), Version 17.6.3a, RELEASE SOFTWARE (fc1)
-                  <br />
-                  * Technical Support: http://www.cisco.com/techsupport
-                  <br />
-                  * Copyright (c) 1986-2022 by Cisco Systems, Inc.
-                  <br />
-                  * Type "help" to see available commands.
-               </div>
+            <AnimatePresence initial={false}>
+              {logs.map((log, i) => (
+                <motion.div key={i} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} className="space-y-1">
+                  <div className="flex items-center gap-3 text-xs">
+                    <span className="text-emerald-500 font-bold">{log.prompt}</span>
+                    <span className="text-white">{log.command}</span>
+                  </div>
+                  {log.output && (
+                    <pre className={`pl-4 text-xs whitespace-pre-wrap ${
+                      log.type === 'error' ? 'text-red-400' :
+                      log.type === 'info' ? 'text-cyan-300' : 'text-emerald-300'
+                    }`}>
+                      {log.output}
+                    </pre>
+                  )}
+                </motion.div>
+              ))}
+            </AnimatePresence>
 
-               <AnimatePresence initial={false}>
-                  {logs.map((log, i) => (
-                    <motion.div 
-                      key={i}
-                      initial={{ opacity: 0, x: -10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      className="space-y-1"
-                    >
-                       <div className="flex items-center gap-3">
-                          <span className="text-emerald-500 font-bold">{log.prompt}</span>
-                          <span className="text-white/90">{log.command}</span>
-                       </div>
-                       {log.output && (
-                         <div className={`pl-4 text-sm font-medium italic ${
-                           log.type === 'error' ? 'text-red-400' : 
-                           log.type === 'info' ? 'text-blue-400' : 'text-emerald-400/80'
-                         }`}>
-                            {log.output}
-                         </div>
-                       )}
-                    </motion.div>
-                  ))}
-               </AnimatePresence>
+            <form onSubmit={handleCommand} className="flex items-center gap-3 pt-2">
+              <span className="text-emerald-500 font-bold text-xs shrink-0">{getPrompt()}</span>
+              <input
+                autoFocus
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                className="flex-grow bg-transparent border-none outline-none text-white text-xs font-mono"
+                placeholder="Type IOS command (e.g. enable, conf t, show vlan brief)..."
+              />
+            </form>
+          </div>
+        </div>
 
-               {/* Command Input Field */}
-               <form onSubmit={handleCommand} className="flex items-center gap-3 pt-2">
-                  <span className="text-emerald-500 font-bold shrink-0">{currentPrompt}</span>
-                  <input
-                    autoFocus
-                    type="text"
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    className="flex-grow bg-transparent border-none outline-none text-white font-mono caret-emerald-500 focus:ring-0 p-0"
-                    placeholder="..."
-                  />
-               </form>
-            </div>
-         </div>
-
-         {/* Sidebar / Quick Reference */}
-         <div className="mt-8 grid grid-cols-1 md:grid-cols-4 gap-4 shrink-0">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {[
-            { label: 'Enter Global Config', cmd: 'conf t', icon: CpuIcon },
-            { label: 'Select Interface', cmd: 'int gi0/1', icon: NetworkIcon },
-            { label: 'Set Trunk Mode', cmd: 'switchport mode trunk', icon: NetworkIcon },
-            { label: 'Native VLAN', cmd: 'switchport trunk native vlan 10', icon: ShieldIcon },
+            { label: 'Privileged Mode', cmd: 'enable', icon: CpuIcon },
+            { label: 'Global Config', cmd: 'conf t', icon: NetworkIcon },
+            { label: 'Show VLANs', cmd: 'show vlan brief', icon: NetworkIcon },
+            { label: 'Show Interfaces', cmd: 'show ip interface brief', icon: ShieldIcon },
           ].map((ref, i) => (
-              <button
-                key={i}
-                onClick={() => setInput(ref.cmd)}
-                className="p-4 bg-white/5 border border-white/10 rounded-2xl flex flex-col gap-2 hover:bg-white/10 hover:border-emerald-500/30 transition-all text-left group"
-              >
-                 <ref.icon className="w-5 h-5 text-emerald-500/60 group-hover:text-emerald-400 transition-colors" />
-                 <div className="space-y-0.5">
-                    <span className="text-[10px] font-black uppercase text-white/40 tracking-widest">{ref.label}</span>
-                    <code className="text-xs text-white/90 font-mono block">{ref.cmd}</code>
-                 </div>
-              </button>
-            ))}
-         </div>
-      </main>
+            <button
+              key={i}
+              onClick={() => executeCommand(ref.cmd)}
+              className="p-3.5 bg-white/5 border border-white/10 rounded-2xl flex items-center gap-3 hover:bg-white/10 hover:border-emerald-500/40 text-left"
+            >
+              <ref.icon className="w-5 h-5 text-emerald-400 shrink-0" />
+              <div>
+                <div className="text-[10px] font-black uppercase text-white/50">{ref.label}</div>
+                <code className="text-xs text-white font-mono">{ref.cmd}</code>
+              </div>
+            </button>
+          ))}
+        </div>
 
-      {/* Footer Info */}
-      <footer className="px-10 py-4 bg-black border-t border-white/5 flex items-center justify-between shrink-0">
-         <div className="flex items-center gap-8">
-            <div className="flex items-center gap-3">
-               <div className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.8)]" />
-               <span className="text-[10px] font-black uppercase tracking-widest text-emerald-500">Live Config Engine</span>
-            </div>
-            <div className="flex items-center gap-2">
-               <span className="text-[10px] font-bold text-white/20 uppercase tracking-widest">Mode:</span>
-               <span className="text-[10px] font-black text-emerald-400 underline uppercase tracking-widest">{mode}</span>
-            </div>
-         </div>
-         <span className="text-[10px] font-bold text-white/10 uppercase tracking-[0.4em]">BharatCloud x Cisco Certified Sandbox</span>
-      </footer>
+        {aiReview && (
+          <div className="bg-indigo-950/30 border border-indigo-500/30 rounded-2xl p-6">
+            <h3 className="text-xs font-black uppercase text-indigo-300 mb-2">AI Security & Architecture Review</h3>
+            <pre className="whitespace-pre-wrap text-xs text-slate-200 font-sans leading-relaxed">{aiReview}</pre>
+          </div>
+        )}
+      </main>
     </div>
   );
 };
