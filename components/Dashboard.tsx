@@ -319,7 +319,12 @@ export const Dashboard: React.FC<DashboardProps> = ({
         title: 'Navachar Labs',
         groupTag: 'labs',
         items: [
+          { id: 'xtool', label: 'xtool iOS Studio', subLabel: 'Cross-Platform Xcode Replacement', icon: CodeIcon, accentBg: 'bg-sky-500/12', iconColor: 'text-sky-700 dark:text-sky-400', view: 'xtool', action: () => setActiveView('xtool') },
+          { id: 'skydive', label: 'Skydive Analyzer', subLabel: 'Network Topology & Gremlin Flows', icon: NetworkIcon, accentBg: 'bg-amber-500/12', iconColor: 'text-amber-700 dark:text-amber-400', view: 'skydive', action: () => setActiveView('skydive') },
+          { id: 'bhasfcs', label: 'BhaSFCS Cyber & AI Labs', subLabel: 'Enterprise Security & Quantum Vault', icon: ShieldIcon, accentBg: 'bg-indigo-500/12', iconColor: 'text-indigo-700 dark:text-indigo-400', view: 'bhasfcs', action: () => setActiveView('bhasfcs') },
+          { id: 'bhaidroid', label: 'BhaiDroid iOS Engine', subLabel: 'Native iOS on Android Userspace', icon: SmartphoneIcon, accentBg: 'bg-indigo-500/12', iconColor: 'text-indigo-700 dark:text-indigo-400', view: 'bhaidroid', action: () => setActiveView('bhaidroid') },
           { id: 'bcloudaiMai', label: 'bcloudai mai', subLabel: 'Edge Cloud & Defense', icon: ShieldIcon, accentBg: 'bg-emerald-500/12', iconColor: 'text-emerald-700 dark:text-emerald-400', view: 'bcloudaiMai', action: () => setActiveView('bcloudaiMai') },
+          { id: 'blaDefense', label: 'BLA Agent Trap', subLabel: 'Anti-REA Defense (qybaihe/bla)', icon: TerminalIcon, accentBg: 'bg-rose-500/12', iconColor: 'text-rose-600 dark:text-rose-400', view: 'blaDefense', action: () => setActiveView('blaDefense') },
           { id: 'flowGPT', label: 'Pravah Kendra', subLabel: 'Prompt Flows', icon: ZapIcon, accentBg: 'bg-amber-500/12', iconColor: 'text-amber-700 dark:text-amber-400', view: 'flowGPT', action: () => setActiveView('flowGPT') },
           { id: 'openVPN', label: 'Suraksha Setu', subLabel: 'Encrypted Tunnel', icon: GlobeIcon, accentBg: 'bg-indigo-500/12', iconColor: 'text-indigo-700 dark:text-indigo-400', view: 'openVPN', action: () => setActiveView('openVPN') },
           { id: 'webVM', label: 'YantraVM Core', subLabel: 'Cloud Sandbox', icon: ServerIcon, accentBg: 'bg-emerald-500/12', iconColor: 'text-emerald-700 dark:text-emerald-400', view: 'webVM', action: () => setActiveView('webVM') },
@@ -590,21 +595,99 @@ export const Dashboard: React.FC<DashboardProps> = ({
     selectModuleForStage(allDialItems[nextIdx], false);
   };
 
-  // Smoothly glide parabola dial to first search match when typing
-  useEffect(() => {
+  // Real-time matching results across modules, aliases, and security topics
+  const matchingSearchResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return;
-    const matchIdx = allDialItems.findIndex(
+    if (!q) return [];
+    return allDialItems.filter(
       (it) =>
         it.label.toLowerCase().includes(q) ||
         (it.subLabel && it.subLabel.toLowerCase().includes(q)) ||
-        it.sectionTitle.toLowerCase().includes(q)
+        it.sectionTitle.toLowerCase().includes(q) ||
+        (it.id === 'blaDefense' &&
+          (q.includes('bla') ||
+            q.includes('rea') ||
+            q.includes('trap') ||
+            q.includes('harden') ||
+            q.includes('copy') ||
+            q.includes('lasik') ||
+            q.includes('claude'))) ||
+        (it.id === 'bcloudaiMai' &&
+          (q.includes('mai') ||
+            q.includes('akamai') ||
+            q.includes('waf') ||
+            q.includes('cdn') ||
+            q.includes('purge') ||
+            q.includes('edge'))) ||
+        (it.id === 'bhaidroid' &&
+          (q.includes('bhaidroid') ||
+            q.includes('idroid') ||
+            q.includes('idriod') ||
+            q.includes('ios') ||
+            q.includes('iphone') ||
+            q.includes('ipad') ||
+            q.includes('xnu') ||
+            q.includes('bkernel') ||
+            q.includes('ikernel') ||
+            q.includes('springboard') ||
+            q.includes('seccomp') ||
+            q.includes('fwprep') ||
+            q.includes('metal') ||
+            q.includes('ipa'))) ||
+        (it.id === 'bhasfcs' &&
+          (q.includes('bhasfcs') ||
+            q.includes('softure') ||
+            q.includes('csa') ||
+            q.includes('labs') ||
+            q.includes('security') ||
+            q.includes('quantum') ||
+            q.includes('sast') ||
+            q.includes('sbom') ||
+            q.includes('compliance'))) ||
+        (it.id === 'xtool' &&
+          (q.includes('xtool') ||
+            q.includes('swiftpm') ||
+            q.includes('xcode') ||
+            q.includes('usbmuxd') ||
+            q.includes('darwin') ||
+            q.includes('zsign') ||
+            q.includes('swift') ||
+            q.includes('ipa'))) ||
+        (it.id === 'skydive' &&
+          (q.includes('skydive') ||
+            q.includes('gremlin') ||
+            q.includes('topology') ||
+            q.includes('ebpf') ||
+            q.includes('vxlan') ||
+            q.includes('pcap') ||
+            q.includes('flows') ||
+            q.includes('packet')))
     );
-    if (matchIdx >= 0) {
-      const step = 360 / allDialItems.length;
-      animateDialTo(-matchIdx * step, true);
-    }
-  }, [searchQuery, allDialItems, animateDialTo]);
+  }, [allDialItems, searchQuery]);
+
+  // Smoothly glide parabola dial and auto-select matching module in the stage below
+  useEffect(() => {
+    if (matchingSearchResults.length === 0) return;
+    const topMatch = matchingSearchResults[0];
+    const step = 360 / allDialItems.length;
+    animateDialTo(-topMatch.globalIndex * step, true);
+    setSelectedModuleId(topMatch.id);
+  }, [matchingSearchResults, allDialItems.length, animateDialTo]);
+
+  const handleSearchSubmit = useCallback(
+    (rawQuery: string) => {
+      const q = rawQuery.trim();
+      if (!q) return;
+      if (matchingSearchResults.length > 0) {
+        const top = matchingSearchResults[0];
+        selectModuleForStage(top, true);
+        return;
+      }
+      setInitialPrompt(q);
+      setActiveView('varta');
+    },
+    [matchingSearchResults, selectModuleForStage, setInitialPrompt, setActiveView]
+  );
 
   // Global pointer drag & native wheel handlers for the vintage tape-recorder volume knob & parabolic track
   useEffect(() => {
@@ -731,7 +814,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search Sangrah..."
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') handleSearchSubmit(searchQuery);
+              }}
+              placeholder="Search Sangrah (e.g. BLA, REA)..."
               className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-border-primary bg-bg-app text-primary placeholder:text-tertiary focus:outline-none focus:border-accent"
             />
           </div>
@@ -742,6 +828,12 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <div className="space-y-1">
             <div className="px-2 text-[11px] font-semibold text-tertiary">Pratham Studios</div>
             {[
+              { label: 'xtool iOS Studio', icon: CodeIcon, color: 'text-sky-700 dark:text-sky-400', onClick: () => setActiveView('xtool') },
+              { label: 'Skydive Analyzer', icon: NetworkIcon, color: 'text-amber-700 dark:text-amber-400', onClick: () => setActiveView('skydive') },
+              { label: 'BhaSFCS Security', icon: ShieldIcon, color: 'text-indigo-700 dark:text-indigo-400', onClick: () => setActiveView('bhasfcs') },
+              { label: 'BhaiDroid iOS', icon: SmartphoneIcon, color: 'text-indigo-700 dark:text-indigo-400', onClick: () => setActiveView('bhaidroid') },
+              { label: 'BLA Agent Trap', icon: TerminalIcon, color: 'text-rose-600 dark:text-rose-400', onClick: () => setActiveView('blaDefense') },
+              { label: 'bcloudai mai', icon: ShieldIcon, color: 'text-emerald-700 dark:text-emerald-400', onClick: () => setActiveView('bcloudaiMai') },
               { label: 'Varta Samvad', icon: SparklesIcon, color: 'text-orange-600 dark:text-orange-400', onClick: () => setActiveView('varta') },
               { label: 'Samvad Setu', icon: MessageSquareIcon, color: 'text-emerald-700 dark:text-emerald-400', onClick: () => setActiveView('samvadSetu') },
               { label: 'Swara Live', icon: MicIcon, color: 'text-rose-600 dark:text-rose-400', onClick: () => setActiveView('liveVarta') },
@@ -930,19 +1022,19 @@ export const Dashboard: React.FC<DashboardProps> = ({
               )}
 
               {/* Compact Command Search */}
-              <div className="flex items-center rounded-lg border border-border-primary bg-bg-app px-2.5 py-1.5 focus-within:border-accent w-full sm:w-56">
+              <div className="flex items-center rounded-lg border border-border-primary bg-bg-app px-2.5 py-1.5 focus-within:border-accent w-full sm:w-64">
                 <SearchIcon className="w-3.5 h-3.5 text-tertiary shrink-0 mr-2" />
                 <input
                   ref={commandInputRef}
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Find or ask Varta..."
+                  placeholder="Find module (e.g. BLA, REA)..."
                   className="w-full bg-transparent text-xs text-primary placeholder:text-tertiary focus:outline-none"
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter' && e.currentTarget.value.trim()) {
-                      setInitialPrompt(e.currentTarget.value.trim());
-                      setActiveView('varta');
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleSearchSubmit(searchQuery);
                     }
                   }}
                 />
@@ -951,6 +1043,27 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 </kbd>
               </div>
             </div>
+
+            {/* Live Search Matches Chips Bar */}
+            {normalizedSearch.length > 0 && (
+              <div className="relative z-25 px-4 sm:px-6 py-2 border-b border-border-primary bg-surface-muted/80 flex items-center gap-2 overflow-x-auto text-xs">
+                <span className="font-semibold text-primary whitespace-nowrap shrink-0">
+                  {matchingSearchResults.length} match{matchingSearchResults.length === 1 ? '' : 'es'}:
+                </span>
+                {matchingSearchResults.slice(0, 6).map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => selectModuleForStage(item, true)}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-border-primary bg-surface hover:border-accent text-primary text-xs whitespace-nowrap shrink-0 transition-colors"
+                  >
+                    <item.icon className={`w-3.5 h-3.5 ${item.iconColor}`} />
+                    <span className="font-medium">{item.label}</span>
+                    <span className="text-[10px] text-accent">Show ↓</span>
+                  </button>
+                ))}
+              </div>
+            )}
 
             {/* WIDE PARABOLIC ROTATABLE ICON STAGE */}
             <div

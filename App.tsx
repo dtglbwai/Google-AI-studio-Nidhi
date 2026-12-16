@@ -86,6 +86,11 @@ import { CiscoConfigView } from './components/CiscoConfigView';
 import { ParsecView } from './components/ParsecView';
 import { BrowserView } from './components/BrowserView';
 import { BCloudAIMaiView } from './components/BCloudAIMaiView';
+import { BLADefenseView } from './components/BLADefenseView';
+import { BhaiDroidView } from './components/BhaiDroidView';
+import { BhaSFCSView } from './components/BhaSFCSView';
+import { XtoolView } from './components/XtoolView';
+import { SkydiveView } from './components/SkydiveView';
 import type { AppUser, PromptType, ModelConfig, PromptTemplate, Agent, ActiveView, DreamEntry, ProductType } from './types';
 import type { Tool } from './constants/tools';
 import { GEMINI_MODEL_FLASH } from './constants';
@@ -402,6 +407,16 @@ const App: React.FC = () => {
           return <ParsecView onBack={backHandler} />;
         case 'bcloudaiMai':
           return <BCloudAIMaiView onBack={backHandler} />;
+        case 'blaDefense':
+          return <BLADefenseView onBack={backHandler} />;
+        case 'bhaidroid':
+          return <BhaiDroidView onBack={backHandler} />;
+        case 'bhasfcs':
+          return <BhaSFCSView onBack={backHandler} />;
+        case 'xtool':
+          return <XtoolView onBack={backHandler} />;
+        case 'skydive':
+          return <SkydiveView onBack={backHandler} />;
         default:
           return null;
       }
