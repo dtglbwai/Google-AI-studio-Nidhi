@@ -93,6 +93,11 @@ import { XtoolView } from './components/XtoolView';
 import { SkydiveView } from './components/SkydiveView';
 import { RustyFilesView } from './components/RustyFilesView';
 import { FreeLLMsView } from './components/FreeLLMsView';
+import { BAIhubnetView } from './components/BAIhubnetView';
+import { BharatLuminariesView } from './components/BharatLuminariesView';
+import { KaggleView } from './components/KaggleView';
+import { BlinkproofView } from './components/BlinkproofView';
+import { ContextHarnessView } from './components/ContextHarnessView';
 import type { AppUser, PromptType, ModelConfig, PromptTemplate, Agent, ActiveView, DreamEntry, ProductType } from './types';
 import type { Tool } from './constants/tools';
 import { GEMINI_MODEL_FLASH } from './constants';
@@ -423,6 +428,16 @@ const App: React.FC = () => {
           return <RustyFilesView onBack={backHandler} />;
         case 'freeLlms':
           return <FreeLLMsView onBack={backHandler} />;
+        case 'baihubnet':
+          return <BAIhubnetView onBack={backHandler} />;
+        case 'bharatLuminaries':
+          return <BharatLuminariesView onBack={backHandler} />;
+        case 'kaggleHub':
+          return <KaggleView onBack={backHandler} />;
+        case 'blinkproof':
+          return <BlinkproofView onBack={backHandler} />;
+        case 'contextHarness':
+          return <ContextHarnessView onBack={backHandler} />;
         default:
           return null;
       }

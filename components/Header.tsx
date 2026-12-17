@@ -8,7 +8,7 @@ import {
 import type { AppUser, ActiveView } from '../types';
 import type { Language } from '../hooks/useTranslation';
 
-const BRAND_LOGO_URL = '/assets/aistudio/file_00000000246c820897ae874f44a444d8_df2aaea5.png';
+const BRAND_LOGO_URL = '/assets/aistudio/file_00000000d9b88211873374e6a7ad32f5_32f47ea0.png';
 
 interface ShirshakProps {
   currentUser: AppUser;
@@ -158,6 +158,31 @@ export const Shirshak: React.FC<ShirshakProps> = React.memo(
               label="Free LLMs"
               isActive={activeView === 'freeLlms'}
               onClick={() => setActiveView('freeLlms')}
+            />
+            <NavLink
+              label="BAIhubnet"
+              isActive={activeView === 'baihubnet'}
+              onClick={() => setActiveView('baihubnet')}
+            />
+            <NavLink
+              label="Luminaries"
+              isActive={activeView === 'bharatLuminaries'}
+              onClick={() => setActiveView('bharatLuminaries')}
+            />
+            <NavLink
+              label="Kaggle"
+              isActive={activeView === 'kaggleHub'}
+              onClick={() => setActiveView('kaggleHub')}
+            />
+            <NavLink
+              label="Blinkproof"
+              isActive={activeView === 'blinkproof'}
+              onClick={() => setActiveView('blinkproof')}
+            />
+            <NavLink
+              label="Context Harness"
+              isActive={activeView === 'contextHarness'}
+              onClick={() => setActiveView('contextHarness')}
             />
           </nav>
 

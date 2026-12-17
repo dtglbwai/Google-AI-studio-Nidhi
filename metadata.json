@@ -1,6 +1,6 @@
 {
   "name": "ATAL Cloud OS",
-  "description": "ATAL Cloud Operating System (Alternative Technology of Artificial Intelligence Language): Next-Generation Sovereign AI & Cloud Suite, featuring Free LLMs Router, RustyFiles, xtool, Skydive, BhaSFCS, BhaiDroid, BLA, bcloudai mai, and Enterprise Workspaces.",
+  "description": "ATAL Cloud Operating System (Alternative Technology of Artificial Intelligence Language): Next-Generation Sovereign AI & Cloud Suite, featuring Context Harness Studio (Folder-First Prompts, Tools & Trusted Data), Blinkproof (Text-to-Hardware & PCB Prototyping), Google Kaggle (ML Competitions & GPU Kernels), Bharat Luminaries, Free LLMs Router, RustyFiles, xtool, Skydive, BhaSFCS, BhaiDroid, BLA, and Enterprise Workspaces.",
   "requestFramePermissions": [
     "camera",
     "microphone"

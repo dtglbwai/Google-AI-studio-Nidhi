@@ -53,9 +53,10 @@ import {
   VideoIcon,
   ZapIcon,
 } from './icons';
+import { TrophyIcon, CpuIcon, FolderIcon } from 'lucide-react';
 import type { ActiveView, ProductType } from '../types';
 
-const BRAND_LOGO_URL = '/assets/aistudio/file_00000000246c820897ae874f44a444d8_df2aaea5.png';
+const BRAND_LOGO_URL = '/assets/aistudio/file_00000000d9b88211873374e6a7ad32f5_32f47ea0.png';
 
 interface DashboardProps {
   setActiveView: (view: ActiveView) => void;
@@ -320,6 +321,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
         groupTag: 'labs',
         items: [
           { id: 'freeLlms', label: 'Free LLMs Router', subLabel: 'Zero-Cost API Directory & Failover', icon: BrainCircuitIcon, accentBg: 'bg-emerald-500/12', iconColor: 'text-emerald-700 dark:text-emerald-400', view: 'freeLlms', action: () => setActiveView('freeLlms') },
+          { id: 'contextHarness', label: 'Context Harness', subLabel: 'Folder-First Prompts, Tools & Data (No Agents)', icon: FolderIcon, accentBg: 'bg-amber-500/12', iconColor: 'text-amber-700 dark:text-amber-400', view: 'contextHarness', action: () => setActiveView('contextHarness') },
+          { id: 'blinkproof', label: 'Blinkproof AI', subLabel: 'Text-to-Hardware & PCB Prototyping', icon: CpuIcon, accentBg: 'bg-amber-500/12', iconColor: 'text-amber-700 dark:text-amber-400', view: 'blinkproof', action: () => setActiveView('blinkproof') },
+          { id: 'kaggleHub', label: 'Google Kaggle', subLabel: 'ML Competitions, GPU Kernels & Datasets', icon: TrophyIcon, accentBg: 'bg-sky-500/12', iconColor: 'text-sky-700 dark:text-sky-400', view: 'kaggleHub', action: () => setActiveView('kaggleHub') },
+          { id: 'bharatLuminaries', label: 'Bharat Luminaries', subLabel: 'Kalam, Ramanujan, JC Bose, CV Raman Labs', icon: SparklesIcon, accentBg: 'bg-amber-500/12', iconColor: 'text-amber-700 dark:text-amber-400', view: 'bharatLuminaries', action: () => setActiveView('bharatLuminaries') },
+          { id: 'baihubnet', label: 'BAIhubnet Distributed', subLabel: 'Decentralized AI Network & Swarm Cluster', icon: GlobeIcon, accentBg: 'bg-blue-500/12', iconColor: 'text-blue-700 dark:text-blue-400', view: 'baihubnet', action: () => setActiveView('baihubnet') },
           { id: 'rustyFiles', label: 'RustyFiles Explorer', subLabel: 'Never-Wait Async Explorer & rarchive', icon: ServerIcon, accentBg: 'bg-orange-500/12', iconColor: 'text-orange-600 dark:text-orange-400', view: 'rustyFiles', action: () => setActiveView('rustyFiles') },
           { id: 'xtool', label: 'xtool iOS Studio', subLabel: 'Cross-Platform Xcode Replacement', icon: CodeIcon, accentBg: 'bg-sky-500/12', iconColor: 'text-sky-700 dark:text-sky-400', view: 'xtool', action: () => setActiveView('xtool') },
           { id: 'skydive', label: 'Skydive Analyzer', subLabel: 'Network Topology & Gremlin Flows', icon: NetworkIcon, accentBg: 'bg-amber-500/12', iconColor: 'text-amber-700 dark:text-amber-400', view: 'skydive', action: () => setActiveView('skydive') },
@@ -682,7 +688,62 @@ export const Dashboard: React.FC<DashboardProps> = ({
             q.includes('cerebras') ||
             q.includes('litellm') ||
             q.includes('failover') ||
-            q.includes('rpm')))
+            q.includes('rpm'))) ||
+        (it.id === 'baihubnet' &&
+          (q.includes('baihubnet') ||
+            q.includes('swarm') ||
+            q.includes('decentralized') ||
+            q.includes('mesh') ||
+            q.includes('nodes') ||
+            q.includes('cluster'))) ||
+        (it.id === 'bharatLuminaries' &&
+          (q.includes('kalam') ||
+            q.includes('aerospace') ||
+            q.includes('ramanujan') ||
+            q.includes('calculator') ||
+            q.includes('bose') ||
+            q.includes('jcbose') ||
+            q.includes('sound') ||
+            q.includes('recorder') ||
+            q.includes('crescograph') ||
+            q.includes('raman') ||
+            q.includes('spectroscopy') ||
+            q.includes('bhabha') ||
+            q.includes('thorium') ||
+            q.includes('luminaries') ||
+            q.includes('pioneers'))) ||
+        (it.id === 'kaggleHub' &&
+          (q.includes('kaggle') ||
+            q.includes('competition') ||
+            q.includes('dataset') ||
+            q.includes('notebook') ||
+            q.includes('kernel') ||
+            q.includes('grandmaster') ||
+            q.includes('leaderboard') ||
+            q.includes('titanic') ||
+            q.includes('gemma'))) ||
+        (it.id === 'blinkproof' &&
+          (q.includes('blinkproof') ||
+            q.includes('hardware') ||
+            q.includes('breadboard') ||
+            q.includes('pcb') ||
+            q.includes('circuit') ||
+            q.includes('gerber') ||
+            q.includes('firmware') ||
+            q.includes('webserial') ||
+            q.includes('esp32') ||
+            q.includes('arduino') ||
+            q.includes('pico'))) ||
+        (it.id === 'contextHarness' &&
+          (q.includes('context') ||
+            q.includes('harness') ||
+            q.includes('unix') ||
+            q.includes('engelbart') ||
+            q.includes('claude') ||
+            q.includes('codex') ||
+            q.includes('folders') ||
+            q.includes('prompts') ||
+            q.includes('agents')))
     );
   }, [allDialItems, searchQuery]);
 
@@ -850,6 +911,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <div className="px-2 text-[11px] font-semibold text-tertiary">Pratham Studios</div>
             {[
               { label: 'Free LLMs Router', icon: BrainCircuitIcon, color: 'text-emerald-700 dark:text-emerald-400', onClick: () => setActiveView('freeLlms') },
+              { label: 'Context Harness', icon: FolderIcon, color: 'text-amber-700 dark:text-amber-400', onClick: () => setActiveView('contextHarness') },
+              { label: 'Blinkproof AI', icon: CpuIcon, color: 'text-amber-600 dark:text-amber-400', onClick: () => setActiveView('blinkproof') },
+              { label: 'Google Kaggle', icon: TrophyIcon, color: 'text-sky-600 dark:text-sky-400', onClick: () => setActiveView('kaggleHub') },
+              { label: 'Bharat Luminaries', icon: SparklesIcon, color: 'text-amber-600 dark:text-amber-400', onClick: () => setActiveView('bharatLuminaries') },
+              { label: 'BAIhubnet Swarm', icon: GlobeIcon, color: 'text-blue-700 dark:text-blue-400', onClick: () => setActiveView('baihubnet') },
               { label: 'RustyFiles Explorer', icon: ServerIcon, color: 'text-orange-600 dark:text-orange-400', onClick: () => setActiveView('rustyFiles') },
               { label: 'xtool iOS Studio', icon: CodeIcon, color: 'text-sky-700 dark:text-sky-400', onClick: () => setActiveView('xtool') },
               { label: 'Skydive Analyzer', icon: NetworkIcon, color: 'text-amber-700 dark:text-amber-400', onClick: () => setActiveView('skydive') },

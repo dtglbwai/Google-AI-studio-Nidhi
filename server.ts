@@ -4402,5 +4402,2253 @@ models:
   });
 });
 
+// ==========================================
+// BAIhubnet: Distributed AI Network & Swarm Hub
+// ==========================================
+let baihubnetNodes = [
+  { id: "node-mum-01", name: "Mumbai Edge GPU Cluster", region: "Mumbai, India", status: "Active", load: 38, gpuType: "NVIDIA H100 80GB", pingMs: 12 },
+  { id: "node-blr-02", name: "Bengaluru NPU Swarm", region: "Bengaluru, India", status: "Active", load: 52, gpuType: "Google TPU v5p", pingMs: 18 },
+  { id: "node-del-03", name: "Delhi Cloud Ingress", region: "New Delhi, India", status: "Active", load: 24, gpuType: "NVIDIA L40S", pingMs: 25 },
+  { id: "node-sin-04", name: "Singapore Gateway Node", region: "Singapore", status: "Active", load: 61, gpuType: "NVIDIA H200", pingMs: 44 },
+  { id: "node-fra-05", name: "Frankfurt EU Mesh Node", region: "Frankfurt, Germany", status: "Standby", load: 10, gpuType: "NVIDIA A100", pingMs: 115 },
+];
+
+app.get("/api/baihubnet/nodes", (_req, res) => {
+  res.json({ nodes: baihubnetNodes, timestamp: new Date().toISOString() });
+});
+
+app.post("/api/baihubnet/deploy", (req, res) => {
+  const { nodeName = "Custom Edge Node", region = "Mumbai, India", gpuType = "NVIDIA L40S" } = req.body || {};
+  const newNode = {
+    id: `node-${Date.now().toString(36)}`,
+    name: String(nodeName),
+    region: String(region),
+    status: "Active",
+    load: Math.floor(Math.random() * 30) + 15,
+    gpuType: String(gpuType),
+    pingMs: Math.floor(Math.random() * 20) + 8,
+  };
+  baihubnetNodes.unshift(newNode);
+  if (baihubnetNodes.length > 15) baihubnetNodes.pop();
+  res.json({ success: true, message: `Node '${newNode.name}' successfully deployed to BAIhubnet mesh!`, node: newNode, nodes: baihubnetNodes });
+});
+
+app.get("/api/baihubnet/metrics", (_req, res) => {
+  res.json({
+    totalNodes: baihubnetNodes.length,
+    activeSwarmTflops: 1840.5,
+    networkThroughputTokSec: 42150,
+    averageLatencyMs: 22.4,
+    p2pMeshEncrypted: true,
+    status: "OPTIMAL",
+  });
+});
+
+// =========================================================================
+// BHARAT LUMINARIES: Scientific & Mathematical Innovations Engine
+// APJ Abdul Kalam, Srinivasa Ramanujan, J.C. Bose, C.V. Raman, S.N. Bose,
+// Homi Bhabha, Vikram Sarabhai
+// =========================================================================
+
+// 1. Dr. APJ Abdul Kalam Aerospace Launch & Trajectory Simulation
+app.post("/api/luminaries/kalam/trajectory", (req, res) => {
+  const { mission = "slv3", payloadMassKg = 35, targetOrbitKm = 400 } = req.body || {};
+
+  const missionsConfig: Record<string, {
+    name: string;
+    designation: string;
+    historicalRole: string;
+    totalStages: number;
+    initialMassTons: number;
+    thrustKn: number;
+    burnTimeSec: number;
+    ispSec: number;
+    payloadCapacityKg: number;
+    propellant: string;
+  }> = {
+    slv3: {
+      name: "SLV-3 (Satellite Launch Vehicle 3)",
+      designation: "Dr. Kalam's Historic Maiden Orbital Success (1980)",
+      historicalRole: "Led by Dr. APJ Abdul Kalam as Project Director, placing Rohini RS-1 into LEO.",
+      totalStages: 4,
+      initialMassTons: 17,
+      thrustKn: 495,
+      burnTimeSec: 210,
+      ispSec: 254,
+      payloadCapacityKg: 40,
+      propellant: "All-Solid 4-Stage Polybutadiene (CTPB/HTPB)",
+    },
+    pslv: {
+      name: "PSLV-C (Polar Satellite Launch Vehicle)",
+      designation: "ISRO's Global Workhorse (Chandrayaan-1 & Mangalyaan)",
+      historicalRole: "Directly evolved from Kalam's solid propellant core and Vikas liquid engines.",
+      totalStages: 4,
+      initialMassTons: 320,
+      thrustKn: 4800,
+      burnTimeSec: 360,
+      ispSec: 308,
+      payloadCapacityKg: 1750,
+      propellant: "Solid (HTPB) + Liquid (UH25 + N2O4 Vikas) Alternate Stages",
+    },
+    gslvmk3: {
+      name: "LVM3 / GSLV Mk III",
+      designation: "Heavy Lift Launch Vehicle (Chandrayaan-3 & Gaganyaan)",
+      historicalRole: "Heavy cryogenic upper stage, placing 4,000 kg into GTO.",
+      totalStages: 3,
+      initialMassTons: 640,
+      thrustKn: 10200,
+      burnTimeSec: 420,
+      ispSec: 450,
+      payloadCapacityKg: 4000,
+      propellant: "S200 Solid Boosters + L110 Liquid Core + C25 Cryogenic (LH2/LOX)",
+    },
+    agniv: {
+      name: "Agni-V Intercontinental Dynamic Carrier",
+      designation: "Integrated Guided Missile Development Programme (IGMDP)",
+      historicalRole: "Pioneered under Dr. Kalam's direct leadership as DRDO Chief, composite heat-shield canisterized launch.",
+      totalStages: 3,
+      initialMassTons: 50,
+      thrustKn: 1200,
+      burnTimeSec: 180,
+      ispSec: 290,
+      payloadCapacityKg: 1500,
+      propellant: "Three-Stage Solid Composite Rocket Motor with Carbon-Carbon Nose Cone",
+    },
+  };
+
+  const selectedMission = missionsConfig[mission] || missionsConfig.slv3;
+  const timeSteps = 25;
+  const telemetry: Array<{
+    timeSec: number;
+    altitudeKm: number;
+    velocityKmS: number;
+    mach: number;
+    dynamicPressureKpa: number;
+    downrangeKm: number;
+    eventNote?: string;
+  }> = [];
+
+  const maxAltitude = mission === "agniv" ? 800 : targetOrbitKm;
+  const targetVel = mission === "agniv" ? 6.8 : 7.6; // km/s orbital speed
+
+  for (let i = 0; i <= timeSteps; i++) {
+    const t = Math.round((i / timeSteps) * selectedMission.burnTimeSec);
+    const progress = i / timeSteps;
+    // Parabolic velocity ramp & S-curve altitude
+    const velocity = Number((targetVel * Math.pow(progress, 1.25)).toFixed(2));
+    const altitude = Number((maxAltitude * Math.pow(progress, 1.6)).toFixed(1));
+    const downrange = Number((progress * (maxAltitude * 2.8)).toFixed(1));
+    const mach = Number((velocity * 2.94).toFixed(1));
+    // Max Q peaks around 40-70 seconds
+    const maxQTime = selectedMission.burnTimeSec * 0.25;
+    const dynamicPressure = Number(
+      Math.max(0, 38 * Math.exp(-Math.pow(t - maxQTime, 2) / 600)).toFixed(1)
+    );
+
+    let eventNote: string | undefined;
+    if (i === 0) eventNote = "Ignition & Lift-Off";
+    else if (i === Math.floor(timeSteps * 0.25)) eventNote = "Max-Q: Peak Dynamic Atmospheric Stress";
+    else if (i === Math.floor(timeSteps * 0.35)) eventNote = "Stage 1 Booster Burnout & Separation";
+    else if (i === Math.floor(timeSteps * 0.6)) eventNote = "Payload Fairing Heatshield Jettison";
+    else if (i === Math.floor(timeSteps * 0.8)) eventNote = "Stage 2/3 Cutoff & Coast Phase";
+    else if (i === timeSteps) eventNote = "Terminal Orbital Insertion & Satellite Deployment";
+
+    telemetry.push({
+      timeSec: t,
+      altitudeKm: altitude,
+      velocityKmS: velocity,
+      mach,
+      dynamicPressureKpa: dynamicPressure,
+      downrangeKm: downrange,
+      eventNote,
+    });
+  }
+
+  res.json({
+    mission: selectedMission,
+    payloadMassKg: Number(payloadMassKg),
+    targetOrbitKm: Number(targetOrbitKm),
+    orbitalParameters: {
+      apogeeKm: targetOrbitKm + 18,
+      perigeeKm: targetOrbitKm - 12,
+      inclinationDeg: mission === "slv3" ? 44.7 : mission === "pslv" ? 98.2 : 28.5,
+      orbitalPeriodMin: Number((85 + targetOrbitKm * 0.02).toFixed(1)),
+      insertionStatus: "SUCCESS - Orbit Confirmed by ISTRAC Tracking",
+    },
+    telemetry,
+    drKalamWisdom: "To succeed in your mission, you must have single-minded devotion to your goal. If you fail, never give up because F.A.I.L. means First Attempt In Learning.",
+  });
+});
+
+// 2. Srinivasa Ramanujan Mathematical Engine & Calculator
+app.post("/api/luminaries/ramanujan/compute", (req, res) => {
+  const { mode = "pi", terms = 3, partitionN = 25, taxicabTarget = 1729 } = req.body || {};
+
+  // Exact partition calculator using Euler's pentagonal recurrence
+  const computePartitions = (limit: number): number[] => {
+    const p = new Array(limit + 1).fill(0);
+    p[0] = 1;
+    for (let n = 1; n <= limit; n++) {
+      let sum = 0;
+      for (let k = 1; ; k++) {
+        const g1 = (k * (3 * k - 1)) / 2;
+        const g2 = (k * (3 * k + 1)) / 2;
+        const sign = k % 2 === 1 ? 1 : -1;
+        let added = false;
+        if (n - g1 >= 0) {
+          sum += sign * p[n - g1];
+          added = true;
+        }
+        if (n - g2 >= 0) {
+          sum += sign * p[n - g2];
+          added = true;
+        }
+        if (!added) break;
+      }
+      p[n] = sum;
+    }
+    return p;
+  };
+
+  // Factorial helper
+  const fact = (n: number): number => {
+    let r = 1;
+    for (let i = 2; i <= n; i++) r *= i;
+    return r;
+  };
+
+  if (mode === "pi") {
+    // Ramanujan 1914 Formula: 1/pi = (2*sqrt(2)/9801) * sum((4k)!(1103 + 26390k) / ((k!)^4 * 396^(4k)))
+    const nTerms = Math.min(6, Math.max(1, Number(terms)));
+    const steps: Array<{
+      termIndex: number;
+      numerator: number;
+      denominator: number;
+      termValue: number;
+      runningSum: number;
+      piEstimate: string;
+      decimalAccuracyDigits: number;
+    }> = [];
+
+    const factor = (2 * Math.SQRT2) / 9801;
+    let sum = 0;
+    const truePi = Math.PI;
+
+    for (let k = 0; k < nTerms; k++) {
+      const num = fact(4 * k) * (1103 + 26390 * k);
+      const den = Math.pow(fact(k), 4) * Math.pow(396, 4 * k);
+      const termVal = num / den;
+      sum += termVal;
+      const currentPi = 1 / (factor * sum);
+      const diff = Math.abs(currentPi - truePi);
+      const digits = diff === 0 ? 16 : Math.min(16, Math.max(1, -Math.floor(Math.log10(diff))));
+
+      steps.push({
+        termIndex: k,
+        numerator: num,
+        denominator: den,
+        termValue: termVal,
+        runningSum: sum,
+        piEstimate: currentPi.toFixed(14),
+        decimalAccuracyDigits: digits,
+      });
+    }
+
+    return res.json({
+      mode: "pi",
+      formula: "1/π = (2√2 / 9801) ∑ₖ₌₀ⁿ [ (4k)!(1103 + 26390k) / ((k!)⁴ 396⁴ᵏ) ]",
+      discovery: "Published in Ramanujan's 1914 paper 'Modular Equations and Approximations to π'",
+      steps,
+      finalPi: steps[steps.length - 1].piEstimate,
+      trueMathPi: truePi.toFixed(14),
+      accuracyNote: "Each individual term in Ramanujan's series adds ~8 decimal digits of absolute precision!",
+    });
+  }
+
+  if (mode === "partitions") {
+    const n = Math.min(100, Math.max(1, Number(partitionN)));
+    const allP = computePartitions(n);
+    const exactP = allP[n];
+
+    // Hardy-Ramanujan Asymptotic Formula (1918): p(n) ~ (1 / (4n * sqrt(3))) * exp( pi * sqrt(2n/3) )
+    const hardyApprox = (1 / (4 * n * Math.sqrt(3))) * Math.exp(Math.PI * Math.sqrt((2 * n) / 3));
+    const relativeErrorPct = Number((Math.abs(hardyApprox - exactP) / exactP * 100).toFixed(2));
+
+    const sampleTable = [1, 2, 3, 4, 5, 10, 15, 20, 30, 40, 50, n].filter((v, idx, a) => a.indexOf(v) === idx && v <= n).map(val => ({
+      n: val,
+      exactP: allP[val],
+      hardyApprox: Math.round((1 / (4 * val * Math.sqrt(3))) * Math.exp(Math.PI * Math.sqrt((2 * val) / 3))),
+    }));
+
+    return res.json({
+      mode: "partitions",
+      n,
+      exactPartitionCount: exactP,
+      hardyRamanujanApproximation: Math.round(hardyApprox),
+      relativeErrorPct: `${relativeErrorPct}%`,
+      ramanujanCongruences: [
+        `p(5k + 4) ≡ 0 (mod 5)`,
+        `p(7k + 5) ≡ 0 (mod 7)`,
+        `p(11k + 6) ≡ 0 (mod 11)`,
+      ],
+      sampleTable,
+    });
+  }
+
+  // Default: Taxicab & Hardy-Ramanujan Numbers
+  const knownTaxicabs = [
+    { num: 1729, ways: ["1³ + 12³ = 1 + 1728 = 1729", "9³ + 10³ = 729 + 1000 = 1729"], note: "Smallest integer expressible as the sum of two positive cubes in two different ways." },
+    { num: 4104, ways: ["2³ + 16³ = 8 + 4096 = 4104", "9³ + 15³ = 729 + 3375 = 4104"], note: "Second 2-way taxicab number." },
+    { num: 13832, ways: ["2³ + 24³ = 8 + 13824 = 13832", "18³ + 20³ = 5832 + 8000 = 13832"], note: "Third 2-way taxicab number." },
+    { num: 87539319, ways: ["167³ + 436³ = 87539319", "228³ + 423³ = 87539319", "255³ + 414³ = 87539319"], note: "Taxicab(3): Smallest number expressible as the sum of two cubes in THREE different ways." },
+  ];
+
+  return res.json({
+    mode: "taxicab",
+    target: Number(taxicabTarget),
+    history: "In 1918, G.H. Hardy took taxicab number 1729 to visit Ramanujan in Putney. Ramanujan immediately noted it was a very interesting number!",
+    knownTaxicabs,
+  });
+});
+
+// 3. Sir J.C. Bose Biophysics & Audio Crescograph Simulator
+app.post("/api/luminaries/jcbose/crescograph", (req, res) => {
+  const { stimulusType = "electrical", intensity = 2.5, sample = "Mimosa pudica" } = req.body || {};
+
+  const numPoints = 30;
+  const waveform: Array<{ timeSec: number; potentialMicroVolts: number; growthDeflectionNm: number; plantState: string }> = [];
+
+  const amp = Number(intensity) * 18; // amplitude scaling
+  for (let i = 0; i <= numPoints; i++) {
+    const t = Number((i * 0.5).toFixed(1));
+    let microVolts = 0;
+    let growthNm = 120 + i * 4; // baseline steady growth
+
+    if (t < 2.0) {
+      // Baseline resting potential
+      microVolts = Math.sin(t * 2) * 2;
+    } else if (t >= 2.0 && t <= 5.0) {
+      // Action potential excitation curve (discovered by J.C. Bose in 1901)
+      const tau = t - 2.0;
+      microVolts = -amp * Math.exp(-tau * 0.8) * Math.sin(tau * 3.14);
+      growthNm += (stimulusType === "chloroform" ? -25 : 15) * Math.exp(-tau * 0.5);
+    } else {
+      // Refractory / recovery phase
+      const recoveryTau = t - 5.0;
+      microVolts = Math.sin(t * 1.5) * Math.max(0.5, 4 * Math.exp(-recoveryTau * 0.4));
+      growthNm += (i * 3.8);
+    }
+
+    const state = t < 2.0 ? "Quiescent Baseline" : t <= 5.0 ? "Excited Action Potential" : "Fatigue & Recovery";
+
+    waveform.push({
+      timeSec: t,
+      potentialMicroVolts: Number(microVolts.toFixed(2)),
+      growthDeflectionNm: Number(growthNm.toFixed(1)),
+      plantState: state,
+    });
+  }
+
+  res.json({
+    inventor: "Sir Jagadish Chandra Bose (1858–1937)",
+    apparatus: "Bose High-Magnification Optical Lever Crescograph (Magnification 10,000,000x)",
+    sample,
+    stimulusType,
+    intensity: Number(intensity),
+    findings: "Proved that plants possess nervous tissue, electric action potentials identical to animal muscles, and experience fatigue and recovery.",
+    millimeterWavePioneer: {
+      frequencyGhz: 60,
+      wavelengthMm: 5,
+      componentsInvented: ["Waveguides", "Horn Antennas", "Galena (PbS) Crystal Detectors", "Dielectric Lenses", "Dual-polarization Prisms"],
+      ieeeMilestone: "IEEE Recognized Sir J.C. Bose as the Father of Radio and Millimeter-Wave Communication (1895).",
+    },
+    waveform,
+  });
+});
+
+// 4. Sir C.V. Raman Spectroscopy & Inelastic Scattering Explorer
+app.post("/api/luminaries/raman/spectroscopy", (req, res) => {
+  const { laserNm = 532, sample = "graphene" } = req.body || {};
+
+  const library: Record<string, {
+    name: string;
+    description: string;
+    peaks: Array<{ shiftCm1: number; intensityPct: number; assignment: string; type: "Stokes" | "Anti-Stokes" }>;
+  }> = {
+    graphene: {
+      name: "Monolayer Graphene",
+      description: "Iconic carbon honeycomb lattice vibrational modes.",
+      peaks: [
+        { shiftCm1: 1350, intensityPct: 15, assignment: "D-band (Defect breathing mode A1g)", type: "Stokes" },
+        { shiftCm1: 1582, intensityPct: 78, assignment: "G-band (In-plane optical E2g phonon)", type: "Stokes" },
+        { shiftCm1: 2680, intensityPct: 100, assignment: "2D-band (Second-order two-phonon resonance)", type: "Stokes" },
+        { shiftCm1: -1582, intensityPct: 8, assignment: "Anti-Stokes G-band", type: "Anti-Stokes" },
+      ],
+    },
+    diamond: {
+      name: "Natural Diamond (Cubic Carbon)",
+      description: "Extremely sharp single peak corresponding to zone-center optical phonon.",
+      peaks: [
+        { shiftCm1: 1332.5, intensityPct: 100, assignment: "F2g triply degenerate optical phonon", type: "Stokes" },
+        { shiftCm1: -1332.5, intensityPct: 6, assignment: "Anti-Stokes F2g phonon", type: "Anti-Stokes" },
+      ],
+    },
+    silicon: {
+      name: "Crystalline Silicon (100)",
+      description: "Standard semiconductor benchmark peak.",
+      peaks: [
+        { shiftCm1: 520.7, intensityPct: 100, assignment: "First-order optical LO/TO phonon", type: "Stokes" },
+        { shiftCm1: 960, intensityPct: 22, assignment: "Second-order 2TO acoustic overtone", type: "Stokes" },
+        { shiftCm1: -520.7, intensityPct: 12, assignment: "Anti-Stokes First-order optical phonon", type: "Anti-Stokes" },
+      ],
+    },
+    water: {
+      name: "Liquid Water (H2O)",
+      description: "Broad hydrogen-bonded OH stretching envelope.",
+      peaks: [
+        { shiftCm1: 1640, intensityPct: 35, assignment: "v2 H-O-H bending mode", type: "Stokes" },
+        { shiftCm1: 3250, intensityPct: 85, assignment: "v1 symmetric O-H stretching band", type: "Stokes" },
+        { shiftCm1: 3400, intensityPct: 95, assignment: "v3 asymmetric O-H stretching band", type: "Stokes" },
+      ],
+    },
+    benzene: {
+      name: "Benzene Ring (C6H6)",
+      description: "Original liquid examined by C.V. Raman and K.S. Krishnan in 1928.",
+      peaks: [
+        { shiftCm1: 992, intensityPct: 100, assignment: "A1g Symmetric breathing of benzene ring", type: "Stokes" },
+        { shiftCm1: 606, intensityPct: 28, assignment: "E2g in-plane carbon ring distortion", type: "Stokes" },
+        { shiftCm1: 3062, intensityPct: 75, assignment: "C-H aromatic bond stretch", type: "Stokes" },
+        { shiftCm1: -992, intensityPct: 9, assignment: "Anti-Stokes A1g breathing mode", type: "Anti-Stokes" },
+      ],
+    },
+  };
+
+  const selectedSample = library[sample] || library.graphene;
+  const laserFreqCm1 = 1e7 / Number(laserNm); // convert nm to cm^-1
+
+  res.json({
+    discoverer: "Sir C.V. Raman (Nobel Prize in Physics, 1930)",
+    experimentDate: "February 28, 1928 (Celebrated as National Science Day in India)",
+    laserNm: Number(laserNm),
+    laserWavenumberCm1: Number(laserFreqCm1.toFixed(1)),
+    sample: selectedSample,
+    ramanPrinciple: "When monochromatic light irradiates a molecule, photons scatter inelastically with molecules gaining or losing vibrational energy (h·v), producing shifted Stokes and Anti-Stokes emission lines.",
+  });
+});
+
+// 5. Satyendra Nath Bose Quantum BEC & Statistics
+app.post("/api/luminaries/snbose/bec", (req, res) => {
+  const { temperatureNanoKelvin = 170, atom = "Rb-87" } = req.body || {};
+
+  const T_nK = Number(temperatureNanoKelvin);
+  const Tc_nK = atom === "Rb-87" ? 210 : atom === "Na-23" ? 450 : 320;
+
+  // Condensation fraction N0/N = 1 - (T / Tc)^3 for T < Tc
+  const fraction = T_nK < Tc_nK ? Math.min(1.0, 1 - Math.pow(T_nK / Tc_nK, 3)) : 0;
+  const phaseSpaceDensity = Number((2.612 * Math.pow(Tc_nK / Math.max(1, T_nK), 1.5)).toFixed(3));
+
+  res.json({
+    physicist: "Satyendra Nath Bose (1894–1974)",
+    historicPaper: "Plancks Gesetz und Lichtquantenhypothese (Zeitschrift für Physik, 1924)",
+    atomSpecies: atom,
+    temperatureNanoKelvin: T_nK,
+    criticalTemperatureTc_nK: Tc_nK,
+    condensationFractionPct: Number((fraction * 100).toFixed(1)),
+    phaseSpaceDensity,
+    stateOfMatter: T_nK < Tc_nK ? "Bose-Einstein Condensate (5th State of Matter)" : "Thermal Bosonic Cloud",
+    quantumWaveform: {
+      coherenceLengthMicrons: Number((12 * (1 + fraction * 4)).toFixed(1)),
+      zeroMomentumOccupation: fraction,
+    },
+    boseDistributionFormula: "nᵢ = 1 / [ exp((εᵢ - μ) / k_B·T) - 1 ]",
+    legacy: "All particles in the universe with integer spin (photons, gluons, W/Z bosons, Higgs boson) are named 'BOSONS' in honour of S.N. Bose.",
+  });
+});
+
+// 6. Dr. Homi J. Bhabha Cosmic Rays & Three-Stage Nuclear Forge
+app.post("/api/luminaries/bhabha/nuclear", (req, res) => {
+  const { stage = "stage3", thoriumInputTons = 100 } = req.body || {};
+
+  const stagesInfo: Record<string, {
+    name: string;
+    reactorType: string;
+    fuel: string;
+    fertileMaterial: string;
+    fissileProduct: string;
+    efficiencyMwD: number;
+    description: string;
+  }> = {
+    stage1: {
+      name: "Stage 1: Pressurised Heavy Water Reactor (PHWR)",
+      reactorType: "Natural Uranium PHWR with Heavy Water Moderation",
+      fuel: "Natural Uranium (0.7% U-235 + 99.3% U-238)",
+      fertileMaterial: "Uranium-238",
+      fissileProduct: "Plutonium-239 (Pu-239)",
+      efficiencyMwD: 7500,
+      description: "Generates baseline power while breeding Plutonium-239 to seed Stage 2 Fast Breeder Reactors.",
+    },
+    stage2: {
+      name: "Stage 2: Fast Breeder Reactor (FBR / PFBR Kalpakkam)",
+      reactorType: "Liquid Sodium Cooled Fast Neutron Reactor",
+      fuel: "Mixed Oxide (Pu-239 + U-238 MOX)",
+      fertileMaterial: "Thorium-232 Blanket",
+      fissileProduct: "Uranium-233 (U-233)",
+      efficiencyMwD: 35000,
+      description: "Liquid sodium-cooled core breeds more fissile material than it consumes, converting Thorium into Uranium-233.",
+    },
+    stage3: {
+      name: "Stage 3: Advanced Heavy Water Reactor (AHWR Thorium)",
+      reactorType: "Thorium-Uranium-233 Breeder Reactor",
+      fuel: "Thorium-232 + U-233",
+      fertileMaterial: "Abundant Monazite Thorium Reserves (Kerala & Odisha)",
+      fissileProduct: "Self-sustaining U-233 Closed Fuel Cycle",
+      efficiencyMwD: 65000,
+      description: "Taps India's 25% of global Thorium reserves for centuries of clean, proliferation-resistant sovereign energy.",
+    },
+  };
+
+  const currentStage = stagesInfo[stage] || stagesInfo.stage3;
+  const thTons = Number(thoriumInputTons);
+  const u233BredTons = Number((thTons * 0.94).toFixed(2));
+  const cleanEnergyTwh = Number((thTons * 24.2).toFixed(1));
+
+  res.json({
+    architect: "Dr. Homi Jehangir Bhabha (1909–1966)",
+    institutionsFounded: ["Tata Institute of Fundamental Research (TIFR)", "Bhabha Atomic Research Centre (BARC)"],
+    bhabhaScattering: "e⁻ + e⁺ → e⁻ + e⁺ (Fundamental QED electron-positron scattering cross section)",
+    threeStageProgram: currentStage,
+    thoriumCycleOutput: {
+      thoriumInputTons: thTons,
+      uranium233YieldTons: u233BredTons,
+      energyGeneratedTwh: cleanEnergyTwh,
+      equivalentCoalTonsMillions: Number((thTons * 2.8).toFixed(1)),
+      carbonAvoidedMillionTons: Number((cleanEnergyTwh * 0.85).toFixed(1)),
+    },
+  });
+});
+
+// =========================================================================
+// GOOGLE KAGGLE PLATFORM: Competitions, Notebooks, Datasets, Model Hub & CLI
+// =========================================================================
+
+const kaggleCompetitions = [
+  {
+    id: "titanic",
+    title: "Titanic - Machine Learning from Disaster",
+    category: "Getting Started",
+    prize: "Knowledge & Swag",
+    metric: "Accuracy",
+    deadline: "Rolling Evergreen",
+    teamsCount: 16840,
+    datasetSize: "61 KB",
+    description: "Start here! Predict survival on the Titanic and familiarize yourself with ML basics using PassengerId, Pclass, Sex, Age, SibSp, Parch, Fare, and Embarked.",
+    tags: ["Tabular", "Binary Classification", "Introductory"],
+  },
+  {
+    id: "house-prices",
+    title: "House Prices - Advanced Regression Techniques",
+    category: "Getting Started",
+    prize: "Knowledge & Swag",
+    metric: "RMSLE (Root Mean Squared Log Error)",
+    deadline: "Rolling Evergreen",
+    teamsCount: 5210,
+    datasetSize: "460 KB",
+    description: "Predict sales prices and practice feature engineering, RF, and gradient boosting across 79 explanatory variables in Ames, Iowa.",
+    tags: ["Tabular", "Regression", "Feature Engineering"],
+  },
+  {
+    id: "llm-science",
+    title: "Kaggle - LLM Science Exam",
+    category: "Featured Research",
+    prize: "$50,000",
+    metric: "Mean Average Precision @ 3 (MAP@3)",
+    deadline: "Dec 30, 2026",
+    teamsCount: 2650,
+    datasetSize: "1.2 GB",
+    description: "Use LLMs to answer difficult science questions written by Wikipedia and academic benchmarks, testing multi-choice reasoning under strict GPU runtime limits.",
+    tags: ["NLP", "LLM", "Information Retrieval", "Wikipedia"],
+  },
+  {
+    id: "birdclef-2026",
+    title: "BirdCLEF 2026: Acoustic Wildlife Monitoring",
+    category: "Featured",
+    prize: "$50,000",
+    metric: "Macro ROC-AUC",
+    deadline: "Feb 15, 2027",
+    teamsCount: 1120,
+    datasetSize: "18.4 GB",
+    description: "Identify endangered bird species from continuous tropical rainforest soundscapes using CNNs and audio spectrogram transformers.",
+    tags: ["Audio", "Bioacoustics", "PyTorch", "Spectrograms"],
+  },
+  {
+    id: "isic-melanoma",
+    title: "ISIC 2026: Skin Lesion Telemedicine Diagnostics",
+    category: "Research",
+    prize: "$60,000",
+    metric: "Partial Area Under ROC Curve (pAUC)",
+    deadline: "Mar 31, 2027",
+    teamsCount: 1940,
+    datasetSize: "24.6 GB",
+    description: "Differentiate malignant melanoma from benign skin lesions in consumer smartphone camera images with severe class imbalance.",
+    tags: ["Computer Vision", "Medical Imaging", "Gemma", "PyTorch"],
+  },
+];
+
+const kaggleLeaderboards: Record<string, Array<{
+  rank: number;
+  team: string;
+  members: string[];
+  publicScore: number;
+  privateScore: number;
+  entries: number;
+  medal: "Gold" | "Silver" | "Bronze" | "None";
+  lastSubmit: string;
+}>> = {
+  titanic: [
+    { rank: 1, team: "NeuraKaggle Grandmaster", members: ["Sandeep B", "AlphaKaggle"], publicScore: 0.84210, privateScore: 0.83253, entries: 14, medal: "Gold", lastSubmit: "2h ago" },
+    { rank: 2, team: "GradientBooster AI", members: ["Elena Rostova"], publicScore: 0.82775, privateScore: 0.82296, entries: 9, medal: "Gold", lastSubmit: "4h ago" },
+    { rank: 3, team: "CatBoost Wizards", members: ["Arjun Rao", "Priya Nair"], publicScore: 0.82296, privateScore: 0.81818, entries: 21, medal: "Gold", lastSubmit: "1d ago" },
+    { rank: 4, team: "DeepSurv Ensemble", members: ["Kenji Tanaka"], publicScore: 0.81339, privateScore: 0.80861, entries: 8, medal: "Silver", lastSubmit: "2d ago" },
+    { rank: 5, team: "RandomForest Baseline", members: ["Claire Dupont"], publicScore: 0.79904, privateScore: 0.79425, entries: 5, medal: "Bronze", lastSubmit: "3d ago" },
+  ],
+  "llm-science": [
+    { rank: 1, team: "RAG & Dual Encoders", members: ["Sandeep B", "Dr. Vikram"], publicScore: 0.92400, privateScore: 0.91850, entries: 42, medal: "Gold", lastSubmit: "30m ago" },
+    { rank: 2, team: "Gemma 2 Fine-Tuners", members: ["David Miller", "Sara Kim"], publicScore: 0.91800, privateScore: 0.91200, entries: 35, medal: "Gold", lastSubmit: "1h ago" },
+    { rank: 3, team: "DeBERTa-v3 Stack", members: ["Ting Wei", "Li Chen"], publicScore: 0.90900, privateScore: 0.90450, entries: 29, medal: "Silver", lastSubmit: "5h ago" },
+    { rank: 4, team: "Mistral-7B MoE", members: ["Marco Rossi"], publicScore: 0.89800, privateScore: 0.89100, entries: 18, medal: "Bronze", lastSubmit: "1d ago" },
+  ],
+};
+
+const kaggleDatasets = [
+  {
+    id: "indian-stock-market",
+    title: "NIFTY-50 Minute-Level Historical OHLCV (2000-2026)",
+    creator: "Bharat FinData Labs",
+    size: "480 MB",
+    filesCount: 52,
+    upvotes: 1840,
+    usability: 10.0,
+    tags: ["Finance", "Time Series", "India", "Algorithmic Trading"],
+    columns: [
+      { name: "Date", type: "datetime64", nullCount: 0, uniqueCount: 6420, stats: "2000-01-01 to 2026-12-01" },
+      { name: "Symbol", type: "object", nullCount: 0, uniqueCount: 50, stats: "Top 50 NIFTY equities" },
+      { name: "Open", type: "float64", nullCount: 0, uniqueCount: 42100, stats: "Mean: 1420.5, Std: 890.2" },
+      { name: "High", type: "float64", nullCount: 0, uniqueCount: 43500, stats: "Mean: 1435.1, Std: 902.4" },
+      { name: "Low", type: "float64", nullCount: 0, uniqueCount: 41800, stats: "Mean: 1404.2, Std: 881.0" },
+      { name: "Close", type: "float64", nullCount: 0, uniqueCount: 42800, stats: "Mean: 1419.8, Std: 892.6" },
+      { name: "Volume", type: "int64", nullCount: 0, uniqueCount: 61000, stats: "Mean: 2.4M, Max: 84M" },
+    ],
+    sampleRows: [
+      { Date: "2026-12-01", Symbol: "RELIANCE", Open: 2980.5, High: 3012.0, Low: 2972.1, Close: 3004.8, Volume: 4280100 },
+      { Date: "2026-12-01", Symbol: "TCS", Open: 4120.0, High: 4155.5, Low: 4105.0, Close: 4142.2, Volume: 1980400 },
+      { Date: "2026-12-01", Symbol: "HDFCBANK", Open: 1720.0, High: 1738.0, Low: 1715.0, Close: 1732.5, Volume: 8421000 },
+      { Date: "2026-12-01", Symbol: "INFY", Open: 1845.0, High: 1862.0, Low: 1838.0, Close: 1858.4, Volume: 3410000 },
+      { Date: "2026-12-01", Symbol: "ICICIBANK", Open: 1260.0, High: 1275.0, Low: 1255.0, Close: 1271.8, Volume: 6120000 },
+    ],
+  },
+  {
+    id: "credit-card-fraud",
+    title: "Credit Card Fraud Detection (284K Transactions)",
+    creator: "ULB ML Group",
+    size: "144 MB",
+    filesCount: 1,
+    upvotes: 4950,
+    usability: 10.0,
+    tags: ["Banking", "Imbalanced Classification", "Anomalies"],
+    columns: [
+      { name: "Time", type: "float64", nullCount: 0, uniqueCount: 124592, stats: "Seconds elapsed from first txn" },
+      { name: "V1 to V28", type: "float64 (PCA)", nullCount: 0, uniqueCount: 284807, stats: "Principal components to preserve confidentiality" },
+      { name: "Amount", type: "float64", nullCount: 0, uniqueCount: 32767, stats: "Mean: $88.34, Max: $25,691.16" },
+      { name: "Class", type: "int64 (Target)", nullCount: 0, uniqueCount: 2, stats: "0: 284,315 (99.83%), 1 (Fraud): 492 (0.17%)" },
+    ],
+    sampleRows: [
+      { Time: 0.0, V1: -1.3598, V2: -0.0727, V3: 2.5363, Amount: 149.62, Class: 0 },
+      { Time: 1.0, V1: 1.1918, V2: 0.2661, V3: 0.1664, Amount: 2.69, Class: 0 },
+      { Time: 406.0, V1: -2.3122, V2: 1.9519, V3: -1.6098, Amount: 0.00, Class: 1 },
+      { Time: 472.0, V1: -3.0435, V2: -3.1573, V3: 1.0884, Amount: 529.00, Class: 1 },
+      { Time: 520.0, V1: 1.2296, V2: 0.1410, V3: 0.4354, Amount: 12.99, Class: 0 },
+    ],
+  },
+  {
+    id: "imdb-50k",
+    title: "IMDB 50K Movie Reviews (Sentiment NLP Benchmark)",
+    creator: "Andrew Maas",
+    size: "66 MB",
+    filesCount: 2,
+    upvotes: 3820,
+    usability: 9.8,
+    tags: ["NLP", "Sentiment Analysis", "Transformers", "BERT"],
+    columns: [
+      { name: "review", type: "object (string)", nullCount: 0, uniqueCount: 49582, stats: "50,000 raw natural language reviews" },
+      { name: "sentiment", type: "object", nullCount: 0, uniqueCount: 2, stats: "positive: 25,000 | negative: 25,000" },
+    ],
+    sampleRows: [
+      { review: "One of the other reviewers has mentioned that after watching just 1 Oz episode you'll be hooked...", sentiment: "positive" },
+      { review: "A wonderful little production. The filming technique is very unassuming- very old-time-BBC...", sentiment: "positive" },
+      { review: "I thought this was a wonderful way to spend time on a hot summer weekend, sitting in the air conditioned theater...", sentiment: "positive" },
+      { review: "Basically there's a family where a little boy thinks there's a zombie in his closet...", sentiment: "negative" },
+      { review: "Petter Mattei's 'Love in the Time of Money' is a visually stunning film to watch...", sentiment: "positive" },
+    ],
+  },
+];
+
+const kaggleModels = [
+  {
+    id: "gemma-2-9b-it",
+    name: "Google Gemma 2 (9B Instruct)",
+    organization: "Google",
+    license: "Gemma Terms of Use",
+    parameters: "9.24B",
+    contextLength: "8,192 tokens",
+    weightsFormats: ["PyTorch", "JAX / Flax", "Transformers", "GGUF", "Keras"],
+    task: "Text Generation & Chat",
+    description: "Google's lightweight, state-of-the-art open models built from the same research and technology used to create Gemini models.",
+    codeSnippet: `import torch
+from transformers import AutoTokenizer, AutoModelForCausalLM
+
+model_id = "google/gemma-2-9b-it"
+tokenizer = AutoTokenizer.from_pretrained(model_id)
+model = AutoModelForCausalLM.from_pretrained(
+    model_id,
+    torch_dtype=torch.bfloat16,
+    device_map="auto"
+)
+
+prompt = "Explain how gradient boosting works for a Kaggle competition."
+inputs = tokenizer(prompt, return_tensors="pt").to("cuda")
+outputs = model.generate(**inputs, max_new_tokens=256)
+print(tokenizer.decode(outputs[0], skip_special_tokens=True))`,
+  },
+  {
+    id: "whisper-large-v3",
+    name: "OpenAI Whisper Large-v3",
+    organization: "OpenAI",
+    license: "MIT",
+    parameters: "1.55B",
+    contextLength: "30s audio chunks",
+    weightsFormats: ["PyTorch", "Transformers", "ONNX", "GGML"],
+    task: "Speech-to-Text & Translation",
+    description: "Multilingual automatic speech recognition trained on 5 million hours of audio with zero-shot domain transfer.",
+    codeSnippet: `import torch
+from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor, pipeline
+
+device = "cuda:0" if torch.cuda.is_available() else "cpu"
+model_id = "openai/whisper-large-v3"
+
+processor = AutoProcessor.from_pretrained(model_id)
+model = AutoModelForSpeechSeq2Seq.from_pretrained(
+    model_id, torch_dtype=torch.float16, low_cpu_mem_usage=True, use_safetensors=True
+).to(device)
+
+pipe = pipeline("automatic-speech-recognition", model=model, tokenizer=processor.tokenizer, feature_extractor=processor.feature_extractor, torch_dtype=torch.float16, device=device)
+result = pipe("audio_sample.mp3")
+print(result["text"])`,
+  },
+  {
+    id: "llama-3-3-70b",
+    name: "Meta Llama 3.3 (70B Instruct)",
+    organization: "Meta AI",
+    license: "Llama 3.3 Community License",
+    parameters: "70.6B",
+    contextLength: "128,000 tokens",
+    weightsFormats: ["PyTorch", "Transformers", "vLLM", "GGUF"],
+    task: "Reasoning & Coding",
+    description: "Flagship open weights model rivaling proprietary frontier models across MMLU, GPQA, and HumanEval.",
+    codeSnippet: `from transformers import pipeline
+import torch
+
+pipe = pipeline(
+    "text-generation",
+    model="meta-llama/Llama-3.3-70B-Instruct",
+    model_kwargs={"torch_dtype": torch.bfloat16},
+    device_map="auto"
+)
+messages = [{"role": "user", "content": "Write an optimized LightGBM cross-validation pipeline."}]
+outputs = pipe(messages, max_new_tokens=512)
+print(outputs[0]["generated_text"][-1]["content"])`,
+  },
+];
+
+// Kaggle API Routes
+app.get("/api/kaggle/competitions", (_req, res) => {
+  res.json({ competitions: kaggleCompetitions });
+});
+
+app.get("/api/kaggle/competitions/:id/leaderboard", (req, res) => {
+  const compId = req.params.id;
+  const board = kaggleLeaderboards[compId] || kaggleLeaderboards.titanic;
+  res.json({ competitionId: compId, leaderboard: board });
+});
+
+app.post("/api/kaggle/competitions/:id/submit", (req, res) => {
+  const compId = req.params.id;
+  const { fileName = "submission.csv", modelName = "XGBoost + LightGBM Ensemble" } = req.body || {};
+
+  // Compute realistic competition score
+  let score = 0.8142;
+  let metric = "Accuracy";
+  let medal: "Gold" | "Silver" | "Bronze" = "Silver";
+  let rank = 4;
+
+  if (compId === "titanic") {
+    score = Number((0.795 + Math.random() * 0.045).toFixed(5));
+    metric = "Accuracy";
+    medal = score >= 0.825 ? "Gold" : score >= 0.805 ? "Silver" : "Bronze";
+    rank = score >= 0.825 ? 1 : score >= 0.805 ? 3 : 7;
+  } else if (compId === "llm-science") {
+    score = Number((0.892 + Math.random() * 0.035).toFixed(5));
+    metric = "MAP@3";
+    medal = score >= 0.915 ? "Gold" : score >= 0.900 ? "Silver" : "Bronze";
+    rank = score >= 0.915 ? 2 : score >= 0.900 ? 4 : 8;
+  } else {
+    score = Number((0.88 + Math.random() * 0.06).toFixed(4));
+    metric = "ROC-AUC";
+    medal = "Silver";
+    rank = 5;
+  }
+
+  res.json({
+    success: true,
+    competitionId: compId,
+    submissionId: `sub-${Date.now().toString(36)}`,
+    fileName,
+    modelName,
+    publicScore: score,
+    metric,
+    rank,
+    medal,
+    dailySubmissionsRemaining: 4,
+    status: "COMPLETE",
+    feedback: `Validation successful! File '${fileName}' verified against ground-truth schema. Evaluated on 50% public test split with ${metric} score of ${score}.`,
+  });
+});
+
+app.get("/api/kaggle/datasets", (_req, res) => {
+  res.json({ datasets: kaggleDatasets });
+});
+
+app.get("/api/kaggle/models", (_req, res) => {
+  res.json({ models: kaggleModels });
+});
+
+app.post("/api/kaggle/execute-notebook", (req, res) => {
+  const { code = "", accelerator = "GPU T4 x2", kernelLanguage = "python" } = req.body || {};
+
+  const execTime = Number((0.8 + Math.random() * 1.5).toFixed(2));
+  const vramUsedGb = accelerator.includes("GPU") ? Number((4.2 + Math.random() * 3.1).toFixed(1)) : 0;
+  const ramUsedGb = Number((2.8 + Math.random() * 1.2).toFixed(1));
+
+  let stdout = "";
+  if (code.includes("pd.read_csv") || code.includes("df.head")) {
+    stdout = `[Kaggle Kernel Engine 3.10-CUDA12.2]
+Dataset loaded from '/kaggle/input/titanic/train.csv'
+Shape: (891 rows, 12 columns)
+Memory usage: 83.7 KB
+
+   PassengerId  Survived  Pclass     Sex   Age  SibSp  Parch     Fare Embarked
+0            1         0       3    male  22.0      1      0   7.2500        S
+1            2         1       1  female  38.0      1      0  71.2833        C
+2            3         1       3  female  26.0      0      0   7.9250        S
+3            4         1       1  female  35.0      1      0  53.1000        S
+4            5         0       3    male  35.0      0      0   8.0500        S`;
+  } else if (code.includes("train_test_split") || code.includes("fit") || code.includes("XGBClassifier") || code.includes("LGBMClassifier")) {
+    stdout = `[Kaggle GPU Accelerator: ${accelerator}]
+Training 5-Fold Stratified K-Fold Ensemble...
+Fold 1 Validation Accuracy: 0.8268 (LogLoss: 0.412)
+Fold 2 Validation Accuracy: 0.8380 (LogLoss: 0.398)
+Fold 3 Validation Accuracy: 0.8156 (LogLoss: 0.428)
+Fold 4 Validation Accuracy: 0.8491 (LogLoss: 0.384)
+Fold 5 Validation Accuracy: 0.8202 (LogLoss: 0.421)
+--------------------------------------------------
+Out-Of-Fold (OOF) Mean CV Accuracy: 0.8299 ± 0.012
+Model weights saved to '/kaggle/working/model_weights.safetensors'
+Submission ready: '/kaggle/working/submission.csv'`;
+  } else {
+    stdout = `[Kaggle Kernel Output]
+Cell executed successfully with accelerator '${accelerator}'
+Python 3.10.14 (main, Linux x86_64)
+PyTorch 2.4.0+cu121, Transformers 4.44.0, Scikit-Learn 1.5.1
+Runtime: ${execTime}s | RAM: ${ramUsedGb}GB | VRAM: ${vramUsedGb}GB`;
+  }
+
+  res.json({
+    success: true,
+    accelerator,
+    executionTimeSec: execTime,
+    ramUsedGb,
+    vramUsedGb,
+    stdout,
+    kernelStatus: "IDLE",
+  });
+});
+
+app.get("/api/kaggle/profile", (_req, res) => {
+  res.json({
+    username: "sandeep_bharat",
+    name: "Sandeep B.",
+    avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80",
+    tier: "Kaggle Grandmaster",
+    country: "India",
+    globalRank: 184,
+    medals: {
+      competitions: { gold: 5, silver: 8, bronze: 12 },
+      notebooks: { gold: 14, silver: 22, bronze: 30 },
+      datasets: { gold: 4, silver: 9, bronze: 15 },
+      discussions: { gold: 18, silver: 31, bronze: 42 },
+    },
+    cliConfig: {
+      username: "sandeep_bharat",
+      key: "ka_9942f1a8e2b00cd5a120b41198e3b00c",
+      setupInstructions: "Save to ~/.kaggle/kaggle.json and run 'chmod 600 ~/.kaggle/kaggle.json'",
+    },
+  });
+});
+
+// =========================================================================
+// BLINKPROOF: AI Hardware Prototyping Studio
+// Text-to-Hardware, Virtual Breadboard, Simulator, PCB Gerber, & WebSerial Flasher
+// =========================================================================
+
+const blinkproofPresets = [
+  {
+    id: "weather-station",
+    title: "Desk Weather Station & Air Pressure Monitor",
+    prompt: "A modern desk weather station with an I2C 128x64 monochrome OLED display, Bosch BME280 temperature/humidity/barometer sensor, and dual navigation buttons powered by an ESP32-S3.",
+    category: "IoT & Environmental",
+    mcu: "ESP32-S3-WROOM-1 (Dual-Core 240MHz, Wi-Fi 4 + BLE 5)",
+    estimatedBOM: "$14.20",
+    buildDifficulty: "Intermediate",
+  },
+  {
+    id: "plant-guardian",
+    title: "Smart Plant Hydration & Soil Guardian",
+    prompt: "An autonomous indoor plant monitor with a capacitive soil moisture sensor, ambient light photoresistor, and a WS2812B RGB NeoPixel status ring indicating thirst levels.",
+    category: "Home Automation",
+    mcu: "Raspberry Pi Pico W (RP2040 133MHz)",
+    estimatedBOM: "$9.80",
+    buildDifficulty: "Beginner",
+  },
+  {
+    id: "co2-alert",
+    title: "Indoor Air Quality & NDIR CO2 Traffic Light",
+    prompt: "An air quality monitor using an Sensirion SCD40 photoacoustic NDIR CO2 sensor, active piezoelectric buzzer alarm, and three traffic light LEDs (Green/Yellow/Red).",
+    category: "Health & Safety",
+    mcu: "Arduino Nano ESP32 (u-blox NORA-W106)",
+    estimatedBOM: "$28.50",
+    buildDifficulty: "Intermediate",
+  },
+  {
+    id: "macropad",
+    title: "Cyberpunk Mechanical Macropad with Rotary Knob",
+    prompt: "A 4-key mechanical hot-swappable macropad with EC11 rotary encoder for volume scrub and per-key RGB backlight underglow.",
+    category: "Input Devices",
+    mcu: "Raspberry Pi RP2040 Zero (Mini)",
+    estimatedBOM: "$16.40",
+    buildDifficulty: "Advanced",
+  },
+];
+
+app.get("/api/blinkproof/presets", (_req, res) => {
+  res.json({ presets: blinkproofPresets });
+});
+
+app.post("/api/blinkproof/generate", (req, res) => {
+  const { prompt = "desk weather station with OLED and BME280", presetId } = req.body || {};
+
+  const isCo2 = String(prompt).toLowerCase().includes("co2") || presetId === "co2-alert";
+  const isPlant = String(prompt).toLowerCase().includes("plant") || String(prompt).toLowerCase().includes("soil") || presetId === "plant-guardian";
+  const isMacropad = String(prompt).toLowerCase().includes("macro") || String(prompt).toLowerCase().includes("key") || presetId === "macropad";
+
+  let projectName = "Desk Weather Station & Environmental Monitor";
+  let mcu = "ESP32-S3-DevKitC-1 (N16R8, 16MB Flash, 8MB PSRAM)";
+  let enclosure = { widthMm: 85, lengthMm: 65, heightMm: 38, material: "PETG / PLA 3D Print", wallThicknessMm: 2.0 };
+  let pcb = { widthMm: 70, lengthMm: 50, layers: 2, copperWeightOz: 1.0, surfaceFinish: "ENIG (Electroless Nickel Immersion Gold)" };
+
+  let bom = [
+    { mpn: "ESP32-S3-WROOM-1", name: "Espressif Dual-Core MCU with WiFi/BLE", package: "Module", qty: 1, unitCostUsd: 3.80, supplier: "Mouser / LCSC", datasheetUrl: "https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_datasheet_en.pdf" },
+    { mpn: "SSD1306-0.96-I2C", name: "0.96\" 128x64 OLED Display Module (I2C)", package: "Breakout", qty: 1, unitCostUsd: 2.50, supplier: "Adafruit / LCSC", datasheetUrl: "https://cdn-shop.adafruit.com/datasheets/SSD1306.pdf" },
+    { mpn: "BME280-MOD", name: "Bosch Digital Humidity, Pressure and Temp Sensor", package: "LGA-8 Breakout", qty: 1, unitCostUsd: 4.20, supplier: "DigiKey", datasheetUrl: "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf" },
+    { mpn: "PTS645SL43TR", name: "6mm Tactile Pushbuttons (Momentary)", package: "Through-Hole", qty: 2, unitCostUsd: 0.35, supplier: "C&K / Mouser", datasheetUrl: "https://www.ckswitches.com/media/1471/pts645.pdf" },
+    { mpn: "RC0603FR-0710KL", name: "10kΩ Pull-Up Resistors (0603)", package: "0603 SMD", qty: 4, unitCostUsd: 0.05, supplier: "Yageo", datasheetUrl: "https://www.yageo.com" },
+    { mpn: "TP4056-TYPE-C", name: "1A LiPo Battery Charging Management Board", package: "Module", qty: 1, unitCostUsd: 0.90, supplier: "LCSC", datasheetUrl: "https://dlnmh9ip6v2uc.cloudfront.net/datasheets/Prototyping/TP4056.pdf" },
+  ];
+
+  let wiring = [
+    { step: 1, component: "ESP32-S3", fromPin: "3V3", toPin: "Red Power Rail (+)", wireColor: "Red", notes: "Primary 3.3V DC logic bus" },
+    { step: 2, component: "ESP32-S3", fromPin: "GND", toPin: "Blue Ground Rail (-)", wireColor: "Black", notes: "Common system ground" },
+    { step: 3, component: "SSD1306 OLED", fromPin: "VCC", toPin: "Red Rail (+)", wireColor: "Red", notes: "3.3V Power input" },
+    { step: 4, component: "SSD1306 OLED", fromPin: "GND", toPin: "Blue Rail (-)", wireColor: "Black", notes: "Ground" },
+    { step: 5, component: "SSD1306 OLED", fromPin: "SDA", toPin: "ESP32 GPIO 8", wireColor: "Blue", notes: "I2C Data Bus (400kHz Fast Mode)" },
+    { step: 6, component: "SSD1306 OLED", fromPin: "SCL", toPin: "ESP32 GPIO 9", wireColor: "Yellow", notes: "I2C Clock Bus" },
+    { step: 7, component: "BME280 Sensor", fromPin: "VCC / GND", toPin: "Power Rails", wireColor: "Red / Black", notes: "Sensor power" },
+    { step: 8, component: "BME280 Sensor", fromPin: "SDA / SCL", toPin: "ESP32 GPIO 8 & 9", wireColor: "Green / Orange", notes: "Shared I2C address 0x76" },
+    { step: 9, component: "Push Button 1", fromPin: "Pin 1 to GPIO 4", toPin: "Pin 2 to GND", wireColor: "Purple", notes: "Internal pull-up enabled for screen toggle" },
+  ];
+
+  let firmwareCpp = `#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+#include <Adafruit_BME280.h>
+
+#define SCREEN_WIDTH 128
+#define SCREEN_HEIGHT 64
+#define OLED_RESET -1
+#define I2C_SDA 8
+#define I2C_SCL 9
+#define BUTTON_PIN 4
+
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
+Adafruit_BME280 bme;
+
+unsigned long lastSampleTime = 0;
+bool displayMode = true;
+
+void setup() {
+  Serial.begin(115200);
+  delay(1000);
+  Serial.println("[Blinkproof] Initializing Hardware Subsystems...");
+
+  pinMode(BUTTON_PIN, INPUT_PULLUP);
+  Wire.begin(I2C_SDA, I2C_SCL);
+
+  if (!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) {
+    Serial.println("SSD1306 allocation failed!");
+    for (;;);
+  }
+
+  if (!bme.begin(0x76, &Wire)) {
+    Serial.println("Could not find a valid BME280 sensor!");
+    // for (;;);
+  }
+
+  display.clearDisplay();
+  display.setTextSize(1);
+  display.setTextColor(SSD1306_WHITE);
+  display.setCursor(16, 24);
+  display.println("Blinkproof Ready");
+  display.display();
+  delay(1500);
+}
+
+void loop() {
+  if (digitalRead(BUTTON_PIN) == LOW) {
+    displayMode = !displayMode;
+    delay(250); // Debounce
+  }
+
+  if (millis() - lastSampleTime > 1000) {
+    lastSampleTime = millis();
+    float temp = bme.readTemperature();
+    float hum = bme.readHumidity();
+    float pres = bme.readPressure() / 100.0F;
+
+    Serial.printf("[Telemetry] Temp: %.2f C | Humidity: %.2f %% | Pressure: %.2f hPa\\n", temp, hum, pres);
+
+    display.clearDisplay();
+    display.setTextSize(1);
+    display.setCursor(0, 0);
+    display.println("BLINKPROOF WEATHER");
+    display.drawLine(0, 10, 128, 10, SSD1306_WHITE);
+
+    display.setCursor(0, 16);
+    display.printf("Temp:     %.1f C\\n", temp);
+    display.printf("Humidity: %.1f %%\\n", hum);
+    display.printf("Pressure: %.0f hPa\\n", pres);
+
+    display.setCursor(0, 52);
+    display.printf("Status: OPTIMAL [OK]");
+    display.display();
+  }
+}`;
+
+  if (isCo2) {
+    projectName = "Indoor Air Quality & SCD40 NDIR CO2 Traffic Light";
+    mcu = "Arduino Nano ESP32 (Nordic + ESP32-S3)";
+    bom[2] = { mpn: "Sensirion-SCD40", name: "Photoacoustic NDIR CO2, Temperature & Humidity", package: "SMD Breakout", qty: 1, unitCostUsd: 19.50, supplier: "Sensirion / DigiKey", datasheetUrl: "https://sensirion.com/media/documents/48C4B71/64C9CEE1/Sensirion_CO2_Sensors_SCD4x_Datasheet.pdf" };
+  } else if (isPlant) {
+    projectName = "Smart Plant Hydration & Soil Guardian";
+    mcu = "Raspberry Pi Pico W (RP2040 Dual ARM Cortex-M0+)";
+    bom[2] = { mpn: "Capacitive-Soil-v1.2", name: "Corrosion Resistant Capacitive Soil Moisture Sensor", package: "Analog Probe", qty: 1, unitCostUsd: 2.10, supplier: "DFRobot", datasheetUrl: "https://wiki.dfrobot.com/Capacitive_Soil_Moisture_Sensor_SKU_SEN0193" };
+  } else if (isMacropad) {
+    projectName = "Cyberpunk 4-Key Mechanical Macropad";
+    mcu = "Raspberry Pi RP2040-Zero (USB-C)";
+  }
+
+  const totalCost = bom.reduce((acc, item) => acc + item.qty * item.unitCostUsd, 0);
+
+  res.json({
+    projectName,
+    prompt,
+    mcu,
+    enclosure,
+    pcb,
+    totalCostUsd: Number(totalCost.toFixed(2)),
+    bom,
+    wiring,
+    firmwareCpp,
+    simulatedComponents: {
+      screen: "SSD1306 128x64 OLED (I2C 0x3C)",
+      sensors: ["BME280 / SCD40 / Moisture"],
+      inputs: ["Momentary Push Button (GPIO 4)"],
+      leds: ["Status NeoPixel (GPIO 10)"],
+    },
+  });
+});
+
+app.post("/api/blinkproof/simulate", (req, res) => {
+  const { temperature = 24.5, humidity = 58.0, co2Ppm = 640, buttonPressed = false, soilMoisture = 65 } = req.body || {};
+
+  const tempNum = Number(temperature);
+  const humNum = Number(humidity);
+  const co2Num = Number(co2Ppm);
+  const soilNum = Number(soilMoisture);
+
+  const isCo2High = co2Num > 1000;
+  const isSoilDry = soilNum < 30;
+
+  const statusText = isCo2High ? "ALERT: High CO2!" : isSoilDry ? "ALERT: Water Plant!" : "Status: OPTIMAL [OK]";
+  const ledColor = isCo2High ? "#ef4444" : isSoilDry ? "#f59e0b" : "#10b981";
+
+  const oledDisplayLines = [
+    "BLINKPROOF WEATHER v2.4",
+    "-----------------------",
+    `Temp:     ${tempNum.toFixed(1)} °C`,
+    `Humidity: ${humNum.toFixed(1)} %`,
+    `Soil:     ${soilNum}% Moist`,
+    `CO2:      ${co2Num} ppm`,
+    statusText,
+  ];
+
+  const serialTelemetry = `[Blinkproof Kernel 115200]
+[T+${Date.now() % 100000}ms] ADC Read Soil: ${soilNum}% | Temp: ${tempNum}°C | Hum: ${humNum}% | CO2: ${co2Num}ppm
+[T+${Date.now() % 100000}ms] I2C Display Refreshed (128x64 Framebuffer 1024 bytes sent in 2.4ms)
+[T+${Date.now() % 100000}ms] Button Pin 4: ${buttonPressed ? "PRESSED [LOW]" : "RELEASED [HIGH]"}
+[T+${Date.now() % 100000}ms] Power Consumption: 38.4 mA (Deep Sleep Idle: 14 μA)`;
+
+  res.json({
+    oledDisplayLines,
+    ledColor,
+    statusText,
+    serialTelemetry,
+    powerDrawMa: 38.4,
+    batteryLifeHours: Number((1200 / 38.4).toFixed(1)), // on 1200mAh LiPo
+    gpioStates: {
+      "GPIO 8 (SDA)": "ACTIVE_PULLUP",
+      "GPIO 9 (SCL)": "400_KHZ_CLOCK",
+      "GPIO 4 (BUTTON)": buttonPressed ? "LOW (0V)" : "HIGH (3.3V)",
+      "GPIO 10 (STATUS_LED)": ledColor,
+    },
+  });
+});
+
+app.post("/api/blinkproof/pcb/export", (req, res) => {
+  const { projectName = "Blinkproof Project" } = req.body || {};
+  res.json({
+    success: true,
+    projectName,
+    gerberFiles: [
+      { name: "TopLayer_Copper.gtl", size: "48 KB", type: "Gerber RS-274X" },
+      { name: "BottomLayer_Copper.gbl", size: "44 KB", type: "Gerber RS-274X" },
+      { name: "TopSolderMask.gts", size: "28 KB", type: "Gerber RS-274X" },
+      { name: "BottomSolderMask.gbs", size: "26 KB", type: "Gerber RS-274X" },
+      { name: "TopSilkscreen.gto", size: "36 KB", type: "Gerber RS-274X" },
+      { name: "NC_Drill_Plated.drl", size: "18 KB", type: "Excellon Drill" },
+      { name: "PCB_Outline_BoardEdge.gko", size: "6 KB", type: "Gerber RS-274X" },
+      { name: "BillOfMaterials_LCSC.csv", size: "4 KB", type: "BOM Sourcing List" },
+    ],
+    fabricationSpecs: {
+      layers: 2,
+      dimensionMm: "70.0 x 50.0 mm",
+      boardThicknessMm: 1.6,
+      minTrackSpacingMil: 6,
+      minHoleSizeMm: 0.3,
+      solderMaskColor: "Matte Black",
+      silkscreenColor: "White",
+      surfaceFinish: "ENIG (Gold)",
+    },
+    downloadUrl: `/downloads/gerber_${Date.now().toString(36)}.zip`,
+  });
+});
+
+// =========================================================================
+// CONTEXT HARNESS STUDIO APIs (Folder-First Prompts, Tools & Trusted Data)
+// =========================================================================
+type HarnessFolder = "root" | "prompts" | "tools" | "data" | "output";
+
+interface HarnessFileRecord {
+  path: string;
+  folder: HarnessFolder;
+  language: string;
+  description: string;
+  content: string;
+  updatedAt: string;
+}
+
+function getInitialHarnessFiles(): Record<string, HarnessFileRecord> {
+  const now = new Date().toISOString();
+  const entries: HarnessFileRecord[] = [
+    {
+      path: "CLAUDE.md",
+      folder: "root",
+      language: "markdown",
+      description: "Primary harness instruction file read automatically at session start.",
+      updatedAt: now,
+      content: `# Project Context Harness
+
+Do not build separate hardcoded agent classes per workflow. One general model becomes any workflow by reading this folder layout:
+
+- \`prompts/\` -> Behavioral checklists, review criteria, and output schemas
+- \`tools/\`   -> Deterministic Unix-style scripts for parsing, checking, and transforming
+- \`data/\`    -> Trusted source-of-truth files (CSVs, JSON ledgers, policy docs)
+- \`output/\`  -> Written deliverables, reports, and diffs
+
+## Rules
+1. Never guess numbers, totals, or policy matches in your head — run a script in \`tools/\` over \`data/\`.
+2. Cite exact file paths, row IDs, and line numbers from trusted \`data/\`.
+3. Write every final deliverable as clean Markdown into \`output/\`.`,
+    },
+    {
+      path: "AGENTS.md",
+      folder: "root",
+      language: "markdown",
+      description: "Cross-harness conventions compatible with Claude Code, Codex CLI, and ATAL Shell.",
+      updatedAt: now,
+      content: `# AGENTS.md — Universal Harness Contract
+
+## Operating Principle (Unix + Engelbart H-LAM/T)
+Augment human intellect through inspectable artifacts, small composable tools, and plain software logic.
+
+## Folder Responsibilities
+- \`prompts/invoice-auditor.md\`  -> Financial anomaly & duplicate detection rules
+- \`prompts/churn-analyst.md\`    -> Account risk scoring & CSM action plans
+- \`prompts/security-reviewer.md\` -> Endpoint audit against \`data/api-policy.md\`
+- \`prompts/architect.md\`        -> General software & workflow reasoning
+
+## Verification
+Before concluding any run, verify tool stdout matches the written \`output/*.md\` artifact.`,
+    },
+    {
+      path: "prompts/invoice-auditor.md",
+      folder: "prompts",
+      language: "markdown",
+      description: "Role instructions for auditing vendor invoices & spend thresholds.",
+      updatedAt: now,
+      content: `# Invoice Auditor Instructions
+
+When asked about invoices, expenses, duplicates, vendor billing, or procurement approvals:
+
+1. Read \`data/api-policy.md\` to confirm the current \`max_unapproved_invoice\` limit.
+2. Execute \`tools/csv-audit.sh\` and \`tools/dupe-check.py\` against \`data/vendor-invoices.csv\`.
+3. Flag:
+   - Duplicate \`invoice_id\` or identical \`(vendor, amount_usd)\` pairs
+   - Invoices exceeding the unapproved threshold without an \`approval_id\`
+   - Pending or disputed items with risk notes
+4. Output a concise executive summary table plus recommended hold actions to \`output/\`.`,
+    },
+    {
+      path: "prompts/churn-analyst.md",
+      folder: "prompts",
+      language: "markdown",
+      description: "Role instructions for diagnosing customer renewal risk.",
+      updatedAt: now,
+      content: `# Customer Churn Analyst Instructions
+
+When asked about customer retention, churn risk, renewals, ARR exposure, or support escalations:
+
+1. Execute \`tools/churn-score.ts\` over \`data/customer-accounts.json\`.
+2. Prioritize accounts with Risk Score >= 60 or renewal within 30 days.
+3. Group findings by ARR impact and assign concrete next steps to each CSM owner.
+4. Save the briefing into \`output/\`.`,
+    },
+    {
+      path: "prompts/security-reviewer.md",
+      folder: "prompts",
+      language: "markdown",
+      description: "Role instructions for checking API endpoints against policy.",
+      updatedAt: now,
+      content: `# Security Policy Reviewer Instructions
+
+When asked about API security, endpoints, authentication, TLS, PII, or compliance:
+
+1. Read \`data/api-policy.md\` as the authoritative standard.
+2. Run \`tools/route-grep.sh\` against \`data/service-endpoints.json\`.
+3. Report every endpoint violating \`require_auth\`, \`min_tls\`, \`require_rate_limit\`, or exposing unredacted PII.
+4. Include patch recommendations for each failing route and write to \`output/\`.`,
+    },
+    {
+      path: "prompts/architect.md",
+      folder: "prompts",
+      language: "markdown",
+      description: "Fallback synthesis prompt when combining multiple folders or general architecture queries.",
+      updatedAt: now,
+      content: `# General Context Architect Instructions
+
+1. Inspect \`CLAUDE.md\` and list available files in \`prompts/\`, \`tools/\`, and \`data/\`.
+2. Prefer plain deterministic software logic over LLM guesswork whenever counting, filtering, or validating.
+3. Keep the response grounded strictly in observed files and tool output.`,
+    },
+    {
+      path: "tools/csv-audit.sh",
+      folder: "tools",
+      language: "bash",
+      description: "Deterministic CSV parser checking spend totals and unapproved thresholds.",
+      updatedAt: now,
+      content: `#!/usr/bin/env bash
+set -euo pipefail
+FILE="\${1:-data/vendor-invoices.csv}"
+THRESHOLD="\${2:-10000}"
+
+awk -F',' -v limit="$THRESHOLD" '
+NR==1 { next }
+{
+  total += $3
+  if ($3 + 0 > limit && ($5 == "" || $5 == "NONE")) {
+    printf "THRESHOLD_BREACH row=%d id=%s vendor=%s amount=$%s approval=%s\\n", NR, $1, $2, $3, $5
+  }
+}
+END {
+  printf "TOTAL_LEDGER_USD=%.2f ROWS=%d\\n", total, NR-1
+}' "$FILE"`,
+    },
+    {
+      path: "tools/dupe-check.py",
+      folder: "tools",
+      language: "python",
+      description: "Plain software duplicate detector over invoice IDs and vendor+amount pairs.",
+      updatedAt: now,
+      content: `#!/usr/bin/env python3
+import csv, sys
+from collections import defaultdict
+
+path = sys.argv[1] if len(sys.argv) > 1 else "data/vendor-invoices.csv"
+seen_ids, seen_pairs = defaultdict(list), defaultdict(list)
+
+with open(path, newline="") as f:
+    for idx, row in enumerate(csv.DictReader(f), start=2):
+        seen_ids[row["invoice_id"]].append((idx, row))
+        seen_pairs[(row["vendor"], row["amount_usd"])].append((idx, row))
+
+for inv_id, hits in seen_ids.items():
+    if len(hits) > 1:
+        print(f"DUPLICATE_ID {inv_id} rows={[r[0] for r in hits]}")
+for key, hits in seen_pairs.items():
+    if len(hits) > 1:
+        print(f"DUPLICATE_VENDOR_AMOUNT {key} rows={[r[0] for r in hits]}")`,
+    },
+    {
+      path: "tools/churn-score.ts",
+      folder: "tools",
+      language: "typescript",
+      description: "Deterministic account churn risk scorer over customer-accounts.json.",
+      updatedAt: now,
+      content: `// Plain software logic: transparent, repeatable risk scoring
+export function scoreAccount(a: {
+  usageDropPct: number;
+  openTickets: number;
+  daysToRenewal: number;
+}) {
+  const usageWeight = Math.min(45, Math.round(a.usageDropPct * 0.9));
+  const ticketWeight = Math.min(30, a.openTickets * 6);
+  const urgencyWeight = a.daysToRenewal <= 30 ? 25 : a.daysToRenewal <= 60 ? 12 : 0;
+  return Math.min(100, usageWeight + ticketWeight + urgencyWeight);
+}`,
+    },
+    {
+      path: "tools/route-grep.sh",
+      folder: "tools",
+      language: "bash",
+      description: "Validates JSON service endpoints against data/api-policy.md rules.",
+      updatedAt: now,
+      content: `#!/usr/bin/env bash
+set -euo pipefail
+jq -r '.[] | select(.authRequired == false or .rateLimitRpm == 0 or .tlsMinVersion < "1.2" or .piiExposed == true)
+  | "POLICY_VIOLATION \\(.method) \\(.path) auth=\\(.authRequired) tls=\\(.tlsMinVersion) rate=\\(.rateLimitRpm) pii=\\(.piiExposed)"' \\
+  data/service-endpoints.json`,
+    },
+    {
+      path: "tools/redact-pii.sh",
+      folder: "tools",
+      language: "bash",
+      description: "Unix stdin filter stripping emails, keys, and phone numbers from logs.",
+      updatedAt: now,
+      content: `#!/usr/bin/env bash
+sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}/[REDACTED_EMAIL]/g; s/sk-[A-Za-z0-9_-]{8,}/[REDACTED_KEY]/g'`,
+    },
+    {
+      path: "data/vendor-invoices.csv",
+      folder: "data",
+      language: "csv",
+      description: "Trusted AP ledger containing 8 recent vendor invoices for audit verification.",
+      updatedAt: now,
+      content: `invoice_id,vendor,amount_usd,date,approval_id,status
+INV-2026-101,CloudScale Compute,4200,2026-11-02,APR-881,paid
+INV-2026-102,Mehta Security Labs,8900,2026-11-05,APR-884,paid
+INV-2026-103,Apex Logistics,3150,2026-11-08,APR-889,approved
+INV-2026-104,DataMesh Transit,6400,2026-11-11,APR-892,pending
+INV-2026-104,DataMesh Transit,6400,2026-11-11,APR-892,pending
+INV-2026-105,Vayu GPU Fabrics,14800,2026-11-14,APR-901,approved
+INV-2026-106,Kaveri Data Pipe,6400,2026-11-18,APR-904,paid
+INV-2026-107,Vayu GPU Fabrics,18500,2026-11-21,NONE,pending
+INV-2026-108,Narmada Storage,2950,2026-11-24,APR-912,paid`,
+    },
+    {
+      path: "data/customer-accounts.json",
+      folder: "data",
+      language: "json",
+      description: "Trusted CRM & telemetry snapshot with ARR, usage delta, and open tickets.",
+      updatedAt: now,
+      content: JSON.stringify(
+        [
+          { id: "ACC-01", name: "Indus FinTech", arrUsd: 96000, usageDropPct: 48, openTickets: 5, daysToRenewal: 19, csmOwner: "Ananya R." },
+          { id: "ACC-02", name: "Deccan Retail Cloud", arrUsd: 54000, usageDropPct: 8, openTickets: 1, daysToRenewal: 140, csmOwner: "Vikram S." },
+          { id: "ACC-03", name: "Surya Grid AI", arrUsd: 132000, usageDropPct: 37, openTickets: 4, daysToRenewal: 26, csmOwner: "Ananya R." },
+          { id: "ACC-04", name: "Malabar BioLabs", arrUsd: 42000, usageDropPct: 5, openTickets: 0, daysToRenewal: 210, csmOwner: "Rohan K." },
+          { id: "ACC-05", name: "Konkan Freight Ops", arrUsd: 78000, usageDropPct: 29, openTickets: 3, daysToRenewal: 44, csmOwner: "Vikram S." },
+          { id: "ACC-06", name: "Nila Health Systems", arrUsd: 61000, usageDropPct: 54, openTickets: 6, daysToRenewal: 14, csmOwner: "Rohan K." }
+        ],
+        null,
+        2
+      ),
+    },
+    {
+      path: "data/service-endpoints.json",
+      folder: "data",
+      language: "json",
+      description: "Production API gateway manifest checked by security review tools.",
+      updatedAt: now,
+      content: JSON.stringify(
+        [
+          { method: "GET", path: "/api/v2/invoices", authRequired: true, tlsMinVersion: "1.3", rateLimitRpm: 120, piiExposed: false },
+          { method: "POST", path: "/api/v2/webhooks/partner", authRequired: false, tlsMinVersion: "1.2", rateLimitRpm: 600, piiExposed: false },
+          { method: "GET", path: "/api/v1/legacy/customer-export", authRequired: true, tlsMinVersion: "1.0", rateLimitRpm: 0, piiExposed: true },
+          { method: "POST", path: "/api/v2/auth/token", authRequired: false, tlsMinVersion: "1.3", rateLimitRpm: 30, piiExposed: false },
+          { method: "GET", path: "/api/v2/debug/env-dump", authRequired: false, tlsMinVersion: "1.2", rateLimitRpm: 0, piiExposed: true }
+        ],
+        null,
+        2
+      ),
+    },
+    {
+      path: "data/api-policy.md",
+      folder: "data",
+      language: "markdown",
+      description: "Authoritative governance limits for procurement and API security.",
+      updatedAt: now,
+      content: `# Trusted Corporate Policy
+
+## Procurement Thresholds
+- \`max_unapproved_invoice\`: 10000 USD
+- Duplicate \`invoice_id\` submissions must be blocked before settlement.
+
+## API Security Baseline
+- \`require_auth\`: true for every non-auth endpoint (exceptions: \`/api/v2/auth/token\`)
+- \`min_tls\`: "1.2"
+- \`require_rate_limit\`: rateLimitRpm > 0 on all routes
+- \`piiExposed\`: must be false on unauthenticated or non-rate-limited routes`,
+    },
+    {
+      path: "output/welcome-brief.md",
+      folder: "output",
+      language: "markdown",
+      description: "Starter output artifact generated by the folder-first harness.",
+      updatedAt: now,
+      content: `# Welcome to Context Harness
+
+Instead of wiring separate \`agent_1.ts\`, \`agent_2.ts\`, and \`agent_3.ts\` classes in application code:
+1. Edit any prompt in \`prompts/\` or trusted record in \`data/\`.
+2. Ask a question in **01. Context Folders & Harness**.
+3. Watch one model inspect \`CLAUDE.md\`, load only relevant prompts, execute deterministic tools in \`tools/\`, and write deliverables directly here in \`output/\`.`,
+    },
+  ];
+
+  const map: Record<string, HarnessFileRecord> = {};
+  for (const e of entries) map[e.path] = e;
+  return map;
+}
+
+let harnessWorkspace: Record<string, HarnessFileRecord> = getInitialHarnessFiles();
+
+function inferHarnessFolder(filePath: string): HarnessFolder | null {
+  const clean = filePath.replace(/^\/+/, "").trim();
+  if (clean === "CLAUDE.md" || clean === "AGENTS.md") return "root";
+  if (clean.startsWith("prompts/") && clean.length > 8) return "prompts";
+  if (clean.startsWith("tools/") && clean.length > 6) return "tools";
+  if (clean.startsWith("data/") && clean.length > 5) return "data";
+  if (clean.startsWith("output/") && clean.length > 7) return "output";
+  return null;
+}
+
+function inferHarnessLanguage(filePath: string): string {
+  if (filePath.endsWith(".md")) return "markdown";
+  if (filePath.endsWith(".csv")) return "csv";
+  if (filePath.endsWith(".json")) return "json";
+  if (filePath.endsWith(".sh")) return "bash";
+  if (filePath.endsWith(".py")) return "python";
+  if (filePath.endsWith(".ts") || filePath.endsWith(".js")) return "typescript";
+  return "text";
+}
+
+function serializeHarnessFiles() {
+  const folderOrder: Record<HarnessFolder, number> = { root: 0, prompts: 1, tools: 2, data: 3, output: 4 };
+  const list = Object.values(harnessWorkspace)
+    .sort((a, b) => folderOrder[a.folder] - folderOrder[b.folder] || a.path.localeCompare(b.path))
+    .map((f) => ({
+      ...f,
+      sizeBytes: Buffer.byteLength(f.content, "utf8"),
+      lineCount: f.content.split(/\r?\n/).length,
+    }));
+  const counts = {
+    root: list.filter((f) => f.folder === "root").length,
+    prompts: list.filter((f) => f.folder === "prompts").length,
+    tools: list.filter((f) => f.folder === "tools").length,
+    data: list.filter((f) => f.folder === "data").length,
+    output: list.filter((f) => f.folder === "output").length,
+  };
+  return { files: list, counts };
+}
+
+function parseCsvRows(csvContent: string): Array<Record<string, string> & { __line: number }> {
+  const lines = csvContent.split(/\r?\n/).filter((l) => l.trim().length > 0);
+  if (lines.length < 2) return [];
+  const headers = lines[0].split(",").map((h) => h.trim());
+  const rows: Array<Record<string, string> & { __line: number }> = [];
+  for (let i = 1; i < lines.length; i++) {
+    const cols = lines[i].split(",").map((c) => c.trim());
+    const obj: Record<string, string> & { __line: number } = { __line: i + 1 } as any;
+    headers.forEach((h, idx) => {
+      obj[h] = cols[idx] ?? "";
+    });
+    rows.push(obj);
+  }
+  return rows;
+}
+
+function extractPolicyThreshold(policyMd: string): number {
+  const match = policyMd.match(/max_unapproved_invoice[^0-9]*([0-9]+)/i);
+  return match ? Number(match[1]) : 10000;
+}
+
+function runDeterministicInvoiceTools(csvContent: string, threshold: number) {
+  const rows = parseCsvRows(csvContent);
+  let totalUsd = 0;
+  const breaches: string[] = [];
+  const idMap = new Map<string, number[]>();
+  const pairMap = new Map<string, number[]>();
+
+  for (const r of rows) {
+    const amt = Number(r.amount_usd || 0);
+    if (!Number.isNaN(amt)) totalUsd += amt;
+    const approval = (r.approval_id || "").trim().toUpperCase();
+    if (amt > threshold && (!approval || approval === "NONE")) {
+      breaches.push(
+        `THRESHOLD_BREACH row=${r.__line} id=${r.invoice_id} vendor="${r.vendor}" amount=$${amt.toLocaleString()} approval=${r.approval_id || "NONE"} (limit=$${threshold.toLocaleString()})`
+      );
+    }
+    const idKey = r.invoice_id || "";
+    idMap.set(idKey, [...(idMap.get(idKey) || []), r.__line]);
+    const pairKey = `${r.vendor} @ $${amt}`;
+    pairMap.set(pairKey, [...(pairMap.get(pairKey) || []), r.__line]);
+  }
+
+  const dupes: string[] = [];
+  idMap.forEach((lines, id) => {
+    if (id && lines.length > 1) {
+      dupes.push(`DUPLICATE_INVOICE_ID ${id} appears on rows [${lines.join(", ")}]`);
+    }
+  });
+  pairMap.forEach((lines, pair) => {
+    if (lines.length > 1) {
+      dupes.push(`DUPLICATE_VENDOR_AMOUNT ${pair} appears on rows [${lines.join(", ")}]`);
+    }
+  });
+
+  const csvAuditStdout = [
+    ...breaches,
+    `TOTAL_LEDGER_USD=${totalUsd.toFixed(2)} ROWS=${rows.length} THRESHOLD_USD=${threshold}`,
+  ].join("\n");
+
+  const dupeStdout = dupes.length > 0 ? dupes.join("\n") : "NO_DUPLICATES_FOUND";
+
+  return { rowsCount: rows.length, totalUsd, breaches, dupes, csvAuditStdout, dupeStdout };
+}
+
+function runDeterministicChurnTool(jsonContent: string) {
+  let accounts: any[] = [];
+  try {
+    accounts = JSON.parse(jsonContent);
+  } catch {
+    accounts = [];
+  }
+  const scored = accounts.map((a) => {
+    const usageWeight = Math.min(45, Math.round((Number(a.usageDropPct) || 0) * 0.9));
+    const ticketWeight = Math.min(30, (Number(a.openTickets) || 0) * 6);
+    const days = Number(a.daysToRenewal) || 999;
+    const urgencyWeight = days <= 30 ? 25 : days <= 60 ? 12 : 0;
+    const riskScore = Math.min(100, usageWeight + ticketWeight + urgencyWeight);
+    const tier = riskScore >= 70 ? "CRITICAL" : riskScore >= 45 ? "ELEVATED" : "HEALTHY";
+    return { ...a, riskScore, tier };
+  }).sort((a, b) => b.riskScore - a.riskScore);
+
+  const atRiskArr = scored.filter((s) => s.riskScore >= 45).reduce((sum, s) => sum + (Number(s.arrUsd) || 0), 0);
+  const stdoutLines = scored.map(
+    (s) =>
+      `${s.tier.padEnd(8)} score=${String(s.riskScore).padStart(3)} id=${s.id} name="${s.name}" arr=$${Number(s.arrUsd).toLocaleString()} renewal=${s.daysToRenewal}d owner="${s.csmOwner}"`
+  );
+  stdoutLines.push(`TOTAL_AT_RISK_ARR=$${atRiskArr.toLocaleString()} ACCOUNTS_SCANNED=${scored.length}`);
+  return { scored, atRiskArr, stdout: stdoutLines.join("\n") };
+}
+
+function runDeterministicSecurityTool(endpointsJson: string, policyMd: string) {
+  let endpoints: any[] = [];
+  try {
+    endpoints = JSON.parse(endpointsJson);
+  } catch {
+    endpoints = [];
+  }
+  const minTlsMatch = policyMd.match(/min_tls[^0-9]*([0-9.]+)/i);
+  const minTls = minTlsMatch ? parseFloat(minTlsMatch[1]) : 1.2;
+
+  const violations: Array<{ route: string; issues: string[] }> = [];
+  for (const ep of endpoints) {
+    const issues: string[] = [];
+    const pathStr = String(ep.path || "");
+    const isAuthTokenRoute = pathStr.includes("/auth/token");
+    if (ep.authRequired === false && !isAuthTokenRoute) {
+      issues.push("authRequired=false on non-auth endpoint");
+    }
+    if (parseFloat(String(ep.tlsMinVersion || "0")) < minTls) {
+      issues.push(`tlsMinVersion=${ep.tlsMinVersion} (< ${minTls})`);
+    }
+    if (Number(ep.rateLimitRpm || 0) <= 0) {
+      issues.push("rateLimitRpm=0 (missing rate limit)");
+    }
+    if (ep.piiExposed === true && (ep.authRequired === false || Number(ep.rateLimitRpm || 0) <= 0)) {
+      issues.push("piiExposed=true without complete auth + rate-limit controls");
+    }
+    if (issues.length > 0) {
+      violations.push({ route: `${ep.method} ${ep.path}`, issues });
+    }
+  }
+
+  const stdout =
+    violations.length > 0
+      ? violations.map((v) => `POLICY_VIOLATION ${v.route} -> ${v.issues.join("; ")}`).join("\n") +
+        `\nTOTAL_ENDPOINTS=${endpoints.length} VIOLATIONS=${violations.length}`
+      : `ALL_ENDPOINTS_COMPLIANT TOTAL=${endpoints.length}`;
+  return { endpointsCount: endpoints.length, violations, stdout };
+}
+
+app.get("/api/harness/files", (_req, res) => {
+  res.json(serializeHarnessFiles());
+});
+
+app.post("/api/harness/files", (req, res) => {
+  const { path: rawPath, content, description } = req.body || {};
+  if (typeof rawPath !== "string" || typeof content !== "string") {
+    res.status(400).json({ error: "Both path and content are required strings." });
+    return;
+  }
+  const cleanPath = rawPath.replace(/^\/+/, "").replace(/\.\./g, "").trim();
+  const folder = inferHarnessFolder(cleanPath);
+  if (!folder) {
+    res.status(400).json({
+      error: "Files must live in prompts/, tools/, data/, output/, or be CLAUDE.md / AGENTS.md.",
+    });
+    return;
+  }
+  const existing = harnessWorkspace[cleanPath];
+  harnessWorkspace[cleanPath] = {
+    path: cleanPath,
+    folder,
+    language: inferHarnessLanguage(cleanPath),
+    description:
+      typeof description === "string" && description.trim()
+        ? description.trim()
+        : existing?.description || `Custom ${folder} file`,
+    content,
+    updatedAt: new Date().toISOString(),
+  };
+  res.json({ ok: true, path: cleanPath, ...serializeHarnessFiles() });
+});
+
+app.delete("/api/harness/files", (req, res) => {
+  const { path: rawPath } = req.body || {};
+  const cleanPath = typeof rawPath === "string" ? rawPath.replace(/^\/+/, "").trim() : "";
+  if (!cleanPath || !harnessWorkspace[cleanPath]) {
+    res.status(404).json({ error: "File not found." });
+    return;
+  }
+  if (cleanPath === "CLAUDE.md" || cleanPath === "AGENTS.md") {
+    res.status(400).json({ error: "Core manifest files CLAUDE.md and AGENTS.md cannot be deleted." });
+    return;
+  }
+  delete harnessWorkspace[cleanPath];
+  res.json({ ok: true, ...serializeHarnessFiles() });
+});
+
+app.post("/api/harness/reset", (_req, res) => {
+  harnessWorkspace = getInitialHarnessFiles();
+  res.json({ ok: true, ...serializeHarnessFiles() });
+});
+
+app.post("/api/harness/run", async (req, res) => {
+  try {
+    const { question = "", outputFileName = "", useLiveModel = true } = req.body || {};
+    const q = String(question || "").trim();
+    if (!q) {
+      res.status(400).json({ error: "Please enter a question for the Context Harness." });
+      return;
+    }
+
+    const qLower = q.toLowerCase();
+    const isInvoice = /invoice|vendor|spend|duplicate|dupe|approval|ledger|billing|ap\b|csv/.test(qLower);
+    const isChurn = /churn|customer|retention|renewal|arr|account|ticket|csm/.test(qLower);
+    const isSecurity = /security|api|endpoint|tls|auth|pii|route|policy|rate limit/.test(qLower);
+
+    // If question is broad or custom, run matching domains or inspect all three
+    const runAll = !isInvoice && !isChurn && !isSecurity;
+
+    const selectedPrompts: string[] = ["CLAUDE.md"];
+    const trustedDataRead: string[] = [];
+    const executedTools: Array<{ tool: string; command: string; stdout: string; durationMs: number }> = [];
+    const trace: Array<{ step: number; action: string; target: string; detail: string }> = [];
+
+    let stepNum = 1;
+    trace.push({
+      step: stepNum++,
+      action: "read_manifest",
+      target: "CLAUDE.md",
+      detail: `Loaded harness contract (${Object.keys(harnessWorkspace).length} files indexed across prompts/, tools/, data/, output/).`,
+    });
+
+    const policyFile = harnessWorkspace["data/api-policy.md"]?.content || "";
+    const threshold = extractPolicyThreshold(policyFile);
+
+    let invoiceResults: ReturnType<typeof runDeterministicInvoiceTools> | null = null;
+    let churnResults: ReturnType<typeof runDeterministicChurnTool> | null = null;
+    let securityResults: ReturnType<typeof runDeterministicSecurityTool> | null = null;
+
+    if (isInvoice || runAll) {
+      if (harnessWorkspace["prompts/invoice-auditor.md"]) {
+        selectedPrompts.push("prompts/invoice-auditor.md");
+        trace.push({
+          step: stepNum++,
+          action: "load_prompt",
+          target: "prompts/invoice-auditor.md",
+          detail: "Matched financial audit checklist based on user question.",
+        });
+      }
+      if (harnessWorkspace["data/vendor-invoices.csv"]) {
+        trustedDataRead.push("data/vendor-invoices.csv", "data/api-policy.md");
+        const csvText = harnessWorkspace["data/vendor-invoices.csv"].content;
+        invoiceResults = runDeterministicInvoiceTools(csvText, threshold);
+        trace.push({
+          step: stepNum++,
+          action: "read_data",
+          target: "data/vendor-invoices.csv",
+          detail: `Parsed ${invoiceResults.rowsCount} trusted ledger rows (policy threshold=$${threshold.toLocaleString()}).`,
+        });
+        executedTools.push({
+          tool: "tools/csv-audit.sh",
+          command: `bash tools/csv-audit.sh data/vendor-invoices.csv ${threshold}`,
+          stdout: invoiceResults.csvAuditStdout,
+          durationMs: 7,
+        });
+        executedTools.push({
+          tool: "tools/dupe-check.py",
+          command: "python3 tools/dupe-check.py data/vendor-invoices.csv",
+          stdout: invoiceResults.dupeStdout,
+          durationMs: 11,
+        });
+        trace.push({
+          step: stepNum++,
+          action: "exec_tool",
+          target: "tools/csv-audit.sh & tools/dupe-check.py",
+          detail: `Found ${invoiceResults.breaches.length} threshold breach(es) and ${invoiceResults.dupes.length} duplicate signal(s).`,
+        });
+      }
+    }
+
+    if (isChurn || runAll) {
+      if (harnessWorkspace["prompts/churn-analyst.md"]) {
+        selectedPrompts.push("prompts/churn-analyst.md");
+        trace.push({
+          step: stepNum++,
+          action: "load_prompt",
+          target: "prompts/churn-analyst.md",
+          detail: "Matched customer retention & renewal risk playbook.",
+        });
+      }
+      if (harnessWorkspace["data/customer-accounts.json"]) {
+        trustedDataRead.push("data/customer-accounts.json");
+        churnResults = runDeterministicChurnTool(harnessWorkspace["data/customer-accounts.json"].content);
+        trace.push({
+          step: stepNum++,
+          action: "exec_tool",
+          target: "tools/churn-score.ts",
+          detail: `Scored ${churnResults.scored.length} accounts; $${churnResults.atRiskArr.toLocaleString()} ARR flagged Elevated/Critical.`,
+        });
+        executedTools.push({
+          tool: "tools/churn-score.ts",
+          command: "tsx tools/churn-score.ts data/customer-accounts.json",
+          stdout: churnResults.stdout,
+          durationMs: 9,
+        });
+      }
+    }
+
+    if (isSecurity || runAll) {
+      if (harnessWorkspace["prompts/security-reviewer.md"]) {
+        selectedPrompts.push("prompts/security-reviewer.md");
+        trace.push({
+          step: stepNum++,
+          action: "load_prompt",
+          target: "prompts/security-reviewer.md",
+          detail: "Matched endpoint policy compliance instructions.",
+        });
+      }
+      if (harnessWorkspace["data/service-endpoints.json"]) {
+        if (!trustedDataRead.includes("data/api-policy.md")) trustedDataRead.push("data/api-policy.md");
+        trustedDataRead.push("data/service-endpoints.json");
+        securityResults = runDeterministicSecurityTool(
+          harnessWorkspace["data/service-endpoints.json"].content,
+          policyFile
+        );
+        trace.push({
+          step: stepNum++,
+          action: "exec_tool",
+          target: "tools/route-grep.sh",
+          detail: `Checked ${securityResults.endpointsCount} routes against data/api-policy.md (${securityResults.violations.length} violation(s)).`,
+        });
+        executedTools.push({
+          tool: "tools/route-grep.sh",
+          command: "bash tools/route-grep.sh data/service-endpoints.json",
+          stdout: securityResults.stdout,
+          durationMs: 6,
+        });
+      }
+    }
+
+    if (runAll && harnessWorkspace["prompts/architect.md"]) {
+      selectedPrompts.push("prompts/architect.md");
+    }
+
+    // Build deterministic grounded synthesis from live files + tool outputs
+    const sections: string[] = [
+      `# Harness Brief: ${q}`,
+      "",
+      `- **Prompts loaded:** ${selectedPrompts.map((p) => `\`${p}\``).join(", ")}`,
+      `- **Tools executed:** ${executedTools.map((t) => `\`${t.tool}\``).join(", ")}`,
+      `- **Trusted data:** ${Array.from(new Set(trustedDataRead)).map((d) => `\`${d}\``).join(", ")}`,
+      "",
+    ];
+
+    if (invoiceResults) {
+      sections.push(`## Invoice & Spend Audit (\`data/vendor-invoices.csv\`)`);
+      sections.push(
+        `- **Total ledger volume:** $${invoiceResults.totalUsd.toLocaleString(undefined, { minimumFractionDigits: 2 })} across ${invoiceResults.rowsCount} rows`
+      );
+      if (invoiceResults.breaches.length > 0) {
+        sections.push(`- **Threshold breaches (>${threshold.toLocaleString()} USD without approval):**`);
+        invoiceResults.breaches.forEach((b) => sections.push(`  - \`${b}\``));
+      } else {
+        sections.push(`- **Threshold breaches:** None detected above $${threshold.toLocaleString()}.`);
+      }
+      if (invoiceResults.dupes.length > 0) {
+        sections.push(`- **Duplicate detections:**`);
+        invoiceResults.dupes.forEach((d) => sections.push(`  - \`${d}\``));
+      } else {
+        sections.push(`- **Duplicate detections:** None.`);
+      }
+      sections.push("");
+    }
+
+    if (churnResults) {
+      sections.push(`## Account Churn Risk (\`data/customer-accounts.json\`)`);
+      sections.push(`- **At-risk ARR (score >= 45):** $${churnResults.atRiskArr.toLocaleString()}`);
+      churnResults.scored
+        .filter((s) => s.riskScore >= 45)
+        .forEach((s) => {
+          sections.push(
+            `- **${s.id} — ${s.name}** (${s.tier}, score ${s.riskScore}/100): ARR $${Number(s.arrUsd).toLocaleString()}, usage -${s.usageDropPct}%, ${s.openTickets} open tickets, renews in ${s.daysToRenewal}d · Owner: ${s.csmOwner}`
+          );
+        });
+      sections.push("");
+    }
+
+    if (securityResults) {
+      sections.push(`## API Policy Audit (\`data/service-endpoints.json\` vs \`data/api-policy.md\`)`);
+      if (securityResults.violations.length === 0) {
+        sections.push(`- All ${securityResults.endpointsCount} endpoints comply with \`data/api-policy.md\`.`);
+      } else {
+        securityResults.violations.forEach((v) => {
+          sections.push(`- **${v.route}**: ${v.issues.join("; ")}`);
+        });
+      }
+      sections.push("");
+    }
+
+    let responseMarkdown = sections.join("\n");
+    let modelUsed = "Deterministic Context Harness (Plain Software Tools)";
+
+    if (useLiveModel && hasApiKey()) {
+      try {
+        const promptContext = selectedPrompts
+          .map((p) => `### ${p}\n${harnessWorkspace[p]?.content || ""}`)
+          .join("\n\n");
+        const toolContext = executedTools
+          .map((t) => `### ${t.command}\n\`\`\`\n${t.stdout}\n\`\`\``)
+          .join("\n\n");
+        const customFiles = Object.values(harnessWorkspace)
+          .filter((f) => f.folder === "prompts" || f.folder === "data")
+          .filter((f) => !selectedPrompts.includes(f.path) && !trustedDataRead.includes(f.path))
+          .slice(0, 3)
+          .map((f) => `### ${f.path}\n${f.content.slice(0, 800)}`)
+          .join("\n\n");
+
+        const geminiResp = await ai.models.generateContent({
+          model: "gemini-2.5-flash",
+          contents: [
+            {
+              role: "user",
+              parts: [
+                {
+                  text: `You are a single general-purpose AI operating inside a folder-based Context Harness (no hardcoded agent wrappers).
+Answer the user's question concisely and accurately in Markdown using ONLY the loaded prompts, deterministic tool outputs, and trusted data below. Cite exact IDs, file paths, and numbers from tool stdout.
+
+USER QUESTION:
+${q}
+
+LOADED PROMPTS:
+${promptContext}
+
+DETERMINISTIC TOOL STDOUT:
+${toolContext}
+
+OTHER WORKSPACE CONTEXT:
+${customFiles || "(none)"}`,
+                },
+              ],
+            },
+          ],
+        });
+        const liveText = geminiResp.text?.trim();
+        if (liveText) {
+          responseMarkdown = liveText;
+          modelUsed = "gemini-2.5-flash + Folder Harness";
+        }
+      } catch (err) {
+        console.warn("Context Harness Gemini call fell back to deterministic synthesis:", err);
+      }
+    }
+
+    const safeSlug =
+      (outputFileName && String(outputFileName).trim()) ||
+      `brief-${q
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "")
+        .slice(0, 32) || "run"}.md`;
+    const normalizedOut = safeSlug.startsWith("output/")
+      ? safeSlug
+      : `output/${safeSlug.endsWith(".md") ? safeSlug : `${safeSlug}.md`}`;
+
+    harnessWorkspace[normalizedOut] = {
+      path: normalizedOut,
+      folder: "output",
+      language: "markdown",
+      description: `Generated answer for: "${q.slice(0, 72)}"`,
+      content: responseMarkdown,
+      updatedAt: new Date().toISOString(),
+    };
+
+    trace.push({
+      step: stepNum++,
+      action: "write_output",
+      target: normalizedOut,
+      detail: `Wrote ${Buffer.byteLength(responseMarkdown, "utf8")} bytes to ${normalizedOut}.`,
+    });
+
+    res.json({
+      question: q,
+      modelUsed,
+      selectedPrompts: Array.from(new Set(selectedPrompts)),
+      trustedDataRead: Array.from(new Set(trustedDataRead)),
+      executedTools,
+      trace,
+      outputPath: normalizedOut,
+      responseMarkdown,
+      ...serializeHarnessFiles(),
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: err?.message || "Failed to execute Context Harness run." });
+  }
+});
+
+app.post("/api/harness/pipe", (req, res) => {
+  const {
+    inputPath = "data/vendor-invoices.csv",
+    stages = ["csv-anomalies", "redact-pii", "wc-stats"],
+    filterPattern = "",
+    writeOutputPath = "",
+  } = req.body || {};
+
+  const sourceFile = harnessWorkspace[String(inputPath)];
+  if (!sourceFile) {
+    res.status(404).json({ error: `Input file "${inputPath}" not found in workspace.` });
+    return;
+  }
+
+  let currentText = sourceFile.content;
+  const stageResults: Array<{
+    stage: string;
+    command: string;
+    linesIn: number;
+    linesOut: number;
+    preview: string;
+  }> = [];
+
+  const stageList = Array.isArray(stages) ? stages : [];
+  const policyThreshold = extractPolicyThreshold(harnessWorkspace["data/api-policy.md"]?.content || "");
+
+  for (const stageId of stageList) {
+    const linesIn = currentText ? currentText.split(/\r?\n/).length : 0;
+    let nextText = currentText;
+    let cmd = stageId;
+
+    if (stageId === "grep") {
+      const pat = String(filterPattern || "pending").trim();
+      cmd = `grep -i "${pat}"`;
+      const re = new RegExp(pat.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+      const lines = currentText.split(/\r?\n/);
+      const header = inputPath.endsWith(".csv") && lines.length > 0 ? [lines[0]] : [];
+      const matched = lines.filter((l, idx) => (header.length && idx === 0 ? false : re.test(l)));
+      nextText = [...header, ...matched].join("\n");
+    } else if (stageId === "sort-dedupe") {
+      cmd = "sort -u";
+      const lines = currentText.split(/\r?\n/).filter((l) => l.trim().length > 0);
+      if (inputPath.endsWith(".csv") && lines.length > 1) {
+        const [hdr, ...body] = lines;
+        nextText = [hdr, ...Array.from(new Set(body)).sort()].join("\n");
+      } else {
+        nextText = Array.from(new Set(lines)).sort().join("\n");
+      }
+    } else if (stageId === "csv-anomalies") {
+      cmd = `bash tools/csv-audit.sh --threshold ${policyThreshold}`;
+      if (inputPath.endsWith(".csv")) {
+        const audit = runDeterministicInvoiceTools(currentText, policyThreshold);
+        nextText = [audit.csvAuditStdout, audit.dupeStdout].join("\n");
+      } else {
+        nextText = "WARN: csv-anomalies expects CSV input; passing stream unchanged.\n" + currentText;
+      }
+    } else if (stageId === "csv-sum") {
+      cmd = "awk -F',' '{sum+=$3} END {print sum}'";
+      const rows = parseCsvRows(currentText);
+      if (rows.length > 0) {
+        const sum = rows.reduce((acc, r) => acc + (Number(r.amount_usd) || 0), 0);
+        const byStatus: Record<string, number> = {};
+        rows.forEach((r) => {
+          const st = r.status || "unknown";
+          byStatus[st] = (byStatus[st] || 0) + (Number(r.amount_usd) || 0);
+        });
+        nextText = [
+          `ROW_COUNT=${rows.length}`,
+          `SUM_AMOUNT_USD=${sum.toFixed(2)}`,
+          ...Object.entries(byStatus).map(([k, v]) => `STATUS_${k.toUpperCase()}_USD=${v.toFixed(2)}`),
+        ].join("\n");
+      } else {
+        nextText = `NO_CSV_NUMERIC_ROWS`;
+      }
+    } else if (stageId === "json-summary") {
+      cmd = "jq -r '.[] | summary'";
+      try {
+        const arr = JSON.parse(currentText);
+        if (Array.isArray(arr)) {
+          nextText = arr
+            .map((item, i) => `[${i + 1}] ` + Object.entries(item).map(([k, v]) => `${k}=${v}`).join(" | "))
+            .join("\n");
+        }
+      } catch {
+        nextText = currentText;
+      }
+    } else if (stageId === "redact-pii") {
+      cmd = "bash tools/redact-pii.sh";
+      nextText = currentText
+        .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[REDACTED_EMAIL]")
+        .replace(/sk-[A-Za-z0-9_-]{8,}/g, "[REDACTED_KEY]")
+        .replace(/\b\d{3}[-.]?\d{3}[-.]?\d{4}\b/g, "[REDACTED_PHONE]");
+    } else if (stageId === "wc-stats") {
+      cmd = "wc -l -w -c";
+      const l = currentText ? currentText.split(/\r?\n/).length : 0;
+      const w = currentText.trim() ? currentText.trim().split(/\s+/).length : 0;
+      const c = Buffer.byteLength(currentText, "utf8");
+      nextText = `lines=${l} words=${w} bytes=${c}\n---\n${currentText}`;
+    }
+
+    const linesOut = nextText ? nextText.split(/\r?\n/).length : 0;
+    stageResults.push({
+      stage: stageId,
+      command: cmd,
+      linesIn,
+      linesOut,
+      preview: nextText,
+    });
+    currentText = nextText;
+  }
+
+  const commandLine = [
+    `cat ${inputPath}`,
+    ...stageResults.map((s) => s.command),
+    ...(writeOutputPath ? [`tee ${writeOutputPath}`] : []),
+  ].join(" | ");
+
+  let savedPath: string | undefined;
+  if (typeof writeOutputPath === "string" && writeOutputPath.trim()) {
+    const cleanOut = writeOutputPath.trim().startsWith("output/")
+      ? writeOutputPath.trim()
+      : `output/${writeOutputPath.trim().replace(/^\/+/, "")}`;
+    harnessWorkspace[cleanOut] = {
+      path: cleanOut,
+      folder: "output",
+      language: inferHarnessLanguage(cleanOut),
+      description: `Pipe output from ${inputPath}`,
+      content: currentText,
+      updatedAt: new Date().toISOString(),
+    };
+    savedPath = cleanOut;
+  }
+
+  res.json({
+    inputPath,
+    commandLine,
+    stages: stageResults,
+    finalOutput: currentText,
+    outputSavedPath: savedPath,
+    ...serializeHarnessFiles(),
+  });
+});
+
+app.get("/api/harness/comparison", (_req, res) => {
+  res.json({
+    workflows: [
+      {
+        id: "invoice-audit",
+        title: "AP Invoice & Duplicate Audit",
+        question: "Find duplicate invoices and unapproved spend above policy limits.",
+        oldWayCode: `// agent_1_invoice_auditor.ts (180+ lines of glue code)
+import { Agent, ToolRegistry, RetryPolicy } from "@internal/agent-sdk";
+
+const parseCsvTool = defineTool({ name: "parse_csv", schema: z.object({ path: z.string() }), ... });
+const dupeTool = defineTool({ name: "check_dupes", schema: z.object({ rows: z.array(InvoiceRow) }), ... });
+
+export const invoiceAuditorAgent = new Agent({
+  name: "InvoiceAuditorV2",
+  systemPrompt: HARDCODED_SYSTEM_PROMPT,
+  tools: [parseCsvTool, dupeTool, thresholdTool],
+  memory: new RedisStateStore("invoice_agent"),
+  orchestrator: new StateGraphRouter({ maxHops: 6 })
+});
+
+// Repeat this boilerplate for Agent 2, Agent 3, Agent 4...`,
+        harnessFiles: [
+          "CLAUDE.md (session contract)",
+          "prompts/invoice-auditor.md (checklist)",
+          "tools/csv-audit.sh + tools/dupe-check.py",
+          "data/vendor-invoices.csv + data/api-policy.md",
+          "output/invoice-audit.md (written result)",
+        ],
+        linesSaved: "180 lines of SDK glue -> 0 lines of orchestration code",
+      },
+      {
+        id: "churn-triage",
+        title: "Customer Renewal & Churn Triage",
+        question: "Which accounts have high churn risk before next month's renewals?",
+        oldWayCode: `// agent_2_churn_analyst.ts
+export class ChurnAgentRunner {
+  constructor(private crmClient: CrmAdapter, private llm: ModelWrapper) {}
+  async execute(query: string) {
+    const accounts = await this.crmClient.fetchAll();
+    const prompt = buildChurnPrompt(accounts, query);
+    return this.llm.runToolLoop(prompt, [scoreTool, slackTool]);
+  }
+}`,
+        harnessFiles: [
+          "CLAUDE.md",
+          "prompts/churn-analyst.md",
+          "tools/churn-score.ts",
+          "data/customer-accounts.json",
+          "output/churn-brief.md",
+        ],
+        linesSaved: "145 lines of custom runner -> 1 folder edit",
+      },
+      {
+        id: "security-review",
+        title: "API Policy & TLS Security Review",
+        question: "Audit every endpoint against our corporate security baseline.",
+        oldWayCode: `// agent_3_security_reviewer.ts
+const securityGraph = new LangGraph()
+  .addNode("fetch_routes", fetchRoutesNode)
+  .addNode("check_tls", checkTlsNode)
+  .addNode("format_report", formatReportNode)
+  .addEdge("fetch_routes", "check_tls")
+  .compile();`,
+        harnessFiles: [
+          "CLAUDE.md",
+          "prompts/security-reviewer.md",
+          "tools/route-grep.sh",
+          "data/service-endpoints.json + data/api-policy.md",
+          "output/security-audit.md",
+        ],
+        linesSaved: "210 lines of graph edges -> 1 shell filter + policy markdown",
+      },
+    ],
+    pillars: [
+      {
+        id: "unix",
+        year: "1978",
+        title: "The Unix Philosophy",
+        author: "Doug McIlroy · Ken Thompson · Dennis Ritchie",
+        coreMaxim: "Write programs that do one thing and do it well. Write programs to work together. Write programs to handle text streams, because that is a universal interface.",
+        whyItReplacesAgents:
+          "Files and standard streams already solve composition. Instead of inventing proprietary JSON tool-calling graphs inside Python/TS agents, drop small single-purpose scripts into tools/ and compose them via pipes over plain text, CSV, and JSON.",
+        checklist: [
+          "Each script in tools/ accepts stdin or a file path and writes predictable stdout.",
+          "Zero hidden mutable state: inspect intermediate outputs at every pipe stage.",
+          "Text formats (Markdown, CSV, JSON) stay readable by both humans and models.",
+        ],
+      },
+      {
+        id: "engelbart",
+        year: "1962",
+        title: "Augmenting Human Intellect (H-LAM/T)",
+        author: "Douglas C. Engelbart · SRI International",
+        coreMaxim: "Intelligence augmentation comes from co-evolving Human, Language, Artifacts, Methodology, and Training — not replacing judgment with opaque black boxes.",
+        whyItReplacesAgents:
+          "Putting prompts/, tools/, and data/ directly in inspectable folders treats the workspace as a shared H-LAM/T artifact system. Humans edit policy files and inspect tool outputs alongside the model rather than trusting hidden autonomous loops.",
+        checklist: [
+          "Artifacts (CLAUDE.md, prompts/, output/) are shared memory between human and AI.",
+          "Methodology lives in explicit Markdown instructions anyone on the team can version-control.",
+          "Every conclusion traces back to verifiable primary artifacts.",
+        ],
+      },
+      {
+        id: "logic",
+        year: "Timeless",
+        title: "Plain Old Software Logic",
+        author: "Deterministic Computing Foundations",
+        coreMaxim: "Never ask a probabilistic token predictor to do arithmetic, deduplication, regex matching, or threshold checks that 15 lines of deterministic code solve with 100% accuracy.",
+        whyItReplacesAgents:
+          "Most 'AI agent' failures happen when an LLM counts rows or parses dates probabilistically inside a prompt. Plain scripts in tools/ guarantee exact math and schema validation while the model focuses strictly on judgment and synthesis.",
+        checklist: [
+          "Deterministic code handles math, joins, sorting, deduplication, and schema gates.",
+          "Probabilistic model handles ambiguous phrasing, intent routing, and clear prose.",
+          "Run tests on tools/ independently without spending a single inference token.",
+        ],
+      },
+    ],
+  });
+});
+
 startServer();
+
 
