@@ -74,20 +74,20 @@ export const Shirshak: React.FC<ShirshakProps> = React.memo(
             <button
               onClick={() => setActiveView('mukhyaPatal')}
               className="flex items-center gap-2 whitespace-nowrap shrink-0 group"
-              title="Bharatcloudai Home"
+              title="ATAL Cloud OS Home"
             >
               {activeView !== 'mukhyaPatal' && (
                 <span className="inline-flex items-center justify-center rounded-md bg-white px-1.5 py-0.5 border border-amber-700/20 shadow-sm">
                   <img
                     src={BRAND_LOGO_URL}
-                    alt="Bharatcloudai"
+                    alt="ATAL Cloud OS"
                     referrerPolicy="no-referrer"
                     className="h-5 w-auto object-contain"
                   />
                 </span>
               )}
               <span className="font-heritage text-lg font-bold tracking-tight text-primary">
-                Bharatcloudai
+                ATAL Cloud OS
               </span>
             </button>
           </div>
@@ -148,6 +148,16 @@ export const Shirshak: React.FC<ShirshakProps> = React.memo(
               label="Skydive"
               isActive={activeView === 'skydive'}
               onClick={() => setActiveView('skydive')}
+            />
+            <NavLink
+              label="RustyFiles"
+              isActive={activeView === 'rustyFiles'}
+              onClick={() => setActiveView('rustyFiles')}
+            />
+            <NavLink
+              label="Free LLMs"
+              isActive={activeView === 'freeLlms'}
+              onClick={() => setActiveView('freeLlms')}
             />
           </nav>
 

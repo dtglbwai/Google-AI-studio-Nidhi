@@ -1,7 +1,7 @@
 
 {
   "header": {
-    "title": "Bharatcloudai",
+    "title": "ATAL Cloud OS",
     "home": "मुख्य",
     "chat": "वार्ता",
     "agentStudio": "एजेंट स्टूडियो",
@@ -67,7 +67,7 @@
     "freeformPrompt": "मुक्त प्रॉम्प्ट",
     "promptPlaceholder": "एक प्रॉम्प्ट दर्ज करें, या छवि बनाने के लिए '/image'...",
     "dropTarget": "फ़ाइल संलग्न करने के लिए यहाँ छोड़ें",
-    "footer": "Bharatcloudai गलतियाँ कर सकता है। महत्वपूर्ण जानकारी की जाँच करने पर विचार करें।"
+    "footer": "ATAL Cloud OS गलतियाँ कर सकता है। महत्वपूर्ण जानकारी की जाँच करने पर विचार करें।"
   },
   "tools": {
     "title": "AI औजार",
@@ -218,7 +218,7 @@
     "consultationDesc": "हमारे विशेषज्ञ आपके प्रश्नों का उत्तर देंगे और AI समाधान सुझाएंगे।",
     "noObligationTitle": "बिना किसी बाध्यता के",
     "noObligationDesc": "बिना किसी प्रतिबद्धता के मंच की क्षमताओं का अन्वेषण करें।",
-    "copyright": "© {year} Bharatcloudai Inc.",
+    "copyright": "© {year} ATAL Cloud OS Inc.",
     "formTitle": "समय निर्धारित करें",
     "fullNameLabel": "पूरा नाम *",
     "workEmailLabel": "कार्यालय का ईमेल *",

@@ -91,6 +91,8 @@ import { BhaiDroidView } from './components/BhaiDroidView';
 import { BhaSFCSView } from './components/BhaSFCSView';
 import { XtoolView } from './components/XtoolView';
 import { SkydiveView } from './components/SkydiveView';
+import { RustyFilesView } from './components/RustyFilesView';
+import { FreeLLMsView } from './components/FreeLLMsView';
 import type { AppUser, PromptType, ModelConfig, PromptTemplate, Agent, ActiveView, DreamEntry, ProductType } from './types';
 import type { Tool } from './constants/tools';
 import { GEMINI_MODEL_FLASH } from './constants';
@@ -417,6 +419,10 @@ const App: React.FC = () => {
           return <XtoolView onBack={backHandler} />;
         case 'skydive':
           return <SkydiveView onBack={backHandler} />;
+        case 'rustyFiles':
+          return <RustyFilesView onBack={backHandler} />;
+        case 'freeLlms':
+          return <FreeLLMsView onBack={backHandler} />;
         default:
           return null;
       }

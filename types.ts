@@ -15,7 +15,7 @@ export type ActiveView =
   | 'businessInsights' | 'publicApis' | 'samvadSetu' | 'yantraSamvad' | 'devTools'
   | 'chitraShala' | 'veoShala' | 'swapnaDarshak' | 'liveVarta' | 'appBuilder'
   | 'guruKendra' | 'sadhanKendra' | 'jigyasaEngine' | 'vipananKendra' | 'vyaparKendra' | 'officeHub'
-  | 'productDemo' | 'marketplace' | 'globalServices' | 'b2bServices' | 'infocruit' | 'scyllaDb' | 'cursorProduct' | 'gibbon' | 'veda2win' | 'hrOne' | 'ecommerceGuide' | 'quickRef' | 'manvueHRMS' | 'softwareHub' | 'romHub' | 'gameHub' | 'movieHub' | 'insightsArchive' | 'apkgstore' | 'sarathiPos' | 'pixnova' | 'keygenNinja' | 'topAITools' | 'talentSkillDevelopment' | 'heliumAI' | 'heyGen' | 'elevenLabs' | 'pixzens' | 'whatsMyName' | 'securityLab' | 'webVM' | 'openVPN' | 'flowGPT' | 'digitalGrowth' | 'studyMonkey' | 'dola' | 'googleAiHub' | 'magicRoll' | 'fmhy' | 'last30days' | 'glm52' | 'tinaCMS' | 'ciscoConfig' | 'parsecHub' | 'bcloudaiMai' | 'blaDefense' | 'bhaidroid' | 'bhasfcs' | 'xtool' | 'skydive';
+  | 'productDemo' | 'marketplace' | 'globalServices' | 'b2bServices' | 'infocruit' | 'scyllaDb' | 'cursorProduct' | 'gibbon' | 'veda2win' | 'hrOne' | 'ecommerceGuide' | 'quickRef' | 'manvueHRMS' | 'softwareHub' | 'romHub' | 'gameHub' | 'movieHub' | 'insightsArchive' | 'apkgstore' | 'sarathiPos' | 'pixnova' | 'keygenNinja' | 'topAITools' | 'talentSkillDevelopment' | 'heliumAI' | 'heyGen' | 'elevenLabs' | 'pixzens' | 'whatsMyName' | 'securityLab' | 'webVM' | 'openVPN' | 'flowGPT' | 'digitalGrowth' | 'studyMonkey' | 'dola' | 'googleAiHub' | 'magicRoll' | 'fmhy' | 'last30days' | 'glm52' | 'tinaCMS' | 'ciscoConfig' | 'parsecHub' | 'bcloudaiMai' | 'blaDefense' | 'bhaidroid' | 'bhasfcs' | 'xtool' | 'skydive' | 'rustyFiles' | 'freeLlms';
 
 
 export type ProductType = 

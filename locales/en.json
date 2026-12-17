@@ -1,7 +1,7 @@
 
 {
   "header": {
-    "title": "Bharatcloudai",
+    "title": "ATAL Cloud OS",
     "home": "Home",
     "chat": "Varta",
     "agentStudio": "Agent Studio",
@@ -69,7 +69,7 @@
     "freeformPrompt": "Freeform Prompt",
     "promptPlaceholder": "Enter a prompt, or '/image' to generate...",
     "dropTarget": "Drop a file here to attach",
-    "footer": "Bharatcloudai can make mistakes. Consider checking important information."
+    "footer": "ATAL Cloud OS can make mistakes. Consider checking important information."
   },
   "tools": {
     "title": "AI Tools",
@@ -224,7 +224,7 @@
     "consultationDesc": "Our specialists will answer your questions and suggest AI solutions.",
     "noObligationTitle": "No Obligation",
     "noObligationDesc": "Explore the platform's capabilities with no commitment.",
-    "copyright": "© {year} Bharatcloudai Inc.",
+    "copyright": "© {year} ATAL Cloud OS Inc.",
     "formTitle": "Schedule a time",
     "fullNameLabel": "Full Name *",
     "workEmailLabel": "Work Email *",

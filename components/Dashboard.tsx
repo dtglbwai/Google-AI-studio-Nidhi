@@ -319,6 +319,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
         title: 'Navachar Labs',
         groupTag: 'labs',
         items: [
+          { id: 'freeLlms', label: 'Free LLMs Router', subLabel: 'Zero-Cost API Directory & Failover', icon: BrainCircuitIcon, accentBg: 'bg-emerald-500/12', iconColor: 'text-emerald-700 dark:text-emerald-400', view: 'freeLlms', action: () => setActiveView('freeLlms') },
+          { id: 'rustyFiles', label: 'RustyFiles Explorer', subLabel: 'Never-Wait Async Explorer & rarchive', icon: ServerIcon, accentBg: 'bg-orange-500/12', iconColor: 'text-orange-600 dark:text-orange-400', view: 'rustyFiles', action: () => setActiveView('rustyFiles') },
           { id: 'xtool', label: 'xtool iOS Studio', subLabel: 'Cross-Platform Xcode Replacement', icon: CodeIcon, accentBg: 'bg-sky-500/12', iconColor: 'text-sky-700 dark:text-sky-400', view: 'xtool', action: () => setActiveView('xtool') },
           { id: 'skydive', label: 'Skydive Analyzer', subLabel: 'Network Topology & Gremlin Flows', icon: NetworkIcon, accentBg: 'bg-amber-500/12', iconColor: 'text-amber-700 dark:text-amber-400', view: 'skydive', action: () => setActiveView('skydive') },
           { id: 'bhasfcs', label: 'BhaSFCS Cyber & AI Labs', subLabel: 'Enterprise Security & Quantum Vault', icon: ShieldIcon, accentBg: 'bg-indigo-500/12', iconColor: 'text-indigo-700 dark:text-indigo-400', view: 'bhasfcs', action: () => setActiveView('bhasfcs') },
@@ -661,7 +663,26 @@ export const Dashboard: React.FC<DashboardProps> = ({
             q.includes('vxlan') ||
             q.includes('pcap') ||
             q.includes('flows') ||
-            q.includes('packet')))
+            q.includes('packet'))) ||
+        (it.id === 'rustyFiles' &&
+          (q.includes('rusty') ||
+            q.includes('rustyfiles') ||
+            q.includes('rarchive') ||
+            q.includes('ferry') ||
+            q.includes('explorer') ||
+            q.includes('quicklook') ||
+            q.includes('bulk') ||
+            q.includes('tus') ||
+            q.includes('files'))) ||
+        (it.id === 'freeLlms' &&
+          (q.includes('free') ||
+            q.includes('llm') ||
+            q.includes('openrouter') ||
+            q.includes('groq') ||
+            q.includes('cerebras') ||
+            q.includes('litellm') ||
+            q.includes('failover') ||
+            q.includes('rpm')))
     );
   }, [allDialItems, searchQuery]);
 
@@ -828,6 +849,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
           <div className="space-y-1">
             <div className="px-2 text-[11px] font-semibold text-tertiary">Pratham Studios</div>
             {[
+              { label: 'Free LLMs Router', icon: BrainCircuitIcon, color: 'text-emerald-700 dark:text-emerald-400', onClick: () => setActiveView('freeLlms') },
+              { label: 'RustyFiles Explorer', icon: ServerIcon, color: 'text-orange-600 dark:text-orange-400', onClick: () => setActiveView('rustyFiles') },
               { label: 'xtool iOS Studio', icon: CodeIcon, color: 'text-sky-700 dark:text-sky-400', onClick: () => setActiveView('xtool') },
               { label: 'Skydive Analyzer', icon: NetworkIcon, color: 'text-amber-700 dark:text-amber-400', onClick: () => setActiveView('skydive') },
               { label: 'BhaSFCS Security', icon: ShieldIcon, color: 'text-indigo-700 dark:text-indigo-400', onClick: () => setActiveView('bhasfcs') },

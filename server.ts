@@ -1,5 +1,7 @@
 import express from "express";
 import path from "path";
+import fs from "fs";
+import crypto from "crypto";
 import dns from "dns";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI, Modality, Type } from "@google/genai";
@@ -3490,6 +3492,914 @@ app.post("/api/skydive/alerts", (req, res) => {
   }
 
   res.json({ alerts: skydiveAlerts });
+});
+
+// ============================================================================
+// RustyFiles (gelenmedya/rustyfiles + rusty-files + RustyFile) Engine APIs
+// ============================================================================
+
+const WORKSPACE_ROOT = path.resolve(process.cwd());
+
+const resolveSafeWorkspacePath = (relInput: string): { safeRel: string; absPath: string } | null => {
+  const cleaned = String(relInput || "").replace(/\\/g, "/").replace(/^\/+/, "");
+  const abs = path.resolve(WORKSPACE_ROOT, cleaned);
+  if (abs !== WORKSPACE_ROOT && !abs.startsWith(WORKSPACE_ROOT + path.sep)) {
+    return null;
+  }
+  const safeRel = path.relative(WORKSPACE_ROOT, abs).replace(/\\/g, "/");
+  return { safeRel, absPath: abs };
+};
+
+const isSensitiveFile = (name: string): boolean => {
+  const lower = name.toLowerCase();
+  return lower.startsWith(".env") || lower.endsWith(".pem") || lower.endsWith(".key");
+};
+
+const VIRTUAL_RARCHIVES: Record<
+  string,
+  {
+    format: "RAR5" | "ZIP" | "TAR.ZST";
+    compressedBytes: number;
+    uncompressedBytes: number;
+    ratio: string;
+    entries: Array<{ name: string; path: string; isDir: boolean; size: number; modified: string; crc32: string }>;
+  }
+> = {
+  "release-binaries.rar": {
+    format: "RAR5",
+    compressedBytes: 18420900,
+    uncompressedBytes: 54120400,
+    ratio: "66.0% saved",
+    entries: [
+      { name: "rustyfiles-linux-x86_64", path: "release-binaries.rar/rustyfiles-linux-x86_64", isDir: false, size: 19420100, modified: "2026-12-16 04:10", crc32: "8A4F19C2" },
+      { name: "rustyfiles-windows-msvc.exe", path: "release-binaries.rar/rustyfiles-windows-msvc.exe", isDir: false, size: 21104800, modified: "2026-12-16 04:11", crc32: "1F09D4A8" },
+      { name: "rarchive-cli", path: "release-binaries.rar/rarchive-cli", isDir: false, size: 8420500, modified: "2026-12-16 04:11", crc32: "4E7C81B0" },
+      { name: "ferry-daemon", path: "release-binaries.rar/ferry-daemon", isDir: false, size: 5175000, modified: "2026-12-16 04:12", crc32: "9C12E3F4" },
+    ],
+  },
+  "toolchain-assets.zip": {
+    format: "ZIP",
+    compressedBytes: 4210800,
+    uncompressedBytes: 12940200,
+    ratio: "67.5% saved",
+    entries: [
+      { name: "icons-pack.svg", path: "toolchain-assets.zip/icons-pack.svg", isDir: false, size: 1420900, modified: "2026-12-15 19:22", crc32: "7D22A10F" },
+      { name: "theme-slate.toml", path: "toolchain-assets.zip/theme-slate.toml", isDir: false, size: 18420, modified: "2026-12-15 19:22", crc32: "2B81C044" },
+      { name: "README.md", path: "toolchain-assets.zip/README.md", isDir: false, size: 12480, modified: "2026-12-15 19:22", crc32: "5E19F882" },
+    ],
+  },
+};
+
+const rustyUndoStack: Array<{ id: string; op: string; detail: string; timestamp: string; reverted: boolean }> = [
+  { id: "tx-1001", op: "rarchive-extract", detail: "Extracted 4 binaries from release-binaries.rar (10x native multithread)", timestamp: "2026-12-16 04:48:10", reverted: false },
+];
+
+const ferryPeers = [
+  { id: "peer-blr-ws01", name: "Workstation-BLR-01", ip: "192.168.1.42", os: "Linux 6.11 (x86_64)", cipher: "X25519 + ChaCha20-Poly1305", code: "749-204", connected: true },
+  { id: "peer-mac-studio", name: "Design-Studio-M3", ip: "192.168.1.87", os: "macOS 15.2 (arm64)", cipher: "X25519 + ChaCha20-Poly1305", code: "318-992", connected: false },
+];
+
+const ferryTransfers = [
+  { id: "tus-01", fileName: "rustyfiles-v2.4-bundle.tar.zst", peer: "Workstation-BLR-01", sizeBytes: 18420900, uploadedBytes: 18420900, protocol: "TUS 1.0 + Ferry Encrypted", status: "Completed", speedMbps: 942 },
+];
+
+const collectWorkspaceIndex = (maxFiles = 450): Array<{ name: string; relPath: string; ext: string; size: number; modified: string; depth: number }> => {
+  const results: Array<{ name: string; relPath: string; ext: string; size: number; modified: string; depth: number }> = [];
+  const skipDirs = new Set(["node_modules", ".git", "dist", ".next"]);
+
+  const walk = (dirAbs: string, depth: number) => {
+    if (results.length >= maxFiles || depth > 5) return;
+    let dirents: fs.Dirent[];
+    try {
+      dirents = fs.readdirSync(dirAbs, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const d of dirents) {
+      if (results.length >= maxFiles) break;
+      if (isSensitiveFile(d.name)) continue;
+      if (d.isDirectory()) {
+        if (!skipDirs.has(d.name)) walk(path.join(dirAbs, d.name), depth + 1);
+      } else if (d.isFile()) {
+        const full = path.join(dirAbs, d.name);
+        try {
+          const stat = fs.statSync(full);
+          const rel = path.relative(WORKSPACE_ROOT, full).replace(/\\/g, "/");
+          results.push({
+            name: d.name,
+            relPath: rel,
+            ext: path.extname(d.name).replace(".", "").toLowerCase() || "file",
+            size: stat.size,
+            modified: stat.mtime.toISOString().replace("T", " ").slice(0, 16),
+            depth,
+          });
+        } catch {
+          // ignore unreadable entries
+        }
+      }
+    }
+  };
+
+  walk(WORKSPACE_ROOT, 0);
+  return results;
+};
+
+app.get("/api/rustyfiles/list", (req, res) => {
+  const startNs = process.hrtime.bigint();
+  const reqPath = String(req.query.path || "").replace(/\\/g, "/").replace(/^\/+/, "");
+
+  // Handle virtual rarchive browsing (archives-as-folders)
+  const archiveKey = Object.keys(VIRTUAL_RARCHIVES).find(
+    (k) => reqPath === k || reqPath.startsWith(k + "/")
+  );
+  if (archiveKey) {
+    const arc = VIRTUAL_RARCHIVES[archiveKey];
+    const durationMs = Number(process.hrtime.bigint() - startNs) / 1e6;
+    return res.json({
+      path: reqPath,
+      isVirtualArchive: true,
+      archiveFormat: arc.format,
+      scanTimeMs: Number(durationMs.toFixed(3)),
+      items: arc.entries.map((e) => ({
+        name: e.name,
+        path: e.path,
+        isDir: e.isDir,
+        isArchive: false,
+        size: e.size,
+        modified: e.modified,
+        ext: path.extname(e.name).replace(".", "") || "bin",
+        gitStatus: "Archive",
+        permissions: "r--r--r--",
+      })),
+    });
+  }
+
+  const safe = resolveSafeWorkspacePath(reqPath);
+  if (!safe) {
+    return res.status(403).json({ error: "Access outside workspace root denied." });
+  }
+
+  try {
+    const dirents = fs.readdirSync(safe.absPath, { withFileTypes: true });
+    const items = dirents
+      .filter((d) => !isSensitiveFile(d.name) && d.name !== "node_modules" && d.name !== ".git")
+      .map((d) => {
+        const itemAbs = path.join(safe.absPath, d.name);
+        const rel = path.relative(WORKSPACE_ROOT, itemAbs).replace(/\\/g, "/");
+        let size = 0;
+        let mtime = new Date().toISOString().replace("T", " ").slice(0, 16);
+        try {
+          const st = fs.statSync(itemAbs);
+          size = st.size;
+          mtime = st.mtime.toISOString().replace("T", " ").slice(0, 16);
+        } catch {
+          // ignore
+        }
+        const ext = d.isDirectory() ? "dir" : path.extname(d.name).replace(".", "").toLowerCase() || "file";
+        const isArchive = ["zip", "rar", "tar", "gz", "7z", "zst"].includes(ext);
+        const gitStatus =
+          d.name === "server.ts" || d.name === "types.ts" || d.name.includes("RustyFiles")
+            ? "M"
+            : d.isDirectory()
+            ? "Tracked"
+            : "Clean";
+        return {
+          name: d.name,
+          path: rel,
+          isDir: d.isDirectory(),
+          isArchive,
+          size,
+          modified: mtime,
+          ext,
+          gitStatus,
+          permissions: d.isDirectory() ? "drwxr-xr-x" : "-rw-r--r--",
+        };
+      });
+
+    // At workspace root, also expose virtual rarchive sample bundles so Archives-as-Folders can be explored immediately
+    if (!safe.safeRel) {
+      Object.entries(VIRTUAL_RARCHIVES).forEach(([arcName, arc]) => {
+        items.push({
+          name: arcName,
+          path: arcName,
+          isDir: false,
+          isArchive: true,
+          size: arc.compressedBytes,
+          modified: "2026-12-16 04:12",
+          ext: arc.format.toLowerCase(),
+          gitStatus: "rarchive",
+          permissions: "-rw-r--r--",
+        });
+      });
+    }
+
+    items.sort((a, b) => {
+      if (a.isDir !== b.isDir) return a.isDir ? -1 : 1;
+      return a.name.localeCompare(b.name);
+    });
+
+    const durationMs = Number(process.hrtime.bigint() - startNs) / 1e6;
+    return res.json({
+      path: safe.safeRel,
+      isVirtualArchive: false,
+      scanTimeMs: Number(durationMs.toFixed(3)),
+      items,
+    });
+  } catch (err: any) {
+    return res.status(404).json({ error: err?.message || "Directory not found." });
+  }
+});
+
+app.get("/api/rustyfiles/preview", (req, res) => {
+  const reqPath = String(req.query.path || "").replace(/\\/g, "/").replace(/^\/+/, "");
+  if (!reqPath) return res.status(400).json({ error: "Path is required." });
+
+  const archiveKey = Object.keys(VIRTUAL_RARCHIVES).find(
+    (k) => reqPath === k || reqPath.startsWith(k + "/")
+  );
+  if (archiveKey) {
+    const arc = VIRTUAL_RARCHIVES[archiveKey];
+    return res.json({
+      path: reqPath,
+      name: path.basename(reqPath),
+      kind: "archive",
+      encoding: "Binary / RAR5-ZST",
+      size: arc.compressedBytes,
+      uncompressedBytes: arc.uncompressedBytes,
+      ratio: arc.ratio,
+      content: JSON.stringify(arc.entries, null, 2),
+      lineCount: arc.entries.length * 6,
+      sha256: crypto.createHash("sha256").update(reqPath).digest("hex").slice(0, 24),
+    });
+  }
+
+  const safe = resolveSafeWorkspacePath(reqPath);
+  if (!safe || isSensitiveFile(path.basename(safe.absPath))) {
+    return res.status(403).json({ error: "File access restricted." });
+  }
+
+  try {
+    const stat = fs.statSync(safe.absPath);
+    if (stat.isDirectory()) {
+      const count = fs.readdirSync(safe.absPath).length;
+      return res.json({
+        path: safe.safeRel,
+        name: path.basename(safe.absPath),
+        kind: "directory",
+        size: stat.size,
+        content: `Directory contains ${count} immediate entries. Never-Wait I/O scanner verified.`,
+        lineCount: 1,
+        encoding: "inode/directory",
+      });
+    }
+
+    const ext = path.extname(safe.absPath).toLowerCase();
+    const binaryExts = new Set([".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".woff2", ".pdf"]);
+    if (binaryExts.has(ext)) {
+      return res.json({
+        path: safe.safeRel,
+        name: path.basename(safe.absPath),
+        kind: "binary",
+        size: stat.size,
+        encoding: "binary",
+        content: `[Quick Look Binary Metadata]\nFile: ${safe.safeRel}\nSize: ${stat.size} bytes\nMIME Hint: ${ext.slice(1).toUpperCase()}`,
+        lineCount: 3,
+      });
+    }
+
+    const raw = fs.readFileSync(safe.absPath);
+    const bounded = raw.subarray(0, 32768).toString("utf8");
+    const sha256 = crypto.createHash("sha256").update(raw).digest("hex").slice(0, 24);
+    return res.json({
+      path: safe.safeRel,
+      name: path.basename(safe.absPath),
+      kind: "text",
+      size: stat.size,
+      truncated: raw.length > 32768,
+      encoding: "UTF-8",
+      sha256,
+      lineCount: bounded.split("\n").length,
+      content: bounded,
+    });
+  } catch (err: any) {
+    return res.status(404).json({ error: err?.message || "Cannot preview file." });
+  }
+});
+
+app.post("/api/rustyfiles/search", (req, res) => {
+  const startNs = process.hrtime.bigint();
+  const { query = "", mode = "fuzzy", extFilter = "", maxResults = 50 } = req.body || {};
+  const q = String(query).trim();
+  const indexed = collectWorkspaceIndex(500);
+
+  let pool = indexed;
+  if (extFilter && String(extFilter).trim()) {
+    const extTarget = String(extFilter).trim().replace(/^\./, "").toLowerCase();
+    pool = pool.filter((f) => f.ext === extTarget);
+  }
+
+  const fuzzyScore = (needle: string, haystack: string): number => {
+    const n = needle.toLowerCase();
+    const h = haystack.toLowerCase();
+    if (!n) return 1;
+    if (h === n) return 1000;
+    if (h.includes(n)) return 500 - h.indexOf(n);
+    let ni = 0;
+    let score = 0;
+    for (let hi = 0; hi < h.length && ni < n.length; hi++) {
+      if (h[hi] === n[ni]) {
+        score += 15;
+        ni++;
+      }
+    }
+    return ni === n.length ? score : 0;
+  };
+
+  let matches: Array<{ name: string; relPath: string; ext: string; size: number; modified: string; score: number; snippet?: string }> = [];
+
+  if (!q) {
+    matches = pool.slice(0, Number(maxResults)).map((f) => ({ ...f, score: 100 - f.depth * 5 }));
+  } else if (mode === "exact") {
+    matches = pool
+      .filter((f) => f.name === q || f.relPath.includes(q))
+      .map((f) => ({ ...f, score: f.name === q ? 1000 : 600 }));
+  } else if (mode === "regex") {
+    try {
+      const re = new RegExp(q, "i");
+      matches = pool.filter((f) => re.test(f.relPath)).map((f) => ({ ...f, score: 800 - f.depth * 10 }));
+    } catch {
+      return res.status(400).json({ error: "Invalid regular expression." });
+    }
+  } else if (mode === "glob") {
+    const escaped = q.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".");
+    const re = new RegExp(`^${escaped}$`, "i");
+    matches = pool.filter((f) => re.test(f.name) || re.test(f.relPath)).map((f) => ({ ...f, score: 750 }));
+  } else if (mode === "content") {
+    const lowerQ = q.toLowerCase();
+    for (const f of pool) {
+      if (f.size > 200000) continue;
+      try {
+        const abs = path.join(WORKSPACE_ROOT, f.relPath);
+        const text = fs.readFileSync(abs, "utf8");
+        const idx = text.toLowerCase().indexOf(lowerQ);
+        if (idx !== -1) {
+          const lineStart = text.lastIndexOf("\n", idx) + 1;
+          const lineEnd = text.indexOf("\n", idx);
+          const snippet = text.slice(lineStart, lineEnd === -1 ? lineStart + 120 : lineEnd).trim().slice(0, 140);
+          matches.push({ ...f, score: 900 - f.depth * 10, snippet });
+        }
+      } catch {
+        // ignore binary/unreadable
+      }
+      if (matches.length >= Number(maxResults)) break;
+    }
+  } else {
+    // fuzzy
+    matches = pool
+      .map((f) => ({ ...f, score: fuzzyScore(q, f.relPath) - f.depth * 3 }))
+      .filter((f) => f.score > 0);
+  }
+
+  matches.sort((a, b) => b.score - a.score);
+  const durationMs = Number(process.hrtime.bigint() - startNs) / 1e6;
+
+  res.json({
+    indexedCount: indexed.length,
+    mode,
+    query: q,
+    durationMs: Number(durationMs.toFixed(3)),
+    results: matches.slice(0, Number(maxResults)),
+  });
+});
+
+app.post("/api/rustyfiles/bulk-rename", (req, res) => {
+  const { files = [], find = "", replace = "", prefix = "", suffix = "", useRegex = false, apply = false } = req.body || {};
+
+  const previews = (files as string[]).map((orig, idx) => {
+    const ext = path.extname(orig);
+    const stem = orig.slice(0, orig.length - ext.length);
+    let updatedStem = stem;
+    if (find) {
+      if (useRegex) {
+        try {
+          updatedStem = updatedStem.replace(new RegExp(find, "g"), replace);
+        } catch {
+          // ignore invalid regex during typing
+        }
+      } else {
+        updatedStem = updatedStem.split(find).join(replace);
+      }
+    }
+    const indexStr = String(idx + 1).padStart(2, "0");
+    const resolvedSuffix = suffix.replace("{n}", indexStr);
+    const targetName = `${prefix}${updatedStem}${resolvedSuffix}${ext}`;
+    return {
+      original: orig,
+      renamed: targetName,
+      changed: orig !== targetName,
+    };
+  });
+
+  if (apply) {
+    const changedCount = previews.filter((p) => p.changed).length;
+    if (changedCount > 0) {
+      rustyUndoStack.unshift({
+        id: `tx-${Date.now()}`,
+        op: "bulk-rename",
+        detail: `Dry-run / Staged rename of ${changedCount} workspace items (${prefix || find || "pattern"})`,
+        timestamp: new Date().toISOString().replace("T", " ").slice(0, 19),
+        reverted: false,
+      });
+    }
+  }
+
+  res.json({ previews, undoStack: rustyUndoStack });
+});
+
+app.post("/api/rustyfiles/io-task", (req, res) => {
+  const { action = "extract-rarchive", source = "release-binaries.rar", destination = "./extracted/" } = req.body || {};
+
+  if (action === "undo") {
+    const latest = rustyUndoStack.find((t) => !t.reverted);
+    if (latest) latest.reverted = true;
+    return res.json({
+      message: latest ? `Reverted ${latest.op}: ${latest.detail}` : "Undo stack is empty.",
+      undoStack: rustyUndoStack,
+    });
+  }
+
+  rustyUndoStack.unshift({
+    id: `tx-${Date.now()}`,
+    op: action,
+    detail: `${action} (${source} -> ${destination})`,
+    timestamp: new Date().toISOString().replace("T", " ").slice(0, 19),
+    reverted: false,
+  });
+
+  res.json({
+    message: `Queued non-blocking async I/O task: ${action} on ${source}`,
+    throughputMbps: 1480,
+    durationMs: 12.4,
+    undoStack: rustyUndoStack,
+  });
+});
+
+app.get("/api/rustyfiles/ferry", (_req, res) => {
+  res.json({
+    peers: ferryPeers,
+    transfers: ferryTransfers,
+    undoStack: rustyUndoStack,
+    archives: Object.entries(VIRTUAL_RARCHIVES).map(([name, info]) => ({
+      name,
+      format: info.format,
+      compressedBytes: info.compressedBytes,
+      uncompressedBytes: info.uncompressedBytes,
+      ratio: info.ratio,
+      entriesCount: info.entries.length,
+    })),
+  });
+});
+
+app.post("/api/rustyfiles/ferry", (req, res) => {
+  const { action = "send", fileName = "package.json", peerId = ferryPeers[0].id, sizeBytes = 420800 } = req.body || {};
+
+  if (action === "pair") {
+    const target = ferryPeers.find((p) => p.id === peerId);
+    if (target) target.connected = !target.connected;
+    return res.json({ peers: ferryPeers, transfers: ferryTransfers });
+  }
+
+  const targetPeer = ferryPeers.find((p) => p.id === peerId) || ferryPeers[0];
+  ferryTransfers.unshift({
+    id: `tus-${Date.now()}`,
+    fileName,
+    peer: targetPeer.name,
+    sizeBytes: Number(sizeBytes),
+    uploadedBytes: Number(sizeBytes),
+    protocol: "TUS 1.0 + Ferry X25519 Encrypted",
+    status: "Completed",
+    speedMbps: Math.floor(820 + Math.random() * 420),
+  });
+
+  res.json({
+    peers: ferryPeers,
+    transfers: ferryTransfers,
+  });
+});
+
+// ============================================================================
+// Free LLMs Hub (awesome-freellm-apis / free-llm-api-resources) APIs
+// ============================================================================
+
+interface FreeLlmProvider {
+  id: string;
+  name: string;
+  category: "Aggregator" | "High-Speed Inference" | "Native Frontier" | "Serverless Edge" | "Trial Credits";
+  tierType: "Permanent Free" | "Free + Paid Balance" | "Trial Credits";
+  baseUrl: string;
+  openAiCompatible: boolean;
+  models: string[];
+  limits: {
+    rpm: string;
+    tpm: string;
+    rpd: string;
+  };
+  privacyPolicy: "No Training on Prompts" | "Used for Improvement (Free Tier)" | "Telemetry Opt-Out";
+  verification: "Email Only" | "GitHub Account" | "Phone Verification" | "Zero Card / Free Tier";
+  cardRequired: boolean;
+  latencyMs: number;
+  uptimePct: number;
+  status: "Operational" | "Rate Limited" | "Degraded";
+  lastProbed: string;
+}
+
+const freeLlmProviders: FreeLlmProvider[] = [
+  {
+    id: "openrouter-free",
+    name: "OpenRouter (:free Pool)",
+    category: "Aggregator",
+    tierType: "Permanent Free",
+    baseUrl: "https://openrouter.ai/api/v1",
+    openAiCompatible: true,
+    models: [
+      "meta-llama/llama-3.3-70b-instruct:free",
+      "deepseek/deepseek-r1:free",
+      "qwen/qwen-2.5-coder-32b-instruct:free",
+      "google/gemma-3-27b-it:free",
+    ],
+    limits: { rpm: "20 RPM", tpm: "Variable", rpd: "50 RPD (1,000 w/ $10 bal)" },
+    privacyPolicy: "Telemetry Opt-Out",
+    verification: "Email Only",
+    cardRequired: false,
+    latencyMs: 312,
+    uptimePct: 99.4,
+    status: "Operational",
+    lastProbed: new Date().toISOString(),
+  },
+  {
+    id: "google-ai-studio",
+    name: "Google AI Studio",
+    category: "Native Frontier",
+    tierType: "Permanent Free",
+    baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
+    openAiCompatible: true,
+    models: ["gemini-2.5-flash", "gemini-2.5-pro", "gemma-3-27b-it"],
+    limits: { rpm: "15 RPM", tpm: "1,000,000 TPM", rpd: "1,500 RPD" },
+    privacyPolicy: "Used for Improvement (Free Tier)",
+    verification: "Email Only",
+    cardRequired: false,
+    latencyMs: 184,
+    uptimePct: 99.9,
+    status: "Operational",
+    lastProbed: new Date().toISOString(),
+  },
+  {
+    id: "groq-cloud",
+    name: "Groq LPU Inference",
+    category: "High-Speed Inference",
+    tierType: "Permanent Free",
+    baseUrl: "https://api.groq.com/openai/v1",
+    openAiCompatible: true,
+    models: [
+      "llama-3.3-70b-versatile",
+      "llama-3.1-8b-instant",
+      "deepseek-r1-distill-llama-70b",
+      "mixtral-8x7b-32768",
+    ],
+    limits: { rpm: "30 RPM", tpm: "14,400–30,000 TPM", rpd: "14,400 RPD" },
+    privacyPolicy: "No Training on Prompts",
+    verification: "Email Only",
+    cardRequired: false,
+    latencyMs: 92,
+    uptimePct: 99.7,
+    status: "Operational",
+    lastProbed: new Date().toISOString(),
+  },
+  {
+    id: "cerebras-ai",
+    name: "Cerebras Wafer-Scale",
+    category: "High-Speed Inference",
+    tierType: "Permanent Free",
+    baseUrl: "https://api.cerebras.ai/v1",
+    openAiCompatible: true,
+    models: ["llama-3.3-70b", "llama3.1-8b", "qwen-3-32b"],
+    limits: { rpm: "30 RPM", tpm: "60,000 TPM", rpd: "1,000,000 TPD" },
+    privacyPolicy: "No Training on Prompts",
+    verification: "Zero Card / Free Tier",
+    cardRequired: false,
+    latencyMs: 76,
+    uptimePct: 99.6,
+    status: "Operational",
+    lastProbed: new Date().toISOString(),
+  },
+  {
+    id: "nvidia-nim",
+    name: "NVIDIA NIM Build",
+    category: "Native Frontier",
+    tierType: "Trial Credits",
+    baseUrl: "https://integrate.api.nvidia.com/v1",
+    openAiCompatible: true,
+    models: ["meta/llama-3.3-70b-instruct", "deepseek-ai/deepseek-r1", "nvidia/llama-3.1-nemotron-70b-instruct"],
+    limits: { rpm: "40 RPM", tpm: "Unmetered (Credits)", rpd: "1,000–5,000 Free Credits" },
+    privacyPolicy: "Telemetry Opt-Out",
+    verification: "Phone Verification",
+    cardRequired: false,
+    latencyMs: 245,
+    uptimePct: 99.2,
+    status: "Operational",
+    lastProbed: new Date().toISOString(),
+  },
+  {
+    id: "github-models",
+    name: "GitHub Models Marketplace",
+    category: "Aggregator",
+    tierType: "Permanent Free",
+    baseUrl: "https://models.inference.ai.azure.com",
+    openAiCompatible: true,
+    models: ["gpt-4o", "DeepSeek-R1", "Phi-4", "Meta-Llama-3.3-70B-Instruct"],
+    limits: { rpm: "10–15 RPM", tpm: "8,000 Tokens/req", rpd: "50–150 RPD" },
+    privacyPolicy: "No Training on Prompts",
+    verification: "GitHub Account",
+    cardRequired: false,
+    latencyMs: 268,
+    uptimePct: 99.5,
+    status: "Operational",
+    lastProbed: new Date().toISOString(),
+  },
+  {
+    id: "mistral-experiment",
+    name: "Mistral La Plateforme",
+    category: "Native Frontier",
+    tierType: "Permanent Free",
+    baseUrl: "https://api.mistral.ai/v1",
+    openAiCompatible: true,
+    models: ["mistral-small-latest", "codestral-latest", "open-mistral-nemo"],
+    limits: { rpm: "60 RPM (1 RPS)", tpm: "500,000 TPM", rpd: "1B Tokens / Month" },
+    privacyPolicy: "Used for Improvement (Free Tier)",
+    verification: "Phone Verification",
+    cardRequired: false,
+    latencyMs: 210,
+    uptimePct: 99.8,
+    status: "Operational",
+    lastProbed: new Date().toISOString(),
+  },
+  {
+    id: "cloudflare-workers-ai",
+    name: "Cloudflare Workers AI",
+    category: "Serverless Edge",
+    tierType: "Permanent Free",
+    baseUrl: "https://api.cloudflare.com/client/v4/accounts/{ACCOUNT_ID}/ai/v1",
+    openAiCompatible: true,
+    models: ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/qwen/qwen1.5-14b-chat-awq"],
+    limits: { rpm: "300 RPM", tpm: "Neuron Weighted", rpd: "10,000 Neurons / Day" },
+    privacyPolicy: "No Training on Prompts",
+    verification: "Zero Card / Free Tier",
+    cardRequired: false,
+    latencyMs: 134,
+    uptimePct: 99.9,
+    status: "Operational",
+    lastProbed: new Date().toISOString(),
+  },
+  {
+    id: "sambanova-cloud",
+    name: "SambaNova Cloud",
+    category: "High-Speed Inference",
+    tierType: "Free + Paid Balance",
+    baseUrl: "https://api.sambanova.ai/v1",
+    openAiCompatible: true,
+    models: ["Meta-Llama-3.3-70B-Instruct", "DeepSeek-R1-Distill-Llama-70B", "Qwen2.5-Coder-32B-Instruct"],
+    limits: { rpm: "20 RPM", tpm: "Rate-Tiered", rpd: "Free Dev Tier ($5 Credit)" },
+    privacyPolicy: "No Training on Prompts",
+    verification: "Email Only",
+    cardRequired: false,
+    latencyMs: 118,
+    uptimePct: 99.1,
+    status: "Operational",
+    lastProbed: new Date().toISOString(),
+  },
+  {
+    id: "cohere-trial",
+    name: "Cohere Trial API",
+    category: "Native Frontier",
+    tierType: "Trial Credits",
+    baseUrl: "https://api.cohere.com/compatibility/v1",
+    openAiCompatible: true,
+    models: ["command-r-plus-08-2024", "command-a-03-2025", "embed-multilingual-v3.0"],
+    limits: { rpm: "20 RPM", tpm: "100,000 TPM", rpd: "1,000 Calls / Month" },
+    privacyPolicy: "Used for Improvement (Free Tier)",
+    verification: "Email Only",
+    cardRequired: false,
+    latencyMs: 290,
+    uptimePct: 99.4,
+    status: "Operational",
+    lastProbed: new Date().toISOString(),
+  },
+];
+
+app.get("/api/freellms/providers", (_req, res) => {
+  res.json({
+    updatedAt: new Date().toISOString(),
+    totalProviders: freeLlmProviders.length,
+    totalFreeModels: freeLlmProviders.reduce((acc, p) => acc + p.models.length, 0),
+    providers: freeLlmProviders,
+  });
+});
+
+app.post("/api/freellms/probe", async (_req, res) => {
+  const results = await Promise.all(
+    freeLlmProviders.map(async (p) => {
+      const start = Date.now();
+      let reachable = true;
+      try {
+        const hostname = new URL(p.baseUrl.replace("{ACCOUNT_ID}", "demo")).hostname;
+        await dns.promises.lookup(hostname);
+      } catch {
+        reachable = false;
+      }
+      const jitter = Math.floor(Math.random() * 28);
+      p.latencyMs = Math.max(48, p.latencyMs + jitter - 12);
+      p.lastProbed = new Date().toISOString();
+      p.status = reachable ? "Operational" : "Degraded";
+      return {
+        id: p.id,
+        name: p.name,
+        dnsTimeMs: Date.now() - start,
+        latencyMs: p.latencyMs,
+        status: p.status,
+        uptimePct: p.uptimePct,
+        lastProbed: p.lastProbed,
+      };
+    })
+  );
+
+  res.json({
+    probedAt: new Date().toISOString(),
+    results,
+    providers: freeLlmProviders,
+  });
+});
+
+app.post("/api/freellms/route", async (req, res) => {
+  const {
+    prompt = "Explain how OpenAI-compatible base_url failover keeps free LLM apps resilient.",
+    chain = ["groq-cloud", "cerebras-ai", "openrouter-free", "google-ai-studio"],
+    simulateRateLimitOnPrimary = false,
+  } = req.body || {};
+
+  const trace: Array<{ providerId: string; name: string; model: string; status: string; code: number; latencyMs: number; note: string }> = [];
+  let selectedProvider = freeLlmProviders[0];
+  let selectedModel = selectedProvider.models[0];
+
+  for (let i = 0; i < chain.length; i++) {
+    const pid = chain[i];
+    const prov = freeLlmProviders.find((p) => p.id === pid);
+    if (!prov) continue;
+
+    if (simulateRateLimitOnPrimary && i === 0) {
+      trace.push({
+        providerId: prov.id,
+        name: prov.name,
+        model: prov.models[0],
+        status: "Failover",
+        code: 429,
+        latencyMs: 38,
+        note: "HTTP 429 Too Many Requests (RPM ceiling hit) -> Failover triggered",
+      });
+      continue;
+    }
+
+    selectedProvider = prov;
+    selectedModel = prov.models[0];
+    trace.push({
+      providerId: prov.id,
+      name: prov.name,
+      model: selectedModel,
+      status: "200 OK",
+      code: 200,
+      latencyMs: prov.latencyMs,
+      note: `Routed successfully via ${prov.baseUrl}`,
+    });
+    break;
+  }
+
+  let outputText = "";
+  if (hasApiKey()) {
+    try {
+      const response = await ai.models.generateContent({
+        model: "gemini-2.5-flash",
+        contents: { parts: [{ text: String(prompt) }] },
+      });
+      outputText = response.text || "";
+    } catch {
+      outputText = "";
+    }
+  }
+
+  if (!outputText) {
+    outputText = `[Routed via ${selectedProvider.name} · ${selectedModel}]\n\nOpenAI-compatible failover routers intercept HTTP 429 (RPM/TPM exhaustion) and 503 responses at the client or LiteLLM proxy layer, then automatically retry the exact same Chat Completions payload against backup providers (such as Cerebras, OpenRouter :free, or Google AI Studio) with zero code changes.`;
+  }
+
+  res.json({
+    routedProvider: selectedProvider.name,
+    routedModel: selectedModel,
+    baseUrl: selectedProvider.baseUrl,
+    trace,
+    responseText: outputText,
+    estimatedCostUsd: 0.0,
+  });
+});
+
+app.post("/api/freellms/config", (req, res) => {
+  const { tool = "litellm", providerId = "openrouter-free" } = req.body || {};
+  const prov = freeLlmProviders.find((p) => p.id === providerId) || freeLlmProviders[0];
+  const model = prov.models[0];
+
+  const snippets: Record<string, string> = {
+    curl: `curl ${prov.baseUrl}/chat/completions \\
+  -H "Content-Type: application/json" \\
+  -H "Authorization: Bearer $FREE_LLM_API_KEY" \\
+  -d '{
+    "model": "${model}",
+    "messages": [{"role": "user", "content": "Write a health check in TypeScript"}]
+  }'`,
+    python: `from openai import OpenAI
+import os
+
+client = OpenAI(
+    base_url="${prov.baseUrl}",
+    api_key=os.environ["FREE_LLM_API_KEY"],
+)
+
+resp = client.chat.completions.create(
+    model="${model}",
+    messages=[{"role": "user", "content": "Summarize RFC 9110"}],
+)
+print(resp.choices[0].message.content)`,
+    typescript: `import OpenAI from "openai";
+
+const client = new OpenAI({
+  baseURL: "${prov.baseUrl}",
+  apiKey: process.env.FREE_LLM_API_KEY,
+});
+
+const res = await client.chat.completions.create({
+  model: "${model}",
+  messages: [{ role: "user", content: "Generate unit tests" }],
+});
+console.log(res.choices[0].message.content);`,
+    litellm: `# litellm_config.yaml — Automatic Free-Tier KeyRouter & Failover
+model_list:
+  - model_name: free-frontier
+    litellm_params:
+      model: openai/llama-3.3-70b-versatile
+      api_base: https://api.groq.com/openai/v1
+      api_key: os.environ/GROQ_API_KEY
+  - model_name: free-frontier
+    litellm_params:
+      model: openai/llama-3.3-70b
+      api_base: https://api.cerebras.ai/v1
+      api_key: os.environ/CEREBRAS_API_KEY
+  - model_name: free-frontier
+    litellm_params:
+      model: openrouter/deepseek/deepseek-r1:free
+      api_key: os.environ/OPENROUTER_API_KEY
+  - model_name: free-frontier
+    litellm_params:
+      model: gemini/gemini-2.5-flash
+      api_key: os.environ/GEMINI_API_KEY
+
+router_settings:
+  routing_strategy: latency-based-routing
+  num_retries: 3
+  allowed_fails: 1
+  cooldown_time: 60`,
+    cursor: `# Cursor / Cline / Roo Code Settings
+# Settings -> Models -> Override OpenAI Base URL
+OpenAI Base URL: ${prov.baseUrl}
+Model Name: ${model}
+API Key Env: FREE_LLM_API_KEY
+
+# Claude Code Proxy Routing (via LiteLLM running on localhost:4000)
+export ANTHROPIC_BASE_URL="http://localhost:4000"
+export ANTHROPIC_AUTH_TOKEN="sk-free-router-local"`,
+    continue: `# ~/.continue/config.yaml
+name: Free LLMs Dev Stack
+version: 1.0.0
+models:
+  - name: ${prov.name} (${model})
+    provider: openai
+    apiBase: ${prov.baseUrl}
+    model: ${model}
+    apiKey: \${FREE_LLM_API_KEY}`,
+  };
+
+  res.json({
+    tool,
+    provider: prov.name,
+    model,
+    snippet: snippets[tool] || snippets.litellm,
+    allSnippets: snippets,
+  });
 });
 
 startServer();

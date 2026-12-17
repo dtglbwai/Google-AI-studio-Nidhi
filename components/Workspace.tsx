@@ -40,7 +40,7 @@ const WelcomeScreen: React.FC<{username: string, onPromptSelect: (prompt: string
             <SparklesIcon className="w-10 h-10 text-white drop-shadow-md"/>
         </div>
         <h1 className="text-3xl md:text-4xl font-black text-primary tracking-tight">Namaste, {username}</h1>
-        <p className="text-lg text-secondary mt-3 font-medium">How can Bharatcloudai assist you today?</p>
+        <p className="text-lg text-secondary mt-3 font-medium">How can ATAL Cloud OS assist you today?</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-10 w-full">
             <StarterPromptCard icon={DocsIcon} title="Summarize a document" subtitle="Extract insights quickly" onClick={() => onPromptSelect('Please summarize the key points from the attached document.')} />
             <StarterPromptCard icon={CompassIcon} title="Explain complex topics" subtitle="Simplify any concept" onClick={() => onPromptSelect('Explain quantum computing in simple terms.')} />
